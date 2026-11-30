@@ -613,6 +613,10 @@ body {
 	max-width: none;
 }
 
+.notes-reading-content {
+	--markdown-text-width: 48rem;
+}
+
 /* Start the fade when the rendered article mounts. */
 @media (prefers-reduced-motion: no-preference) {
 	.notes-reading-content > article {
@@ -622,7 +626,6 @@ body {
 
 @media (min-width: 96rem) {
 	.notes-reading-content {
-		--markdown-text-width: 96ch;
 		width: 66rem;
 	}
 }
@@ -1023,9 +1026,123 @@ body {
 	background: transparent !important;
 }
 .markdown-prose .katex-display {
-	display: block !important;
-	margin: 1em 0 !important;
+	display: block;
+	margin: 1em 0;
 }
+
+.notes-reading-content .markdown-prose {
+	:where(p, li) {
+		text-wrap: pretty;
+	}
+
+	/* Keep short inline formulas together. Longer expressions can wrap inside the line width. */
+	:not(.katex-display) > .katex {
+		display: inline-block;
+		max-width: 100%;
+	}
+
+	:is(.katex-display, [role="region"][id^="equation-"]) {
+		width: max-content;
+		min-width: min(var(--markdown-text-width), 100%);
+		max-width: 100%;
+		margin: 0;
+		overflow-x: auto;
+
+		&:not(:first-child) {
+			margin-block-start: 1rem;
+		}
+
+		&:not(:last-child) {
+			margin-block-end: 1rem;
+		}
+
+		& + p {
+			margin-block-start: 1rem;
+		}
+	}
+
+	p:has(+ :is(.katex-display, [role="region"][id^="equation-"])) {
+		margin-block-end: 1rem;
+	}
+
+	.katex-display > .katex {
+		width: max-content;
+		min-width: 100%;
+	}
+
+	/* KaTeX normally absolutely positions a native tag, which can cover the end of a long formula. */
+	.katex-display > .katex:has(> .katex-html > .tag) {
+		width: min-content;
+
+		> .katex-html {
+			display: flex;
+			align-items: baseline;
+
+			&::before,
+			> .tag {
+				flex: 1 0 0;
+			}
+
+			&::before {
+				content: "";
+			}
+
+			> .tag {
+				position: static;
+				min-width: max-content;
+				text-align: right;
+			}
+
+			> .tag::before {
+				content: "";
+				display: inline-block;
+				width: 0.75rem;
+			}
+
+			/* Keep explicit line breaks in a single formula cell. */
+			&:has(> .newline) {
+				display: table;
+				width: 100%;
+
+				&::before,
+				> .tag {
+					display: table-cell;
+					width: 50%;
+				}
+			}
+		}
+	}
+
+	[role="region"][id^="equation-"] > .katex-display {
+		min-width: 100%;
+		max-width: none;
+		overflow: visible;
+	}
+
+	/* Override the grid in numbered notes so a long formula only reserves space for its number. */
+	[role="region"][id^="equation-"] > div {
+		grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr) !important;
+		column-gap: 0 !important;
+		width: min-content !important;
+
+		> :first-child {
+			grid-column: 2;
+		}
+
+		> :last-child {
+			justify-self: end;
+			padding-inline-start: 0.75rem;
+		}
+
+		> :is(.katex-display, p) {
+			width: auto;
+			min-width: 0;
+			margin: 0;
+			overflow: visible;
+		}
+	}
+}
+
 .markdown-prose .katex table {
 	display: table !important;
 	border-collapse: collapse !important;

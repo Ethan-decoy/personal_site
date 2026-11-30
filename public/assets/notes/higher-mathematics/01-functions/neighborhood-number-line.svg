@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="180" viewBox="0 0 448 180" role="img" aria-labelledby="title description">
+  <title id="title">邻域与去心邻域的数轴对照</title>
+  <desc id="description">两行数轴标出 1、2、3。上行在 1 和 3 处为空心圆，在 2 处为实心圆。下行三处均为空心圆。</desc>
+  <style>
+    :root {
+      --paper: #ffffff;
+      --ink: #243b49;
+      --axis: #3f5360;
+      --interval: #137e77;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #152129;
+        --ink: #d3dfe5;
+        --axis: #a2b6c1;
+        --interval: #7cc6b8;
+      }
+    }
+    text { font: 18px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: var(--ink); }
+    .axis { fill: none; stroke: var(--axis); stroke-width: 1.5; }
+    .interval { fill: none; stroke: var(--interval); stroke-width: 4; }
+    .open { fill: var(--paper); stroke: var(--interval); stroke-width: 2.5; }
+    .closed { fill: var(--interval); }
+  </style>
+  <text x="28" y="25">邻域</text>
+  <path d="M 28 52 H 420 M 413 48 L 420 52 L 413 56" class="axis" />
+  <path d="M 108 52 H 340" class="interval" />
+  <circle cx="108" cy="52" r="6" class="open" />
+  <circle cx="224" cy="52" r="6" class="closed" />
+  <circle cx="340" cy="52" r="6" class="open" />
+  <g text-anchor="middle">
+    <text x="108" y="80">1</text>
+    <text x="224" y="80">2</text>
+    <text x="340" y="80">3</text>
+  </g>
+  <text x="28" y="109">去心邻域</text>
+  <path d="M 28 136 H 420 M 413 132 L 420 136 L 413 140" class="axis" />
+  <path d="M 108 136 H 218 M 230 136 H 340" class="interval" />
+  <circle cx="108" cy="136" r="6" class="open" />
+  <circle cx="224" cy="136" r="6" class="open" />
+  <circle cx="340" cy="136" r="6" class="open" />
+  <g text-anchor="middle">
+    <text x="108" y="164">1</text>
+    <text x="224" y="164">2</text>
+    <text x="340" y="164">3</text>
+  </g>
+</svg>

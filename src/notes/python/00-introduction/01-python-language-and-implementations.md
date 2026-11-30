@@ -6,89 +6,58 @@ order: 1
 
 # 认识 Python（Getting to Know Python）
 
-Python 可以从一个只有几行的小程序开始使用：计算一个结果，整理一批文件，或者把一段文字写到屏幕上。随着程序变大，同一门语言也能用来组织数据处理、网络服务和模型实验。
+Python 是一门**通用编程语言（general-purpose programming language）**，可以用来整理文件、分析数据，也可以用来开发网站。要找出相册里所有宽度不足 640 像素的照片，人会逐张查看尺寸，记下符合条件的文件名。把这些步骤用 Python 写成计算机能执行的指令，就得到了一个**程序（program）**。换一批照片，运行同一个程序，就能按原来的条件筛选。
 
-## 从一项系统管理需求开始
+## Python 是为了解决什么问题
 
-1989 年，Guido van Rossum 在荷兰的 CWI 研究机构工作，参与 Amoeba 分布式操作系统项目。团队需要编写系统管理程序，但当时的选择各有不便：用 C 编写小工具比较费事，已有的命令脚本又不容易访问 Amoeba 的系统接口。他希望有一种写起来方便、又能接上系统功能的语言。[Guido 的回忆](https://docs.python.org/3.14/faq/general.html#why-was-python-created-in-the-first-place)介绍了这段工作背景。
+1989 年，Guido van Rossum 在荷兰 CWI 研究所参与开发 Amoeba 操作系统。团队常要为系统写一些小工具。用 C 语言写这些工具颇费工夫，用当时的命令脚本又很难调用 Amoeba 提供的功能。Guido 想要一门写小程序方便、也容易接入现有系统的语言。
 
-Guido 此前参与过教学语言 ABC 的实现。他喜欢 ABC 清楚的排版和方便处理数据的能力，也遇到过它难以扩展的限制。设计 Python 时，他希望保留容易阅读的一面，同时让语言能够接入新的功能。[《Programming Python》序言](https://www.python.org/doc/essays/foreword/)回顾了这些取舍。
+那年圣诞假期，他在家开始动手。当时他正在读英国喜剧节目 *Monty Python’s Flying Circus* 的剧本，便从节目名里选了 Python 这个简短的名字。此后，同事们把这门语言用到 Amoeba 项目中，Guido 根据反馈不断改进。1991 年 2 月，他把 Python 公开发布到了网上。
 
-1989 年圣诞假期，Guido 开始动手实现这门新语言。经过一年多的开发，他在 1991 年 2 月把 Python 发布到网络上；同事和早期使用者的反馈，也参与塑造了它。[官方 FAQ](https://docs.python.org/3.14/faq/general.html#why-was-python-created-in-the-first-place)记录了这段过程。
-
-这段出身能帮助理解 Python 的一个长处：把实际工作中的步骤写成程序，并与已有工具连接起来。今天处理文件、调用库和组织实验，仍然能用到这样的能力。
-
-## Python 这个名字从哪里来
-
-Python 在英语中是“蟒蛇”，不过语言名称取自英国喜剧节目 *Monty Python's Flying Circus*。Guido 当时正在阅读这部节目的剧本，觉得 Python 简短、特别，便选用了这个名字。[官方 FAQ](https://docs.python.org/3.14/faq/general.html#why-is-it-called-python)也特地收录了这个命名故事。
-
-## 容易动手，也重视代码的可读性
-
-Python 提供了很直接的尝试方式：可以保存一小段程序再运行，也可以进入交互环境，输入一个计算，马上查看结果。这让检查一个想法、试用一个函数都比较方便。它也能调用其他语言编写的扩展库，把现成的功能组合进自己的程序。[官方教程的开篇](https://docs.python.org/3.14/tutorial/appetite.html)就从这些日常使用需求谈起。
-
-另一个很容易注意到的特点是缩进。许多语言也会把属于同一组的语句排得整齐，Python 则让这份排版本身参与表示程序结构。读者看到的层级与解释器识别的层级因此有了直接联系。Guido 在[设计回忆](https://www.python.org/doc/essays/foreword/)中把这种选择与代码可读性联系起来；具体规则会在[缩进一节](../01-source-code-and-execution/03-tokens-indentation-and-comments.md#缩进决定语句归属)通过短程序说明。
-
-社区中还有一份由 Tim Peters 写下的《Python 之禅》（The Zen of Python），收录在 [PEP 20](https://peps.python.org/pep-0020/) 中。它谈到可读性、明确表达和实用取舍，反映了这门语言的一些设计倾向。这类文字适合帮助认识 Python；某种写法是否合法、具体怎样执行，仍要看语言规则。
+Guido 早先参与过教学语言 ABC 的开发。Python 从 ABC 沿用了一项能直接看见的设计——**缩进（indentation）**。例如，条件成立时才执行的几行代码，在条件下方向右缩进一层，从排版就能看出哪些操作受这个条件控制。Tim Peters 后来在《Python 之禅》（The Zen of Python）中也强调了可读性。至于扩展能力，Python 允许把用 C 等语言写好的功能接进来，供 Python 程序调用。[缩进怎样决定语句归属](../01-source-code-and-execution/03-tokens-indentation-and-comments.md#缩进决定语句归属)
 
 ## 语言规则与具体实现
 
-日常说“电脑上装了 Python”，通常是指装好了能够运行 Python 代码的软件；语言本身与执行它的软件仍有区别。
+照片宽 320 像素时，筛选条件可以写成 `320 < 640`。把 `<` 放在两个整数之间，是 Python 允许的写法，这属于**语法（syntax）**。这段代码判断左边的数是否小于右边的数，是这项写法的**语义（semantics）**。
 
-编程语言（programming language）规定怎样写代码，以及这些代码表达什么行为。合法的结构属于语法（syntax），结构所表达的含义属于语义（semantics）。Python 的语言参考（Language Reference）描述这些规则。
+把语言规则做成能运行程序的软件，称为这门语言的一种**实现（implementation）**。**CPython 是 Python 的参考实现**，主要用 C 编写。日常说“安装 Python”，通常就是安装 CPython，使用它提供的**解释器（interpreter）**读取并执行自己写的 Python 代码。本书的基础示例使用 CPython 3.14，讲解依据 Python 3.14 的语言规则。
 
-规则需要由软件来落实，这样的软件称为实现（implementation）。解释器（interpreter）负责读取和执行 Python 程序，是我们运行代码时使用的入口。
+在 CPython 3.14 的交互会话里，输入一个比较式，就能立即看到结果。下面每个 `>>>` 都是解释器显示的提示符，右边是输入，下一行是结果。
 
-> [!IMPORTANT] Python 与 CPython
-> **Python 是编程语言，CPython 是它的参考实现。**CPython 主要用 C 编写；使用它运行普通 Python 程序，不要求先学习 C。
+```pycon
+>>> 320 < 640
+True
+>>> 640 < 640
+False
+```
 
-同一门语言可以有不同实现。它们可以采用不同的内部结构和优化方式，也可能支持不同的语言版本。官方文档中的 `CPython implementation detail` 标记，说明相应行为依赖 CPython 的具体做法，使用其他实现时需要另行核对。
+`True` 表示条件成立，宽 320 像素的照片应当列入名单。`False` 表示条件不成立，宽度恰好是 640 像素的照片就不在名单里。换一种支持这些语言规则的实现，这两次比较也会得到相同的结果。官方文档中标为 `CPython implementation detail` 的段落描述 CPython 的具体做法，使用其他实现时要查相应实现的说明。
+
+读旧资料时还要留意语言版本。2008 年发布的 Python 3.0 改变了部分写法，例如旧教程用 `print "Hello"` 输出文字，Python 3 的对应写法是 `print("Hello")`。Python 2 的官方支持已于 2020 年结束。
 
 ## 标准库与第三方包
 
-编写程序时，许多通用操作已有现成的功能可用，例如处理文本、访问文件和取得系统信息。Python 随附的这类功能组成标准库（standard library），其用法与行为由标准库参考（Library Reference）说明。
+比较宽度之前，程序得先找到文件，再读出照片的尺寸。程序可以调用**库（library）**来复用已经写好的功能。
 
-标准库之外的功能通常以第三方包（third-party package）的形式提供。这里的“包”指可以分发和安装的一组功能。程序运行时需要用到的其他软件或库，称为它的依赖（dependency）。
+- **标准库（standard library）**随常规 Python 安装提供。例如，`pathlib` 可以列出一个文件夹里的条目，程序借此找到照片文件。部分标准库功能还取决于操作系统或安装配置。
+- **第三方包（third-party package）**由独立项目发布，可以另外安装。例如，图像库 Pillow 能打开照片并读出宽和高。如果筛选程序用 Pillow 取得宽度，Pillow 就是它的一项**依赖（dependency）**，即运行这份程序需要的软件。
 
-> [!IMPORTANT] 标准库与第三方包
-> **标准库随 Python 提供，第三方包需要另行准备。**PyTorch 属于后者，装好 Python 解释器并不会使它自动可用。
-
-语言规则与库的用法也需要分别判断。Python 规定函数调用怎样表达，某个库则规定它提供的函数具体完成什么工作、接受什么输入。解释库操作时，应查这个库的文档及适用版本。
+因此，要确认 `320 < 640` 怎样比较，看 Python 的语言规则。要确认读出的图像尺寸里哪个数是宽度，看 Pillow 对尺寸的约定——它按宽、高的顺序给出两个像素数。
 
 ## 运行环境决定哪些能力实际可用
 
-运行环境（runtime environment）包括实际使用的解释器、可用的库，以及影响程序运行的平台和配置。程序需要某个库时，解释器会按照当前环境的配置寻找它。第三方包通常安装在某个环境对应的位置；换一个环境运行，相应的查找位置也可能改变。
+**运行环境（runtime environment）**包括程序实际使用的解释器、它能找到的库，以及操作系统和相关配置。同一台电脑上的两个项目都可以使用 CPython 3.14，同时各自拥有独立的第三方包目录。
 
-例如，同一台电脑上可以为两个项目分别准备环境。若它们的第三方包彼此隔离，在环境 A 中安装 PyTorch，就不会让环境 B 自动获得 PyTorch。B 中的程序需要它时，仍须为 B 准备相应依赖。
+假设相册项目的环境里装有 Pillow，程序就能用它读取照片的宽度。把同一个程序交给另一个没有 Pillow 的独立环境，它会在加载图像库时报告找不到模块（`ModuleNotFoundError`）。此时连第一张照片的宽度都还没读到。应先核对程序实际使用哪个解释器，以及它能否找到所需的包。[为工作区选择解释器](02-setting-up-python.md#为工作区选择解释器)
 
-终端里的 `python`、`python3` 或 `py` 是启动命令，它们怎样找到解释器取决于安装方式和配置。两个地方都输入了 `python`，仍可能启动不同的解释器，不能只凭命令的拼写判断入口相同。
-
-> [!IMPORTANT] 包的可用性取决于实际环境
-> **包是否可用，要看程序实际运行的环境。**核对依赖时，既要知道包安装在哪里，也要确认程序由哪个解释器运行；命令同名不能代替这些核对。
-
-## Python 2 与 Python 3
-
-查找资料时，有时还会遇到 Python 2。Python 3.0 于 **2008 年 12 月**发布，包含一些有意打破旧版本兼容性的调整，希望借此改进长期存在的设计问题。因此，某些 Python 2 程序不能直接交给 Python 3 运行。[Python 3.0 的更新说明](https://docs.python.org/3.14/whatsnew/3.0.html)介绍了这次转变。
-
-例如，Python 2 的旧资料中可能出现 `print "Hello"`，Python 3 中对应的写法是 `print("Hello")`。两者都是把 `Hello` 输出到屏幕上，但后者把 `print` 当作函数来调用，括号是调用写法的一部分。遇到这种差异时，先核对文章针对的版本，便容易理解它为什么那样写。
-
-Python 官方对 Python 2 的支持已于 **2020 年 1 月 1 日**结束，背景见[官方说明](https://www.python.org/doc/sunset-python-2/)。本书使用 Python 3，不要求同时学习两套写法；这段历史主要帮助辨认旧资料。
-
-## 本书采用 Python 3.14 与 CPython
-
-本套笔记以 **Python 3.14** 为语言参考基线，基础语言示例默认使用 **CPython 3.14**。这使正文中的规则、示例和参考资料有明确的版本依据；结论若依赖某个补丁版本或特定构建，会在相应位置注明。
-
-应用项目还需要满足所用库的兼容要求。例如，视觉项目应结合 PyTorch 等依赖、操作系统和计算设备选择 Python，并记录实际组合。书页的语言基线用于解释规则，项目的运行环境则按实际需求核对。
-
-选择或更换环境时，应查实现及所用依赖的官方支持说明。实现自己的版本号也可能不同于它支持的 Python 语言版本，不能只比较安装包名称中的数字。
+> [!IMPORTANT] Python、CPython 与运行环境
+> **Python 规定代码的写法和含义，CPython 提供执行代码的解释器。即使语言版本相同，两个运行环境里可用的第三方包也可能不同。**
 
 ## 参考资料
 
-- [Guido van Rossum：为《Programming Python》初版所写的序言](https://www.python.org/doc/essays/foreword/)
-- [Python 3.14 FAQ：诞生背景与命名来由](https://docs.python.org/3.14/faq/general.html)
-- [Python 3.14 教程：使用 Python 的日常需求](https://docs.python.org/3.14/tutorial/appetite.html)
-- [PEP 20：Python 之禅](https://peps.python.org/pep-0020/)
-- [Python 3.0 更新说明](https://docs.python.org/3.14/whatsnew/3.0.html)与[Python 2 停止支持说明](https://www.python.org/doc/sunset-python-2/)
-- [Python 3.14 语言参考：语言与实现](https://docs.python.org/3.14/reference/introduction.html)
-- [Python 3.14 标准库参考：标准库的范围与平台条件](https://docs.python.org/3.14/library/index.html)
-- [Python 3.14 标准库：实现版本与语言版本](https://docs.python.org/3.14/library/sys.html#sys.implementation)
-- [Python 3.14 教程：虚拟环境与包](https://docs.python.org/3.14/tutorial/venv.html)
+- [Guido van Rossum 回忆 Python 的诞生](https://docs.python.org/3.14/faq/general.html#why-was-python-created-in-the-first-place)与[名字的来历](https://docs.python.org/3.14/faq/general.html#why-is-it-called-python)
+- [Guido 写给《Programming Python》的序言](https://www.python.org/doc/essays/foreword/)与[《Python 之禅》](https://peps.python.org/pep-0020/)
+- [Python 3.14 语言参考中的实现说明](https://docs.python.org/3.14/reference/introduction.html#alternate-implementations)与[比较运算](https://docs.python.org/3.14/reference/expressions.html#comparisons)
+- [Python 3.0 对输出写法的调整](https://docs.python.org/3.14/whatsnew/3.0.html#print-is-a-function)与[Python 2 的支持期限](https://www.python.org/doc/sunset-python-2/)
+- [Python 3.14 标准库的可用条件](https://docs.python.org/3.14/library/intro.html)与[列出目录条目的 pathlib 接口](https://docs.python.org/3.14/library/pathlib.html#pathlib.Path.iterdir)
+- [Pillow 13.0 图像尺寸说明](https://pillow.readthedocs.io/en/stable/handbook/tutorial.html#using-the-image-class)与[Python 3.14 教程中的独立运行环境](https://docs.python.org/3.14/tutorial/venv.html#introduction)

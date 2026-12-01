@@ -26,5 +26,7 @@ Bjarne Stroustrup 在 University of Cambridge 读博士时，把同一个程序�
 
 ## 参考资料
 
-- Stroustrup 在《A History of C++: 1979–1991》中回忆了两版模拟器的得失、他在 Bell Labs 的研究和选择 C 的理由。[模拟器与 C with Classes 的起点，第 2–5 页](https://www.stroustrup.com/hopl2.pdf#page=2) · [为什么选择 C，第 11–12 页](https://www.stroustrup.com/hopl2.pdf#page=11)
-- 新名字由谁提议、为什么选用两个加号，以及第一版书与工具何时发行，见作者的回忆和年表。[从 C with Classes 到 C++，第 17 页](https://www.stroustrup.com/hopl2.pdf#page=17) · [《The Design and Evolution of C++》年表，第 4 页](https://www.stroustrup.com/dne_notes.pdf#page=4)
+- [从两版模拟器到 C with Classes](https://www.stroustrup.com/hopl2.pdf#page=2)
+- [Stroustrup 为什么选择 C](https://www.stroustrup.com/hopl2.pdf#page=11)
+- [C++ 名字的由来](https://www.stroustrup.com/hopl2.pdf#page=17)
+- [C++ 早期年表](https://www.stroustrup.com/dne_notes.pdf#page=4)

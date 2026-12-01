@@ -2,14 +2,6 @@ export type Locale = "zh" | "en";
 
 export type DictKey = keyof typeof dict;
 
-/* ---- Shared values (edited once, referenced everywhere) ---- */
-const SHARED = {
-	currentFocus: {
-		zh: "正在开发个人项目",
-		en: "Building personal projects",
-	},
-};
-
 export const dict = {
 	// NavBar
 	"nav.home": { zh: "首页", en: "Home" },
@@ -27,7 +19,7 @@ export const dict = {
 	"page.reload": { zh: "重新加载页面", en: "Reload page" },
 
 	// Home
-	"home.status": SHARED.currentFocus,
+	"home.status": { zh: "", en: "" },
 	"home.name": { zh: "Ethan C.", en: "Ethan C." },
 	"home.role": { zh: "R&D", en: "R&D" },
 	"home.focusLabel": { zh: "方向", en: "FOCUS" },

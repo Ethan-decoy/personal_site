@@ -1,4 +1,7 @@
-import noteManifest, { noteBodyLoaders } from "virtual:notes-manifest";
+import noteManifest, {
+	noteBodyLoaders,
+	noteDraftPreviews,
+} from "virtual:notes-manifest";
 import type { NoteBody } from "../note-markdown";
 
 const WIKI_FILE = "./wiki.md";
@@ -409,12 +412,16 @@ export function getInitialExpandedKeys(): Set<string> {
 
 const noteContentCache = new Map<string, Promise<NoteContent | null>>();
 
+function noteMetadata(file: string): NoteMetadata | undefined {
+	return notesIndex.notesByFile[file] ?? noteDraftPreviews[file];
+}
+
 export function loadNote(file: string): Promise<NoteContent | null> {
 	const normalizedFile = normalizeFileKey(file);
 	const cached = noteContentCache.get(normalizedFile);
 	if (cached) return cached;
 
-	const metadata = notesIndex.notesByFile[normalizedFile];
+	const metadata = noteMetadata(normalizedFile);
 	const loadBody = noteBodyLoaders[normalizedFile];
 	if (!metadata || !loadBody) return Promise.resolve(null);
 
@@ -567,7 +574,7 @@ function resolveRootPathCandidates(path: string): string[] {
 function findFirstNoteFile(candidates: string[]): string | null {
 	for (const candidate of candidates) {
 		const file = normalizeFileKey(candidate);
-		if (notesIndex.notesByFile[file]) return file;
+		if (noteMetadata(file)) return file;
 	}
 	return null;
 }
@@ -590,7 +597,7 @@ export function resolveNoteHref(
 		file = findFirstNoteFile(resolveRootPathCandidates(pathPart));
 	}
 
-	if (!file || !notesIndex.notesByFile[file]) return null;
+	if (!file || !noteMetadata(file)) return null;
 
 	return {
 		file,

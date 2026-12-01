@@ -1,6 +1,6 @@
-import { readFile, readdir } from "node:fs/promises";
+import { lstat, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import type { Plugin, ViteDevServer } from "vite";
+import { normalizePath, type Plugin, type ViteDevServer } from "vite";
 import { prepareNoteBody, warmNoteHighlighting } from "./notes-highlighting";
 
 const NOTES_DIRECTORY = "src/notes";
@@ -22,6 +22,11 @@ type NoteManifestRecord = {
 	sidebarGroups?: SidebarGroup[];
 	searchText: string;
 	absolutePath: string;
+};
+
+type DraftPreview = NoteManifestRecord & {
+	outlinePath: string;
+	outlineLine: string;
 };
 
 type SidebarGroup = {
@@ -197,6 +202,51 @@ async function collectNotes(notesRoot: string): Promise<NoteManifestRecord[]> {
 	);
 }
 
+function isDraftFile(name: string): boolean {
+	return isMarkdownFile(name) && !name.startsWith("_");
+}
+
+async function collectDraftPreviews(
+	notes: NoteManifestRecord[],
+): Promise<DraftPreview[]> {
+	const bookIndexes = notes.filter((note) =>
+		/^\.\/[^/]+\/_index\.md$/.test(note.file),
+	);
+	const previews = await Promise.all(
+		bookIndexes.map(async (outline) => {
+			const directory = path.join(path.dirname(outline.absolutePath), "_drafts");
+			const info = await lstat(directory).catch((error) => {
+				if (error.code === "ENOENT") return null;
+				throw error;
+			});
+			if (!info?.isDirectory()) return [];
+			const entries = await readdir(directory, { withFileTypes: true });
+			const drafts: DraftPreview[] = [];
+			for (const entry of entries) {
+				if (!entry.isFile() || !isDraftFile(entry.name)) continue;
+				const absolutePath = path.join(directory, entry.name);
+				const raw = await readFile(absolutePath, "utf8");
+				const fields = /^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(raw)?.[1];
+				const section = /^previewAt:[ \t]*(\d+(?:\.\d+)+)[ \t]*\r?$/m.exec(
+					fields ?? "",
+				)?.[1];
+				if (!section) continue;
+				const file = "./" + path.posix.join(
+					path.posix.dirname(outline.file), "_drafts", entry.name,
+				);
+				const note = parseNote(raw, file);
+				if (!note.title.startsWith(section + " ")) continue;
+				const outlineLine =
+					'- <span id="' + section + '">' + section + "</span>" +
+					note.title.slice(section.length);
+				drafts.push({ ...note, absolutePath, outlinePath: outline.absolutePath, outlineLine });
+			}
+			return drafts;
+		}),
+	);
+	return previews.flat();
+}
+
 function createSearchChunks(notes: NoteManifestRecord[]): string[] {
 	// Keep each note intact; a single large note can exceed the chunk target.
 	const chunks: string[] = [];
@@ -223,6 +273,7 @@ export function notesManifestPlugin(): Plugin {
 	let snapshot:
 		| Promise<{
 				notes: NoteManifestRecord[];
+				previews: DraftPreview[];
 				chunks: string[];
 		  }>
 		| undefined;
@@ -230,7 +281,11 @@ export function notesManifestPlugin(): Plugin {
 
 	function getSnapshot() {
 		snapshot ??= collectNotes(notesRoot)
-			.then((notes) => ({ notes, chunks: createSearchChunks(notes) }))
+			.then(async (notes) => ({
+				notes,
+				previews: isDevServer ? await collectDraftPreviews(notes) : [],
+				chunks: createSearchChunks(notes),
+			}))
 			.catch((error) => {
 				snapshot = undefined;
 				throw error;
@@ -247,7 +302,18 @@ export function notesManifestPlugin(): Plugin {
 		);
 	}
 
-	function invalidateIndexes(server: ViteDevServer) {
+	function isDraftPath(file: string) {
+		const parts = path.relative(notesRoot, file).split(path.sep);
+		return (
+			isDevServer &&
+			parts.length === 3 &&
+			isPublicDirectory(parts[0]) &&
+			parts[1] === "_drafts" &&
+			isDraftFile(parts[2])
+		);
+	}
+
+	function invalidateIndexes(server: ViteDevServer, file: string) {
 		snapshot = undefined;
 		const affected = [
 			RESOLVED_NOTES_MANIFEST_ID,
@@ -256,6 +322,12 @@ export function notesManifestPlugin(): Plugin {
 		]
 			.map((id) => server.moduleGraph.getModuleById(id))
 			.filter((module) => module !== undefined);
+		if (isDraftPath(file)) {
+			const outline = normalizePath(
+				path.join(path.dirname(path.dirname(file)), "_index.md"),
+			);
+			affected.push(...(server.moduleGraph.getModulesByFile(outline) ?? []));
+		}
 		for (const module of affected) server.moduleGraph.invalidateModule(module);
 		return affected;
 	}
@@ -271,8 +343,8 @@ export function notesManifestPlugin(): Plugin {
 		},
 		configureServer(server) {
 			const refreshStructure = (file: string) => {
-				if (!isPublicNotePath(file)) return;
-				invalidateIndexes(server);
+				if (!isPublicNotePath(file) && !isDraftPath(file)) return;
+				invalidateIndexes(server, file);
 				server.ws.send({ type: "full-reload" });
 			};
 			server.watcher.on("add", refreshStructure);
@@ -296,9 +368,25 @@ export function notesManifestPlugin(): Plugin {
 			}
 			if (id.endsWith(NOTE_BODY_QUERY)) {
 				const file = id.slice(0, -NOTE_BODY_QUERY.length);
-				if (!isPublicNotePath(file)) return;
+				const publicNote = isPublicNotePath(file);
+				if (!publicNote && !isDraftPath(file)) return;
+				const absolutePath = path.normalize(file);
+				const { previews } = isDevServer ? await getSnapshot() : { previews: [] };
+				if (!publicNote && !previews.some((note) => note.absolutePath === absolutePath))
+					return;
 				this.addWatchFile(file);
-				const body = await prepareNoteBody(await readFile(file, "utf8"));
+				const links = new Map<string, string>();
+				for (const note of previews) {
+					if (note.outlinePath !== absolutePath) continue;
+					const name = encodeURIComponent(path.posix.basename(note.file));
+					links.set(note.outlineLine, "- [" + note.outlineLine.slice(2) + "](_drafts/" + name + ")");
+				}
+				let raw = await readFile(file, "utf8");
+				if (links.size) {
+					raw = raw.replace(/\r\n/g, "\n").split("\n")
+						.map((line) => links.get(line) ?? line).join("\n");
+				}
+				const body = await prepareNoteBody(raw);
 				return `export default ${JSON.stringify(body)};`;
 			}
 			const isSearchChunk = id.startsWith(RESOLVED_NOTES_SEARCH_CHUNK_PREFIX);
@@ -311,8 +399,9 @@ export function notesManifestPlugin(): Plugin {
 			}
 
 			this.addWatchFile(notesRoot);
-			const { notes, chunks } = await getSnapshot();
-			for (const note of notes) this.addWatchFile(note.absolutePath);
+			const { notes, previews, chunks } = await getSnapshot();
+			for (const note of [...notes, ...previews])
+				this.addWatchFile(note.absolutePath);
 
 			if (id === RESOLVED_NOTES_MANIFEST_ID) {
 				const manifest = notes.map(
@@ -325,13 +414,19 @@ export function notesManifestPlugin(): Plugin {
 						sidebarGroups,
 					}),
 				);
-				const loaders = notes.map(({ file }) => {
+				const previewMetadata = Object.fromEntries(
+					previews.map(({ file, title, date, order }) =>
+						[file, { file, title, date, order }],
+					),
+				);
+				const loaders = [...notes, ...previews].map(({ file }) => {
 					const source = JSON.stringify(
 						`/${NOTES_DIRECTORY}/${file.slice(2)}${NOTE_BODY_QUERY}`,
 					);
 					return `${JSON.stringify(file)}: () => import(${source}).then(({ default: body }) => body)`;
 				});
 				return `export default ${JSON.stringify(manifest)};
+					export const noteDraftPreviews = ${JSON.stringify(previewMetadata)};
 					export const noteBodyLoaders = { ${loaders.join(",\n")} };`;
 			}
 
@@ -355,8 +450,8 @@ export function notesManifestPlugin(): Plugin {
 			}`;
 		},
 		handleHotUpdate({ file, modules, server }) {
-			if (!isPublicNotePath(file)) return;
-			return [...new Set([...modules, ...invalidateIndexes(server)])];
+			if (!isPublicNotePath(file) && !isDraftPath(file)) return;
+			return [...new Set([...modules, ...invalidateIndexes(server, file)])];
 		},
 	};
 }

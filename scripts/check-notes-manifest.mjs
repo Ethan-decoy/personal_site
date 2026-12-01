@@ -183,6 +183,53 @@ try {
 	assert.equal(await removed.loadNote(second.file), null);
 	assert.deepEqual(await removed.searchNotes(revised.body), []);
 	console.log("PASS deleting a note removes it from the catalog, loader, and search");
+
+	const preview = {
+		file: "./preview-book/_drafts/first-program.md",
+		title: "1.2.1 第一个程序",
+		body: "Gold sample for development preview.",
+	};
+	const outlineLine = '- <span id="1.2.1">1.2.1</span> 第一个程序';
+	const previewOutline = {
+		file: "./preview-book/_index.md",
+		title: "开发预览测试",
+		body: outlineLine,
+	};
+	const outlinePath = await writeNote(previewOutline);
+	reloadedNotes = undefined;
+	server.watcher.emit("add", outlinePath);
+	const plainOutline = await (await reloadedNotes).loadNote(previewOutline.file);
+	assert(plainOutline.content.includes(outlineLine));
+
+	const previewPath = path.join(notesRoot, preview.file);
+	await mkdir(path.dirname(previewPath), { recursive: true });
+	await writeFile(
+		previewPath,
+		"---\ntitle: " + preview.title +
+			"\ndate: 2026-11-13\npreviewAt: 1.2.1\n---\n\n" +
+			markdownBody(preview),
+	);
+	reloadedNotes = undefined;
+	server.watcher.emit("add", previewPath);
+	assert(reloadedNotes, "Adding a draft preview reloads the development outline");
+	const withPreview = await reloadedNotes;
+	const previewHref = "_drafts/first-program.md";
+	const linkedOutline = await withPreview.loadNote(previewOutline.file);
+	assert(linkedOutline.content.includes("](" + previewHref + ")"));
+	assert.equal(withPreview.resolveNoteHref(previewHref, previewOutline.file)?.file, preview.file);
+	assert.equal((await withPreview.loadNote(preview.file))?.content, markdownBody(preview));
+	assert.equal(withPreview.notesIndex.notesByFile[preview.file], undefined);
+	assert.deepEqual(await withPreview.searchNotes(preview.body), []);
+	assert.equal(await withPreview.loadNote(draft.file), null);
+
+	await rm(previewPath);
+	reloadedNotes = undefined;
+	server.watcher.emit("unlink", previewPath);
+	const withoutPreview = await reloadedNotes;
+	const restoredOutline = await withoutPreview.loadNote(previewOutline.file);
+	assert(restoredOutline.content.includes(outlineLine));
+	assert.equal(await withoutPreview.loadNote(preview.file), null);
+	console.log("PASS development outline opens an opted-in draft while the public catalog and search exclude it");
 } finally {
 	await server?.close();
 	const resolvedFixture = await realpath(fixture);

@@ -6,49 +6,61 @@ order: 2
 
 # 1.1.2 现实世界中的 C++
 
-Bjarne Stroustrup 写模拟器时，希望能用类写清每台机器的行为，也希望程序跑得足够快，能做完他想做的实验。今天，工程师用 C++ 写编译器、数据库、游戏引擎、嵌入式设备的控制程序和高性能计算库，仍然会遇到这两个要求。一套大程序要能分给许多人维护，而一次查询读几遍磁盘、一帧画面能否及时画完，又取决于程序怎样使用机器。
+Bjarne Stroustrup 最初编写模拟器时，既要把每台机器的行为写清楚，也要让模拟在可以接受的时间内完成。今天的 C++ 工程团队也面对这两个要求。复杂的程序要能分给许多人维护，每项工作也要用实际可用的时间和内存完成。
 
-## 编译器、数据库和计算库里的工作
+## C++ 的工程用途
 
-上一节的 Cfront 会把 C++ 翻译成 C。今天用 Clang 和 LLVM 构建程序时，Clang 读懂源代码，检查其中的错误，再把程序交给 LLVM 优化，生成目标处理器能执行的指令。编写这样的**编译器（compiler）**，本身就是一项 C++ 工程。比如要支持一种新处理器，开发者得告诉 LLVM，这种处理器能执行哪些指令，怎样用它们完成程序要求的运算。做完这项工作，使用同一套工具的许多程序就都能为新处理器生成代码。
+数据库要在许多请求同时到来时查找和保存数据。编写数据库的人要决定哪些记录先留在内存里，以便很快取用，哪些记录应当写到磁盘上，以便以后还能找到。游戏引擎要不断更新场景、生成画面。画面更新得越频繁，留给每一帧的时间就越短。设备控制程序要按规定的间隔读取设备状态，并在需要时及时发出指令。
 
-RocksDB 是一个用 C++ 编写的数据库**存储引擎（storage engine）**。应用可以交给它一个商品编号和对应的价格，以后再用编号来查价。如果同一件商品一天改了三次价，新旧记录可能分布在几个文件里。后台合并这些文件时，可以去掉已经不再需要的旧记录。合并得少，查询可能多翻几个文件。合并得勤，又要反复读写磁盘，和正在进行的查询争用带宽。维护这部分 C++ 代码的工程师，要拿实际的读写负载测一测，才能决定怎样安排合并。
+编译器（compiler）也是用 C++ 编写的一类工具。上一节的 Cfront 把 C++ 程序翻译成 C。今天的编译器可以把程序转换成处理器能执行的指令。要支持一种新处理器，工程师得为编译器补上翻译规则。这样，许多应用就能用同一套编译工具为新机器构建程序。
 
-还有一些 C++ 代码藏在别的语言背后。用 Python 训练模型时，可以让 PyTorch 把两个矩阵相乘。它底层的 C++ 计算库 ATen 提供这项运算，并根据矩阵所在的设备，选用适合处理器或显卡的实现。给一种新芯片接入矩阵乘法、减少计算中搬运大批数据的次数，都是计算库开发者的工作。模型作者仍然可以用熟悉的 Python 写下同一次乘法。
+在这些工程里，程序员可以用 C++ 把不同的职责写进各自的代码部分，方便团队分工维护。他们也可以决定数据怎样存放、何时复制、怎样交给程序的其他部分。这些决定会影响程序用掉多少内存和时间。
 
-## 为什么现代 C++ 常从 C++11 讲起
+## C++11 与现代 C++
 
-1998 年，C++ 有了第一份国际标准，也就是 C++98。2011 年发布的 C++11 改变了许多工程代码的写法。拿前面存储引擎的一项工作来说，读取文件的代码准备好一大批记录，接下来要把它们交给负责合并的代码。如果两边都需要独立修改记录，复制一份有它的用途。如果读的一方已经用完了，逐条复制只会让同一批数据在内存里多走一趟。
+C++ 在 1998 年有了第一份国际标准，给编写程序和实现编译工具提供了共同的依据。2011 年的 C++11 是一次大幅修订，扩充了语言的写法，也增加了标准中规定的常用工具。
 
-C++11 为这种交接引入了**移动语义（move semantics）**。例如，标准库的 `std::vector` 把一批记录连续地存在内存里。用移动的方式建立下一个容器时，新容器可以接管这块内存。记录还在原处，负责使用它们并最终释放这块内存的容器换了。这样，“读文件”和“合并记录”可以分开编写，两段代码交接时也能省去逐条复制的开销。
+比如，数据库可以在处理这一批记录时准备下一批。早期的 C++ 程序常要借助不同操作系统各自提供的办法来安排这类工作。从 C++11 起，开发者可以按标准规定的方式启动另一项工作，并在需要它的结果时等待它完成。同一份程序在不同系统上就可以沿用这套写法。
 
-同一版还把线程（thread）以及多个线程怎样共享数据的基本规则写进了标准。比如，可以让一个线程读下一批记录，另一个线程合并上一批，再用标准库提供的工具约定什么时候交接。过去各个平台已经有自己的线程工具，从 C++11 起，这类协作有了一套能跨平台使用的写法。
+这次大幅修订通常被视为现代 C++ 的起点。此后的 C++14、C++17、C++20 和 C++23 继续扩充语言及其配套工具。各项目什么时候采用新版本，也取决于它们能够使用的开发工具和软件平台。
 
-## 工程里的 C++17 和本书的 C++23
+## 安全关键软件的工程规范
 
-C++11 之后，C++14、C++17、C++20、C++23 相继到来。一个项目要把最低标准提高到哪一版，得看它还要在哪些平台上构建，也得看它用到的库。LLVM 的编码规范把 C++17 定为大多数子项目的共同基准。Qt 6 通常也要求编译器支持 C++17，而要从源码构建其中的 Qt WebEngine 模块，因为它依赖 Chromium，要求就提高到了 C++20。同在一个项目里，构建不同部分就可能需要不同版本。
+假设一套控制程序负责监测工业设备的温度。设备过热时，程序要在规定的时间内发出保护指令。如果程序失效可能危及人员或造成严重设备损坏，它就属于**安全关键软件（safety-critical software）**。工程团队既要验证程序能按要求响应，也要事先约定代码怎样编写和检查。
 
-> [!IMPORTANT] 本书后续示例默认按 C++23 构建
-> 从下一章第一次编译程序起，本书使用 C++23。这样，后面写到“读取成功时返回数据，失败时返回原因”时，就可以直接使用 C++23 标准库的 `std::expected`。把示例用到要求兼容 C++17 的项目时，要先核对它依赖的功能从哪一版才有，以及项目所用的编译器和标准库是否已经支持。
+MISRA C++:2023 是面向安全关键系统的编码指南。它以 C++17 为基础，限制容易写错、误读或难以检查的写法。团队可以按照这些规则审查代码，并用工具检查能够自动识别的问题。
 
-## C++26 进展到哪里，去哪里讨论
+AUTOSAR Adaptive Platform 是一套汽车软件平台规范。它规定了车载程序用来调用平台功能的接口（interface）。2024 年版要求这些 C++ 接口兼容 C++14，2025 年版 R25-11 把最低版本提高到 C++17。使用新版平台构建软件，编译工具也得支持相应的 C++ 版本。发布说明指出，平台需要与 MISRA C++:2023 对齐，一些操作系统供应商也在弃用 C++14。2026 年 11 月发布的 R26-11 仍以 C++17 为下限，并在评估是否采用 C++20。
 
-截至 2026 年 12 月 1 日，ISO 最新出版的 C++ 标准对应 C++23，编号为 ISO/IEC 14882:2024。负责 C++ 标准技术工作的 WG21 已在 11 月的 Búzios 会议上完成 C++26 修订稿的技术工作，准备将它提交第二轮国际表决。这一版已经纳入了编译期反射（compile-time reflection）。例如，一个类记录了图像的宽度和高度。要把它们的名字和值逐项写入文件，程序可以在编译时从类的定义取得这份名单。后来给图像加上颜色模式，同一段写文件的代码也能找到这个新成员。WG21 同时已开始研究 C++29 的提案。
+对于这些接口，平台规范要求遵循 MISRA C++:2023，也建议采用通用的 C++ Core Guidelines。规则发生冲突时，先按平台自身的要求，其次按 MISRA C++:2023 的规则处理。
 
-想弄清一段 C++ 代码为什么编译失败，可以带上代码和报错，到 Stack Overflow 的 C++ 标签下提问。若问题是“现行标准对这个行为怎么规定”，可以查阅或加入公开邮件列表 std-discussion。若想讨论“下一版应当怎样改”，对应的是 std-proposals。要追到设计原文，可以到 WG21 的公开文件目录按编号找提案。例如，P2996R13 就是上面那项编译期反射的提案，末尾的 R13 标明修订号。要确认某一版是否已经正式出版，则查 ISO 的标准目录。
+在民用航空，团队可以按 DO-178C 组织机载软件的开发和验证，为适航审定提供依据。
+
+## 标准进展与本书的构建基准
+
+截至 2026 年 12 月 1 日，ISO 最新正式出版的 C++ 标准是 C++23，编号为 ISO/IEC 14882:2024。负责制定 C++ 标准的工作组 WG21 已在 2026 年 11 月完成 C++26 修订稿的技术工作，正准备提交第二轮国际表决。
+
+> [!IMPORTANT] 本书示例默认按 C++23 构建
+> 从下一章第一次编译程序起，本书用同一个语言版本设置来构建示例，后面用到 C++17、C++20 或 C++23 引入的常用功能时都沿用这个设置。在实际工程中编译代码时，以项目约定的版本为准。
+
+## 标准与社区资源
+
+想确认某一版 C++ 的正式出版情况，可以查 ISO 的标准记录。想了解一项规则如何形成，可以在 WG21 的文件库中查阅提案。现行标准的讨论在公开邮件列表 std-discussion，新提案可以到 std-proposals 交流。日常编程遇到具体的代码或报错问题，也可以查 Stack Overflow 的 C++ 问答。
 
 ## 参考资料
 
-- [Clang 和 LLVM 怎样分工](https://llvm.org/docs/GettingStarted.html#overview)
-- [RocksDB 怎样合并数据文件](https://github.com/meta/rocksdb/wiki/RocksDB-Overview#multi-threaded-compactions)
-- [PyTorch 的底层计算库 ATen](https://docs.pytorch.org/cppdocs/api/aten/index.html)
-- [Stroustrup 讲 C++11 的移动语义](https://www.stroustrup.com/C++11FAQ.html#rval)
-- [LLVM 的 C++ 版本约定](https://releases.llvm.org/23.1.0/docs/CodingStandards.html#c-standard-versions)
-- [Qt 6 各模块的编译器要求](https://doc.qt.io/qt-6.12/cpp20-overview.html#webengine-and-module-specific-requirements)
-- [C++23 怎样用 std::expected 表达结果](https://timsong-cpp.github.io/cppwp/n4950/expected)
+- [C++ 的应用实例](https://www.stroustrup.com/applications.html)
+- [编译器怎样生成机器指令](https://llvm.org/docs/GettingStarted.html#overview)
+- [C++11 对语言和工具的修订](https://www.stroustrup.com/C++11FAQ.html)
+- [MISRA C++:2023 的适用范围](https://misra.org.uk/product/misra-cpp2023/)
+- [MISRA 的代码检查与合规要求](https://misra.org.uk/compliance/)
+- [AUTOSAR 2024 年的 C++14 要求](https://www.autosar.org/fileadmin/standards/R24-11/AP/AUTOSAR_AP_RS_General.pdf#page=10)
+- [AUTOSAR 提高 C++ 版本下限的原因](https://www.autosar.org/fileadmin/standards/R25-11/AP/AUTOSAR_AP_TR_ReleaseOverview.pdf#page=13)
+- [AUTOSAR 的 C++ 接口与编码要求](https://www.autosar.org/fileadmin/standards/R25-11/AP/AUTOSAR_AP_RS_General.pdf#page=11)
+- [AUTOSAR 2026 年的 C++ 版本要求](https://www.autosar.org/fileadmin/standards/R26-11/AP/AUTOSAR_AP_TR_ReleaseOverview.pdf#page=13)
+- [DO-178C 的适航审定用途](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-115D.pdf#page=2)
 - [ISO 的 C++ 标准出版记录](https://www.iso.org/standard/83626.html)
-- [C++26 修订稿的 11 月会议报告](https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/)
-- [WG21 的公开文件目录](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/)
-- [C++26 编译期反射提案 P2996R13](https://open-std.org/JTC1/SC22/WG21/docs/papers/2025/p2996r13.html)
+- [C++26 的 11 月会议报告](https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/)
+- [WG21 的 C++ 提案与工作文件](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/)
+- [C++ 标准讨论邮件列表](https://lists.isocpp.org/mailman/listinfo.cgi/)
 - [Stack Overflow 的 C++ 问答](https://stackoverflow.com/questions/tagged/c%2B%2B)
-- [讨论现行标准和未来提案的邮件列表](https://lists.isocpp.org/mailman/listinfo.cgi/)

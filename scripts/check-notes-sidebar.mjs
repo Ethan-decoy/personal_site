@@ -3,6 +3,7 @@ import { performance } from "node:perf_hooks";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
+import { checkBookOutlines } from "./check-book-outline.mjs";
 
 const vite = await createServer({
 	server: { middlewareMode: true },
@@ -93,6 +94,7 @@ try {
 			vite.ssrLoadModule("/src/notes/sidebar-state.ts"),
 		]);
 	const tree = notes.getSidebarTree();
+	await checkBookOutlines(vite, notes);
 	const { default: loadSearchIndex } = await vite.ssrLoadModule(
 		"virtual:notes-search-index",
 	);

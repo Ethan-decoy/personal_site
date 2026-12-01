@@ -12,9 +12,9 @@ export interface NoteBody {
 type Element = NonNullable<ExtraProps["node"]>;
 type Child = Element["children"][number];
 
-function collectText(node: Child): string {
+export function noteTextContent(node: Child): string {
 	if (node.type === "text") return node.value;
-	if (node.type === "element") return node.children.map(collectText).join("");
+	if (node.type === "element") return node.children.map(noteTextContent).join("");
 	return "";
 }
 
@@ -33,7 +33,7 @@ export function getNoteHeadings(tree: NoteDocument): NoteSectionHeading[] {
 		)
 			continue;
 		const id = node.properties.id;
-		const label = collectText(node).trim();
+		const label = noteTextContent(node).trim();
 		if (typeof id === "string" && id && label) {
 			headings.push({ id, label, level: node.tagName === "h2" ? 2 : 3 });
 		}
@@ -53,7 +53,7 @@ export function readMarkdownCodeBlock(pre?: Element) {
 			? (/(?:^|\s)language-([^\s]+)/.exec(className)?.[1] ?? "")
 			: "";
 	const value = (code?.children ?? pre?.children ?? [])
-		.map(collectText)
+		.map(noteTextContent)
 		.join("")
 		.replace(/\n$/, "");
 	return { language, value };

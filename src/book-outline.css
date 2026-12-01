@@ -1,0 +1,237 @@
+.markdown-prose .book-outline {
+	--outline-lead: 35%;
+	--outline-gap: clamp(1rem, 3vw, 2rem);
+	--outline-rule: var(--tw-prose-th-borders);
+	--outline-hover: color-mix(in srgb, var(--tw-prose-body) 5%, transparent);
+	container-type: inline-size;
+	color: var(--tw-prose-body);
+}
+
+.book-outline .book-outline-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.25rem;
+	padding-block-end: 1.5rem;
+	border-block-end: 1px solid var(--outline-rule);
+}
+
+.book-outline .book-outline-header h1 {
+	margin: 0;
+	font-size: clamp(1.75rem, 3vw, 2.25rem);
+	line-height: 1.25;
+}
+
+.book-outline .book-outline-header p {
+	margin: .5rem 0 0;
+	color: var(--tw-prose-lead);
+}
+
+.book-outline-plate {
+	flex: none;
+	width: clamp(3.875rem, 10vw, 6rem);
+	aspect-ratio: 120 / 73;
+	background: var(--markdown-accent);
+	mask: var(--book-plate) center / contain no-repeat;
+}
+
+.book-outline :is(.book-part, .book-flat-section) {
+	display: flow-root;
+	margin: 0;
+	padding-block: .8rem;
+	border-block-end: 1px solid var(--outline-rule);
+}
+
+.book-outline details > summary {
+	list-style: none;
+	cursor: pointer;
+	border-radius: .2rem;
+}
+
+.book-outline details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.book-outline .book-part > summary h2 {
+	display: grid;
+	grid-template-columns: minmax(0, var(--outline-lead)) minmax(0, 1fr);
+	align-items: baseline;
+	column-gap: var(--outline-gap);
+	margin: 0;
+	padding-block: .45rem;
+	font-size: 1.05rem;
+	line-height: 1.6;
+}
+
+.book-outline .book-part-name,
+.book-outline details:not(.book-part) > summary {
+	position: relative;
+	padding-inline-start: 1.25rem;
+}
+
+.book-outline .book-part-name {
+	text-wrap: balance;
+}
+
+.book-outline .book-part-preview {
+	font-size: .9rem;
+	font-weight: 400;
+	color: var(--tw-prose-lead);
+}
+
+.book-outline .book-part[open] > summary {
+	float: inline-start;
+	width: var(--outline-lead);
+}
+
+.book-outline .book-part[open] > summary h2 {
+	grid-template-columns: minmax(0, 1fr);
+}
+.book-outline .book-part[open] > summary .book-part-preview {
+	display: none;
+}
+.book-outline .book-part-content {
+	margin-inline-start: calc(var(--outline-lead) + var(--outline-gap));
+}
+
+.book-outline .book-part-name::before,
+.book-outline details:not(.book-part) > summary::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: .28rem;
+	inset-block-start: .6em;
+	width: .34rem;
+	height: .34rem;
+	border: solid var(--tw-prose-lead);
+	border-width: 1px 1px 0 0;
+	transform: rotate(45deg);
+}
+
+.book-outline .book-part[open] > summary .book-part-name::before,
+.book-outline details:not(.book-part)[open] > summary::before {
+	transform: rotate(135deg);
+}
+
+.book-outline :is(.book-planned, .book-part-content p) {
+	margin-block: .25rem;
+}
+.book-outline details:not(.book-part) > summary {
+	padding-block: .38rem;
+	color: var(--tw-prose-lead);
+}
+.book-outline details:not(.book-part) > summary::before {
+	inset-block-start: calc(.38rem + .6em);
+}
+.book-outline .book-planned > :not(summary) {
+	margin-inline-start: 1.25rem;
+}
+.book-outline .book-planned li {
+	margin-block: .3em;
+}
+.book-outline .book-planned :is(ul, ol) {
+	margin-block: .45rem;
+}
+
+.book-outline .book-chapter h3,
+.book-outline .book-planned > summary h3,
+.book-outline .book-flat-section > h2 {
+	margin: 0;
+	font-size: 1em;
+	line-height: 1.65;
+}
+.book-outline .book-planned > summary h3 {
+	font-weight: 400;
+	color: inherit;
+}
+.book-outline .book-flat-section > h2 {
+	padding-block: .5rem;
+}
+.book-outline .book-part-content p {
+	color: var(--tw-prose-lead);
+}
+
+.book-outline :is(ul, ol).book-entries {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.book-outline .book-entries > li {
+	margin: 0;
+	padding: 0;
+}
+.book-outline .book-entries > li > p:only-child {
+	margin: 0;
+}
+.book-outline .book-chapter .book-entries {
+	margin-inline-start: 1rem;
+}
+.book-outline > .book-entries > li {
+	--entry-padding: .85rem;
+	border-block-end: 1px solid var(--outline-rule);
+}
+.book-outline .book-part-name > span[id],
+.book-outline .book-chapter a > span[id],
+.book-outline .book-entries a > span[id] {
+	color: var(--tw-prose-lead);
+	font-variant-numeric: tabular-nums;
+	font-weight: 400;
+	margin-inline-end: .22em;
+}
+
+.markdown-prose .book-outline :is(.book-entries, .book-chapter h3) a:any-link {
+	display: block;
+	padding: var(--entry-padding, .42rem) .3rem;
+	border-radius: .2rem;
+	color: var(--tw-prose-body);
+	font-weight: inherit;
+	text-decoration: none;
+}
+.book-outline ol.book-entries > li > a::before {
+	content: counter(list-item) ".";
+	display: inline-block;
+	min-width: 2.1em;
+	color: var(--tw-prose-lead);
+	font-variant-numeric: tabular-nums;
+}
+.book-outline :is(summary, .book-entries a, .book-chapter h3 a):focus-visible {
+	outline: 2px solid var(--tw-prose-lead);
+	outline-offset: 2px;
+}
+@media (hover: hover) {
+	.book-outline
+		:is(
+			.book-part > summary,
+			.book-planned > summary,
+			.book-entries a,
+			.book-chapter h3 a
+		):hover {
+		background-color: var(--outline-hover);
+	}
+}
+@media (pointer: coarse) {
+	.book-outline
+		:is(
+			.book-part > summary,
+			.book-planned > summary,
+			.book-entries a,
+			.book-chapter h3 a
+		) {
+		min-height: 44px;
+	}
+}
+@container (max-width: 36rem) {
+	.book-outline .book-part > summary h2 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.book-outline .book-part[open] > summary {
+		float: none;
+		width: 100%;
+	}
+	.book-outline :is(.book-part-content, .book-part-preview) {
+		margin-inline-start: 1.25rem;
+	}
+	.book-outline .book-outline-header {
+		align-items: flex-start;
+		gap: .75rem;
+	}
+}

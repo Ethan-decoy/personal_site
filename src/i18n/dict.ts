@@ -18,6 +18,14 @@ export const dict = {
 	"nav.notes": { zh: "笔记", en: "Notes" },
 	"nav.contact": { zh: "联系", en: "Contact" },
 
+	// Page loading
+	"page.loading": { zh: "正在加载页面", en: "Loading page" },
+	"page.loadFailed": {
+		zh: "这个页面暂时无法打开",
+		en: "This page couldn’t be opened",
+	},
+	"page.reload": { zh: "重新加载页面", en: "Reload page" },
+
 	// Home
 	"home.status": SHARED.currentFocus,
 	"home.name": { zh: "Ethan C.", en: "Ethan C." },

@@ -1,4 +1,5 @@
 import {
+	Component,
 	type ReactNode,
 	Suspense,
 	useCallback,
@@ -60,6 +61,21 @@ function readRoute(): { section: Section; aboutView: AboutView } {
 		aboutView:
 			rawSection === "about" && isAboutView(rawAboutView) ? rawAboutView : "work",
 	};
+}
+
+class PageErrorBoundary extends Component<
+	{ children: ReactNode; fallback: ReactNode },
+	{ failed: boolean }
+> {
+	state = { failed: false };
+
+	static getDerivedStateFromError() {
+		return { failed: true };
+	}
+
+	render() {
+		return this.state.failed ? this.props.fallback : this.props.children;
+	}
 }
 
 const sectionMap = {
@@ -133,9 +149,7 @@ function AppInner() {
 				return;
 			}
 
-			void preloadSection(section)
-				.then(commitNavigation)
-				.catch(() => undefined);
+			void preloadSection(section).then(commitNavigation, commitNavigation);
 		},
 		[aboutView],
 	);
@@ -176,22 +190,42 @@ function AppInner() {
 				<LangToggle locale={locale} setLocale={setLocale} theme={theme} />
 			</div>
 			<main className="flex-1">
-				<Suspense
+				<PageErrorBoundary
+					key={active}
 					fallback={
-						active === "notes" ? (
-							<div className="section-page-frame notes-loading-page pb-16 sm:pb-24 md:pb-32">
-								<SectionTitle theme={theme}>{t("nav.notes")}</SectionTitle>
-								<LoadingIndicator theme={theme} label={t("notes.loading")} />
-							</div>
-						) : (
-							<div aria-busy="true" className="min-h-[calc(100svh-4.75rem)]">
-								<span className="sr-only">Loading page</span>
-							</div>
-						)
+						<div className="section-page-frame pb-16">
+							<SectionTitle theme={theme}>{t(`nav.${active}`)}</SectionTitle>
+							<p role="alert" className="mb-3 text-sm">
+								{t("page.loadFailed")}
+							</p>
+							<button
+								type="button"
+								className="rounded-lg border px-3 py-2 text-sm"
+								style={{ color: theme.accent, borderColor: theme.border }}
+								onClick={() => window.location.reload()}
+							>
+								{t("page.reload")}
+							</button>
+						</div>
 					}
 				>
-					{pageContent}
-				</Suspense>
+					<Suspense
+						fallback={
+							active === "notes" ? (
+								<div className="section-page-frame notes-loading-page pb-16 sm:pb-24 md:pb-32">
+									<SectionTitle theme={theme}>{t("nav.notes")}</SectionTitle>
+									<LoadingIndicator theme={theme} label={t("notes.loading")} />
+								</div>
+							) : (
+								<div aria-busy="true" className="min-h-[calc(100svh-4.75rem)]">
+									<span className="sr-only">{t("page.loading")}</span>
+								</div>
+							)
+						}
+					>
+						{pageContent}
+					</Suspense>
+				</PageErrorBoundary>
 			</main>
 			<Footer theme={theme} onNavigate={navigate} onPrefetch={prefetch} />
 		</div>

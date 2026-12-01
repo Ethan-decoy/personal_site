@@ -245,19 +245,33 @@ try {
 	const appendixDirectories = allDirectories.filter((directory) =>
 		directory.key.endsWith("/deep-dives"),
 	);
+	const cppFurtherReadingNumber = /^(?:[1-9]\d*\.){3}[1-9]\d* /;
+	const expectedAppendixTitle = (directory) =>
+		directory.key.startsWith("cpp/") ? "延伸阅读" : "附章";
 	const declaredAppendices = new Map();
 	for (const [file, source] of noteSources) {
-		if (!/^\.\/cpp\/\d+-[^/]+\/_index\.md$/.test(file)) continue;
-		for (const match of source.matchAll(
-			/(?:附章[：:]\s*\[[^\]]+\]|\[附章[：:][^\]]+\])\(([^)]+)\)/g,
-		)) {
-			const target = notes.resolveNoteHref(match[1], file);
-			declaredAppendices.set(target?.file ?? match[1], file);
+		if (!file.endsWith("/_index.md")) continue;
+		const isCpp = file.startsWith("./cpp/");
+		const links = isCpp
+			? /^[ \t]*[-*+] +\[(?<title>[^\]\n]+)\]\((?<href>[^)\n]+)\)/gm
+			: /(?:附章[：:]\s*\[[^\]]+\]|\[附章[：:][^\]]+\])\((?<href>[^)]+)\)/g;
+		for (const { groups } of source.matchAll(links)) {
+			if (
+				isCpp &&
+				(groups.href.startsWith("#") || !cppFurtherReadingNumber.test(groups.title))
+			) {
+				continue;
+			}
+			const target = notes.resolveNoteHref(groups.href, file);
+			declaredAppendices.set(target?.file ?? groups.href, file);
 		}
 	}
 	for (const [file, metadata] of Object.entries(notes.notesIndex.notesByFile)) {
-		if (file.startsWith("./cpp/") && /^附章[：:]/.test(metadata.title)) {
-			if (!declaredAppendices.has(file)) declaredAppendices.set(file, file);
+		const titlePattern = file.startsWith("./cpp/")
+			? cppFurtherReadingNumber
+			: /^附章[：:]/;
+		if (titlePattern.test(metadata.title) && !declaredAppendices.has(file)) {
+			declaredAppendices.set(file, file);
 		}
 	}
 	const sidebarPathsByFile = new Map(
@@ -269,13 +283,14 @@ try {
 		([file, declaredIn]) => {
 			const path = sidebarPathsByFile.get(file) ?? [];
 			const appendix = path.at(-1);
-			return appendix?.key.endsWith("/deep-dives") && appendix.title === "附章"
+			return appendix?.key.endsWith("/deep-dives") &&
+				appendix.title === expectedAppendixTitle(appendix)
 				? []
 				: [{ file, declaredIn, actualAncestors: path.map((node) => node.key) }];
 		},
 	);
 	const appendixTitleMismatches = appendixDirectories
-		.filter((directory) => directory.title !== "附章")
+		.filter((directory) => directory.title !== expectedAppendixTitle(directory))
 		.map((directory) => ({
 			directory: directory.key,
 			actualTitle: directory.title,
@@ -312,16 +327,13 @@ try {
 					];
 		},
 	);
-	const appendixRenderDirectory = appendixDirectories.find(
-		(directory) => directory.key === "cpp/05-functions/deep-dives",
+	const appendixRenderDirectory = appendixDirectories.find((directory) =>
+		sidebarPathsByFile.get(directory.indexFile)?.some((node) => node.isGroup),
 	);
-	const appendixRenderParentKey = appendixRenderDirectory?.key
-		.split("/")
-		.slice(0, -1)
-		.join("/");
-	const appendixRenderParent = allDirectories.find(
-		(node) => node.key === appendixRenderParentKey,
-	);
+	const appendixPath =
+		sidebarPathsByFile.get(appendixRenderDirectory?.indexFile) ?? [];
+	const appendixSubject = appendixPath[0];
+	const appendixRenderParent = appendixPath.at(-2);
 	const appendixRenderPositions = appendixDirectories.map((directory) => {
 		const parentKey = directory.key.split("/").slice(0, -1).join("/");
 		const parent = allDirectories.find((node) => node.key === parentKey);
@@ -369,6 +381,20 @@ try {
 		.map((file) => file.slice(2, -"/_index.md".length))
 		.sort();
 	const cppIndex = await notes.loadNote("./cpp/_index.md");
+	if (!cppRoot || !cppIndex) throw new Error("Missing public C++ index");
+	const cppIntro = allDirectories.find((node) => node.key === "cpp/01-introduction");
+	const cppIntroSource = noteSources.get(cppIntro?.indexFile) ?? "";
+	const introFilenames = ["01-birth-of-cpp.md", "02-cpp-in-the-real-world.md"];
+	const cppPrivatePrefixes = ["./cpp/_drafts/", "./_shelved/cpp/"];
+	const isPrivateCppFile = (file) =>
+		cppPrivatePrefixes.some((prefix) => file.startsWith(prefix));
+	const privateCppPages = [
+		["./cpp/_drafts/book-outline.md", "_drafts/book-outline.md"],
+		["./_shelved/cpp/_index.md", "../_shelved/cpp/_index.md"],
+	];
+	const privateCppNotes = await Promise.all(
+		privateCppPages.map(([file]) => notes.loadNote(file)),
+	);
 	const overviewGroupTitles = [...cppIndex.content.matchAll(/^## (.+)$/gm)].map(
 		(match) => match[1],
 	);
@@ -385,28 +411,20 @@ try {
 	const appendixArticle = appendixRenderDirectory?.children.find(
 		(child) => !("key" in child),
 	);
-	const appendixGroup = cppGroups.find((group) =>
-		group.children.some((child) => child.key === appendixRenderParentKey),
-	);
-	if (!cppRoot || !appendixArticle || !appendixGroup) {
-		throw new Error(
-			"Fixture requires C++ parts and an article in a nested appendix",
-		);
+	if (!appendixArticle || !appendixSubject?.indexFile || !appendixRenderParent?.indexFile) {
+		throw new Error("Fixture requires a grouped book with a nested appendix");
 	}
-	const appendixAncestorKeys = [
-		cppRoot.key,
-		appendixGroup.key,
-		appendixRenderParentKey,
-		appendixRenderDirectory.key,
-	];
+	const appendixAncestorKeys = appendixPath.map((node) => node.key);
 	const appendixExpanded = notes.expandedKeysForFile(appendixArticle.file);
 	const chapterIndexExpanded = notes.expandedKeysForFile(
 		appendixRenderParent.indexFile,
 	);
-	const previouslyExpanded = new Set([
-		indexedDirectory.key,
-		cppGroups.find((group) => group !== appendixGroup).key,
-	]);
+	const previouslyExpanded = new Set(
+		allDirectories
+			.filter((node) => node.children.length && !appendixAncestorKeys.includes(node.key))
+			.slice(0, 2)
+			.map((node) => node.key),
+	);
 	const revealedAppendix = sidebarState.revealFileInExpandedKeys(
 		previouslyExpanded,
 		appendixArticle.file,
@@ -421,8 +439,8 @@ try {
 		(result) => result.file === appendixArticle.file,
 	);
 	const chapterLink = notes.resolveNoteHref(
-		`${appendixRenderParentKey.slice("cpp/".length)}/_index.md`,
-		"./cpp/_index.md",
+		`${appendixRenderParent.key.slice(appendixSubject.key.length + 1)}/_index.md`,
+		appendixSubject.indexFile,
 	);
 	const appendixLink = notes.resolveNoteHref(
 		`deep-dives/${appendixArticle.filename}`,
@@ -569,6 +587,25 @@ try {
 				]),
 		},
 		{
+			name: "the C++ catalog opens the reviewed introduction and its sections in order",
+			pass:
+				cppRoot.indexFile === cppIndex.file &&
+				cppIndex.content.includes("](01-introduction/_index.md)") &&
+				cppRoot.children.some((group) => group.isGroup && group.children.includes(cppIntro)) &&
+				introFilenames.every((filename, index) =>
+					cppIntro?.children[index]?.filename === filename &&
+					cppIntroSource.includes(`](${filename})`),
+				),
+		},
+		{
+			name: "C++ planning and archived pages stay out of the catalog, search, loading and links",
+			pass:
+				Object.keys(notes.notesIndex.notesByFile).every((file) => !isPrivateCppFile(file)) &&
+				searchEntries.every(({ file }) => !isPrivateCppFile(file)) &&
+				privateCppNotes.every((note) => note === null) &&
+				privateCppPages.every(([, href]) => notes.resolveNoteHref(href, cppIndex.file) === null),
+		},
+		{
 			name: "C++ parts match the overview headings without separate index pages",
 			pass:
 				overviewGroupTitles.length > 0 &&
@@ -619,16 +656,18 @@ try {
 		{
 			name: "opening a chapter overview reveals its containing part",
 			pass:
-				chapterIndexExpanded.size === 3 &&
+				chapterIndexExpanded.size === appendixAncestorKeys.length - 1 &&
 				appendixAncestorKeys
-					.slice(0, 3)
+					.slice(0, -1)
 					.every((key) => chapterIndexExpanded.has(key)),
 		},
 		{
 			name: "revealing a grouped appendix preserves other manually expanded branches",
-			pass: [...previouslyExpanded, ...appendixAncestorKeys].every((key) =>
-				revealedAppendix.has(key),
-			),
+			pass:
+				previouslyExpanded.size > 0 &&
+				[...previouslyExpanded, ...appendixAncestorKeys].every((key) =>
+					revealedAppendix.has(key),
+				),
 		},
 		{
 			name: "grouped chapter indexes and deep articles keep their lazy-loading paths",
@@ -648,12 +687,7 @@ try {
 			name: "search results include the part between subject and chapter",
 			pass:
 				appendixSearchResult?.category ===
-				[
-					cppRoot.title,
-					appendixGroup.title,
-					appendixRenderParent.title,
-					appendixRenderDirectory.title,
-				].join(" \u203a "),
+				appendixPath.map((node) => node.title).join(" › "),
 		},
 		{
 			name: "sidebar grouping reads heading and link order from Markdown",

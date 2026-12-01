@@ -39,9 +39,9 @@
 
 现有内容中有三处尤其能说明下一章不应直接跳到类：
 
-1. [赋值、自增与自减](../../src/notes/cpp/02-expressions-and-operators/03-assignment-increment-and-decrement.md) 已经准确解释赋值转换和列表初始化窄化，并明确把“怎样显式表达有损转换意图”留给类型转换章节。
-2. [switch 语句](../../src/notes/cpp/04-control-flow/02-switch-statements.md) 已经使用“编译期可以确定的常量表达式”，但还没有区分普通不可修改对象、常量表达式与 `constexpr` 对象。
-3. [`main` 与程序入口](../../src/notes/cpp/05-functions/05-main-function-and-program-entry.md) 展示了 `char* argv[]`，却有意没有提前拆解数组、指针和 C 风格字符串。
+1. [赋值与对象状态](../../src/notes/_shelved/cpp/02-expressions-and-operators/04-assignment-and-object-state.md) 已经准确解释赋值转换和列表初始化窄化，并明确把“怎样显式表达有损转换意图”留给类型转换章节。
+2. [switch 语句](../../src/notes/_shelved/cpp/04-control-flow/02-switch-statements.md) 已经使用“编译期可以确定的常量表达式”，但还没有区分普通不可修改对象、常量表达式与 `constexpr` 对象。
+3. [`main` 与程序入口](../../src/notes/_shelved/cpp/05-functions/06-main-function-and-program-entry.md) 展示了 `char* argv[]`，却有意没有提前拆解数组、指针和 C 风格字符串。
 
 这三处分别指向同一条依赖链：先完成常量与转换，再进入引用/指针，最后用数组和字符序列闭合 `argv` 与字符串字面量的真实类型。
 

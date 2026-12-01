@@ -111,11 +111,7 @@ AI 基础学习直接使用[《动手学深度学习》中文站](https://zh.d2l
 
 代码固定入口由 `src/code-reference.tsx` 提供，状态在笔记页内跨文章保留，通过笔记路径与代码块序号定位来源；共享上下文独立保存在 `src/code-reference-context.ts`，避免开发热更新重复加载界面模块时丢失入口。`src/code-reference-window.tsx` 与样式按需加载，复用正文的高亮和复制。修改跨篇保留、来源定位、拖动、缩放、收起或窄屏行为时，遵循 `docs/DESIGN.md` 的「代码参考窗」，保留 Markdown 渲染检查中的上下文复用检查。
 
-C++ 正文的概念引用应指向目标小节的实际标题锚点，目录导航和明确的「返回主线」保留全文入口。修改相关链接或标题后，运行 `pnpm check:cpp-links`；该检查使用页面实际渲染的锚点验证公开 C++ 笔记中的站内链接，已纳入构建。
-
-规划 C++ 新章、调整分篇或审阅全书覆盖时，核对 `src/notes/cpp/_guidelines/book-structure.md` 的已有范围、依赖与缺口；正文构造遵循同目录的 `writing-style.md`。
-
-C++ 附章正文放在章内 `deep-dives/`，通过该目录的 `_index.md` 接入（`title: 附章`、`sidebarAfter` 指向关联正文）；章索引用嵌套的 `附章：[标题](deep-dives/...)` 链接声明归属。`pnpm check:sidebar` 核对所有声明的附章归属，以及全部附章目录的实际渲染顺序与缩进。
+C++ 内容规划、写作、审阅及已审定章节的刊载与验证遵循 [C++ 书页维护](src/notes/cpp/_guidelines/authoring.md)。
 
 Python 书页位于 `src/notes/python/`，复用同一笔记系统，以计算机视觉与 PyTorch 为主要应用方向，Agent 为兴趣分支。规划新章或调整分篇时核对 `_guidelines/book-structure.md`；写作与代码示例分别遵循同目录的 `writing-style.md` 和 `coding-style.md`；新增章节、附章或修改导航时按 `authoring.md` 接入。公开总目录只列已有内容，规划与研究留在下划线目录。修改 Python 链接或标题后运行 `pnpm check:python-links`，该检查由 `scripts/check-note-links.mjs` 提供实际渲染锚点校验，并纳入构建。
 

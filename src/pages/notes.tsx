@@ -1,4 +1,5 @@
 import {
+	type CSSProperties,
 	type ReactNode,
 	type MemoExoticComponent,
 	Suspense,
@@ -6,8 +7,10 @@ import {
 	memo,
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
+	useSyncExternalStore,
 } from "react";
 import {
 	CodeReferenceProvider,
@@ -17,6 +20,8 @@ import {
 import { LoadingIndicator, SectionTitle } from "../components";
 import { useI18n } from "../i18n";
 import { hiddenNoteTabPanel, revealNoteTab } from "../markdown-tabs";
+import { getNoteHeadings } from "../note-markdown";
+import { NoteOutline } from "../note-outline";
 import {
 	type NestedTreeNode,
 	type NoteContent,
@@ -24,11 +29,13 @@ import {
 	type NoteSuggestion,
 	type SearchResult,
 	getInitialExpandedKeys,
+	getNoteNavigation,
 	getSidebarTree,
 	getSuggestions,
 	isDirectoryNode,
 	isNotesEmpty,
 	loadNote,
+	notesIndex,
 	resolveNoteHref as resolveCatalogNoteHref,
 	searchNotes,
 } from "../notes";
@@ -38,6 +45,25 @@ import {
 } from "../notes/sidebar-state";
 import type { Section, Theme, ThemeMode } from "../themes";
 import { useNotePeek } from "../use-note-peek";
+import "./notes-reading.css";
+
+const desktopLayoutQuery = "(min-width: 80rem)";
+function subscribeLayout(onChange: () => void) {
+	const media = window.matchMedia(desktopLayoutQuery);
+	media.addEventListener("change", onChange);
+	return () => media.removeEventListener("change", onChange);
+}
+const isDesktopLayout = () => window.matchMedia(desktopLayoutQuery).matches;
+const desktopServerLayout = () => true;
+
+function scrollToPageTop() {
+	window.scrollTo({
+		top: 0,
+		behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+			? "instant"
+			: "smooth",
+	});
+}
 
 /* ---- Reading Progress SliderTrack ---- */
 const NUM_SEGMENTS = 60;
@@ -152,6 +178,51 @@ function SliderTrack({
 					/>
 				);
 			})}
+		</div>
+	);
+}
+
+function ReadingPosition({
+	theme,
+	showTrack,
+}: { theme: Theme; showTrack: boolean }) {
+	const { t } = useI18n();
+	const [showTop, setShowTop] = useState(false);
+	const [progress, setProgress] = useState(0);
+	useEffect(() => {
+		function update() {
+			setShowTop(window.scrollY > 300);
+			if (showTrack) {
+				const distance =
+					document.documentElement.scrollHeight - window.innerHeight;
+				setProgress(
+					distance > 0 ? Math.min(100, (window.scrollY / distance) * 100) : 0,
+				);
+			}
+		}
+		update();
+		window.addEventListener("scroll", update, { passive: true });
+		window.addEventListener("resize", update);
+		return () => {
+			window.removeEventListener("scroll", update);
+			window.removeEventListener("resize", update);
+		};
+	}, [showTrack]);
+	return (
+		<div className="notes-position" data-show-track={showTrack || undefined}>
+			{showTrack && (
+				<SliderTrack
+					progress={progress}
+					accent={theme.accent}
+					accentLight={theme.accentLight}
+				/>
+			)}
+			{showTop && (
+				<button type="button" onClick={scrollToPageTop}>
+					<span aria-hidden="true">↑ </span>
+					{t("notes.top")}
+				</button>
+			)}
 		</div>
 	);
 }
@@ -482,7 +553,9 @@ export function SidebarCatalog({
 					onBlur={(event) => {
 						if (event.currentTarget.contains(event.relatedTarget)) return;
 						window.setTimeout(() => {
-							if (!document.activeElement?.closest("[data-notes-search-header]")) {
+							if (
+								!document.activeElement?.closest("[data-notes-search-header]")
+							) {
 								onSearchFocusedChange(false);
 							}
 						}, 200);
@@ -539,13 +612,16 @@ export function SidebarCatalog({
 												onPointerEnter={() => onPrefetch(result.file)}
 												onFocus={() => onPrefetch(result.file)}
 												onTouchStart={() => onPrefetch(result.file)}
-												onClick={() => onOpen(result.file, { query: searchQuery })}
+												onClick={() =>
+													onOpen(result.file, { query: searchQuery })
+												}
 												onMouseEnter={(event) => {
 													event.currentTarget.style.backgroundColor =
 														theme.accentLight;
 												}}
 												onMouseLeave={(event) => {
-													event.currentTarget.style.backgroundColor = "transparent";
+													event.currentTarget.style.backgroundColor =
+														"transparent";
 												}}
 											>
 												<span className="block text-sm">{result.title}</span>
@@ -604,12 +680,28 @@ export default function NotesPage({
 	const [expandedKeys, setExpandedKeys] = useState<Set<string>>(
 		getInitialExpandedKeys,
 	);
-	const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+	const desktop = useSyncExternalStore(
+		subscribeLayout,
+		isDesktopLayout,
+		desktopServerLayout,
+	);
+	const [catalogCollapsed, setCatalogCollapsed] = useState(false);
+	const [panel, setPanel] = useState<"catalog" | "outline" | null>(null);
+	const toolbarRef = useRef<HTMLDivElement>(null);
+	const contentRef = useRef<HTMLDivElement>(null);
 	const [reading, setReading] = useState<{
 		note: NoteContent;
 		Renderer: NoteRenderer;
 	} | null>(null);
 	const selectedNote = reading?.note ?? null;
+	const headings = useMemo(
+		() => (selectedNote ? getNoteHeadings(selectedNote.documentTree) : []),
+		[selectedNote],
+	);
+	const navigation = useMemo(
+		() => (selectedNote ? getNoteNavigation(selectedNote.file) : null),
+		[selectedNote],
+	);
 	const currentNoteFile = useRef<string | null>(null);
 	const noteRequestRef = useRef(0);
 	const [pendingFile, setPendingFile] = useState<string | null>(null);
@@ -644,8 +736,30 @@ export default function NotesPage({
 	const [searchFocused, setSearchFocused] = useState(false);
 	const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
 	const [searchLoading, setSearchLoading] = useState(false);
-	const [showBackTop, setShowBackTop] = useState(false);
-	const [progress, setProgress] = useState(0);
+
+	useEffect(() => {
+		if (!panel) return;
+		if (desktop) {
+			setPanel(null);
+			return;
+		}
+		const outside = (event: PointerEvent) => {
+			if (!toolbarRef.current?.contains(event.target as Node)) setPanel(null);
+		};
+		const escape = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			setPanel(null);
+			toolbarRef.current
+				?.querySelector<HTMLButtonElement>(`[data-toggle="${panel}"]`)
+				?.focus();
+		};
+		document.addEventListener("pointerdown", outside);
+		document.addEventListener("keydown", escape);
+		return () => {
+			document.removeEventListener("pointerdown", outside);
+			document.removeEventListener("keydown", escape);
+		};
+	}, [panel, desktop]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -675,22 +789,6 @@ export default function NotesPage({
 			window.clearTimeout(timer);
 		};
 	}, [searchQuery]);
-
-	useEffect(() => {
-		const onScroll = () => {
-			const scrollTop = window.scrollY;
-			const docHeight =
-				document.documentElement.scrollHeight - window.innerHeight;
-			setShowBackTop(scrollTop > 300);
-			setProgress(
-				docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0,
-			);
-		};
-		window.addEventListener("scroll", onScroll, { passive: true });
-		return () => window.removeEventListener("scroll", onScroll);
-	}, []);
-
-	const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
 	const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
 	const [pendingCodeIndex, setPendingCodeIndex] = useState<number | null>(null);
@@ -763,6 +861,7 @@ export default function NotesPage({
 				rememberSource?: boolean;
 				restoreScrollY?: number;
 				syncSidebar?: boolean;
+				focusReading?: boolean;
 			} = {},
 		) => {
 			const requestId = ++noteRequestRef.current;
@@ -790,7 +889,14 @@ export default function NotesPage({
 					}
 
 					setReading({ note, Renderer });
+					setPanel(null);
 					setSearchQuery("");
+					if (options.focusReading) {
+						requestAnimationFrame(() => {
+							if (requestId === noteRequestRef.current)
+								contentRef.current?.focus({ preventScroll: true });
+						});
+					}
 					if (file !== "./wiki.md" && options.syncSidebar !== false) {
 						setExpandedKeys((previous) =>
 							revealFileInExpandedKeys(previous, file),
@@ -874,8 +980,70 @@ export default function NotesPage({
 	const suggestions =
 		searchFocused && searchQuery ? getSuggestions(searchQuery) : [];
 
+	const catalog = (
+		<SidebarCatalog
+			theme={theme}
+			searchQuery={searchQuery}
+			searchFocused={searchFocused}
+			suggestions={suggestions}
+			searchResults={searchResults}
+			searchLoading={searchLoading}
+			expandedKeys={expandedKeys}
+			selectedFile={selectedNoteFile}
+			pendingFile={pendingFile}
+			onSearchQueryChange={setSearchQuery}
+			onSearchFocusedChange={setSearchFocused}
+			onToggle={toggleKey}
+			onOpen={(file, options) =>
+				openNote(file, { ...options, focusReading: !desktop })
+			}
+			onPrefetch={prefetchNote}
+		/>
+	);
+	const jumpToHeading = (id: string) => {
+		const heading = document.getElementById(id);
+		if (!heading || !contentRef.current?.contains(heading)) return;
+		setPanel(null);
+		heading.tabIndex = -1;
+		heading.focus({ preventScroll: true });
+		heading.scrollIntoView({ block: "start", behavior: "instant" });
+	};
+	const outline = headings.length > 0 && (
+		<NoteOutline
+			key={selectedNoteFile}
+			headings={headings}
+			contentRef={contentRef}
+			onJump={jumpToHeading}
+		/>
+	);
+	const openPage = (file: string) => openNote(file, { focusReading: true });
+	const openLibrary = () => {
+		noteRequestRef.current++;
+		closePeek();
+		setPendingFile(null);
+		setPendingAnchor(null);
+		setPendingCodeIndex(null);
+		setReading(null);
+		setReadingHistory([]);
+		setSearchQuery("");
+		setPanel(null);
+		window.scrollTo({ top: 0, behavior: "instant" });
+	};
+
 	return (
-		<div>
+		<div
+			className="notes-page"
+			style={
+				{
+					"--notes-paper": theme.bg,
+					"--notes-ink": theme.text,
+					"--notes-secondary": theme.textSec,
+					"--notes-accent": theme.accent,
+					"--notes-tint": theme.accentLight,
+					"--notes-rule": theme.border,
+				} as CSSProperties
+			}
+		>
 			{noteLoading && selectedNote && (
 				<div className="notes-loading-notice">
 					<LoadingIndicator theme={theme} label={t("notes.loading")} compact />
@@ -919,161 +1087,146 @@ export default function NotesPage({
 				</button>
 			)}
 			<div
-				className="fixed bottom-0 left-8 top-32 z-10 hidden w-[min(20rem,calc(50vw-34rem))] flex-col overflow-y-auto pb-6 2xl:flex min-[111rem]:left-[calc(50vw-53.5rem)]"
-				style={{ color: theme.textSec }}
+				className="notes-layout"
+				data-catalog-collapsed={(desktop && catalogCollapsed) || undefined}
 			>
-				<SidebarCatalog
-					theme={theme}
-					searchQuery={searchQuery}
-					searchFocused={searchFocused}
-					suggestions={suggestions}
-					searchResults={searchResults}
-					searchLoading={searchLoading}
-					expandedKeys={expandedKeys}
-					selectedFile={selectedNote?.file ?? null}
-					pendingFile={pendingFile}
-					onSearchQueryChange={setSearchQuery}
-					onSearchFocusedChange={setSearchFocused}
-					onToggle={toggleKey}
-					onOpen={openNote}
-					onPrefetch={prefetchNote}
-				/>
-			</div>
-
-			{selectedNote && (
-				<div className="hidden lg:flex [@media(height<30rem)]:hidden flex-col items-center fixed right-[max(2rem,calc((100vw-96rem)/2+3rem))] top-1/2 -translate-y-1/2 z-10">
-					<SliderTrack
-						progress={progress}
-						accent={theme.accent}
-						accentLight={theme.accentLight}
-					/>
-					<div className="mt-12">
-						<button
-							type="button"
-							aria-label="返回顶部"
-							onClick={scrollToTop}
-							className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all duration-200 ease-out"
-							style={{
-								backgroundColor: theme.bgDeep,
-								border: `1px solid ${theme.border}`,
-								opacity: showBackTop ? 1 : 0.2,
+				{desktop && (
+					<aside className="notes-catalog-rail" aria-label={t("notes.catalog")}>
+						<div className="notes-catalog-heading">
+							{!catalogCollapsed && (
+								<p className="notes-rail-label">{t("notes.catalog")}</p>
+							)}
+							<button
+								type="button"
+								aria-label={t(
+									catalogCollapsed
+										? "notes.expandCatalog"
+										: "notes.collapseCatalog",
+								)}
+								title={t(
+									catalogCollapsed
+										? "notes.expandCatalog"
+										: "notes.collapseCatalog",
+								)}
+								aria-expanded={!catalogCollapsed}
+								aria-controls="notes-desktop-catalog"
+								onClick={() => setCatalogCollapsed((open) => !open)}
+							>
+								<span className="notes-chevron" aria-hidden="true" />
+							</button>
+						</div>
+						<div id="notes-desktop-catalog" hidden={catalogCollapsed}>
+							{!catalogCollapsed && catalog}
+						</div>
+					</aside>
+				)}
+				<div className="notes-reading-area">
+					{!desktop && !isNotesEmpty() && (
+						<div
+							className="notes-compact-nav"
+							ref={toolbarRef}
+							onBlur={(event) => {
+								if (
+									event.relatedTarget &&
+									!event.currentTarget.contains(event.relatedTarget)
+								)
+									setPanel(null);
 							}}
 						>
-							<svg
-								aria-hidden="true"
-								className="w-3 h-3"
-								style={{ color: theme.textSec }}
-								viewBox="0 0 16 16"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="1.5"
-							>
-								<path d="M4 10l4-4 4 4" />
-							</svg>
-						</button>
-					</div>
-				</div>
-			)}
-
-			<div className="section-page-frame pb-16 sm:pb-24 md:pb-32">
-				<SectionTitle theme={theme}>{t("nav.notes")}</SectionTitle>
-				{isNotesEmpty() ? (
-					<div
-						style={{
-							animation: "fade-up 0.6s ease-out both",
-							animationDelay: "150ms",
-						}}
-					>
-						<p
-							className="text-sm mt-8 leading-relaxed"
-							style={{ color: theme.textSec }}
-						>
-							还没有笔记。
-						</p>
-						<p
-							className="text-xs mt-2"
-							style={{ color: theme.textSec, opacity: 0.5 }}
-						>
-							在 src/notes/ 下创建子目录并放入 .md 文件即可自动收录。
-						</p>
-					</div>
-				) : (
-					<div
-						className="mt-8 max-w-4xl"
-						style={{
-							animation: "fade-up 0.25s ease-out both",
-							animationDelay: "0ms",
-						}}
-					>
-						<button
-							type="button"
-							className="mb-2 flex w-full items-center justify-between rounded-xl px-4 py-3 2xl:hidden"
-							aria-expanded={mobileSidebarOpen}
-							aria-controls="mobile-notes-catalog"
-							style={{
-								backgroundColor: theme.bgDeep,
-								border: `1px solid ${theme.border}`,
-							}}
-							onClick={() => setMobileSidebarOpen((open) => !open)}
-						>
-							<span
-								className="text-xs font-semibold uppercase tracking-wider"
-								style={{ color: theme.text }}
-							>
-								笔记分类
-							</span>
-							<svg
-								aria-hidden="true"
-								className="w-3 h-3 transition-transform duration-200 ease-out"
-								style={{
-									transform: mobileSidebarOpen
-										? "rotate(90deg)"
-										: "rotate(0deg)",
-									color: theme.accent,
-								}}
-								viewBox="0 0 16 16"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="1.5"
-							>
-								<path d="M6 4l4 4-4 4" />
-							</svg>
-						</button>
-						{mobileSidebarOpen && (
-							<div id="mobile-notes-catalog" className="mb-6 2xl:hidden">
-								<SidebarCatalog
-									theme={theme}
-									searchQuery={searchQuery}
-									searchFocused={searchFocused}
-									suggestions={suggestions}
-									searchResults={searchResults}
-									searchLoading={searchLoading}
-									expandedKeys={expandedKeys}
-									selectedFile={selectedNote?.file ?? null}
-									pendingFile={pendingFile}
-									onSearchQueryChange={setSearchQuery}
-									onSearchFocusedChange={setSearchFocused}
-									onToggle={toggleKey}
-									onOpen={openNote}
-									onPrefetch={prefetchNote}
-								/>
+							<div className="notes-compact-bar">
+								{(["catalog", "outline"] as const).map(
+									(name) =>
+										(name === "catalog" || headings.length > 0) && (
+											<button
+												key={name}
+												data-toggle={name}
+												type="button"
+												aria-controls={
+													panel === name ? "notes-compact-panel" : undefined
+												}
+												aria-expanded={panel === name}
+												onClick={() =>
+													setPanel((open) => (open === name ? null : name))
+												}
+											>
+												{t(
+													name === "catalog"
+														? "notes.catalog"
+														: "notes.outline",
+												)}
+												<span className="notes-chevron" aria-hidden="true" />
+											</button>
+										),
+								)}
 							</div>
-						)}
-
-						<CodeReferenceProvider
-							theme={theme}
-							isDark={mode === "dark"}
-							note={selectedNote}
-							onOpenSource={openCodeSource}
-						>
-							{reading ? (
+							{panel && (
+								<div
+									className="notes-compact-panel"
+									id="notes-compact-panel"
+									data-panel={panel}
+								>
+									{panel === "catalog" ? catalog : outline}
+								</div>
+							)}
+						</div>
+					)}
+					<CodeReferenceProvider
+						theme={theme}
+						isDark={mode === "dark"}
+						note={selectedNote}
+						onOpenSource={openCodeSource}
+					>
+						{reading && navigation ? (
+							<>
+								<div className="notes-article-meta">
+									<nav
+										aria-label={t("notes.path")}
+										className="notes-breadcrumbs"
+									>
+										<ol>
+											<li>
+												<button type="button" onClick={openLibrary}>
+													{t("nav.notes")}
+												</button>
+											</li>
+											{navigation.trail.map(({ key, title, file }) => (
+												<li key={key}>
+													{file ? (
+														<button
+															type="button"
+															onClick={() => openPage(file)}
+														>
+															{title}
+														</button>
+													) : (
+														<span>{title}</span>
+													)}
+												</li>
+											))}
+										</ol>
+									</nav>
+									{reading.note.date && (
+										<time dateTime={reading.note.date}>
+											{reading.note.date}
+										</time>
+									)}
+								</div>
 								<div
 									key={reading.note.file}
+									ref={contentRef}
+									tabIndex={-1}
 									data-note-content
 									data-note-file={reading.note.file}
 									aria-busy={noteLoading}
-									className="notes-reading-content 2xl:relative 2xl:left-10"
+									className="notes-reading-content"
 								>
+									{!reading.note.documentTree.children.some(
+										(node) => node.type === "element" && node.tagName === "h1",
+									) && (
+										<h1 className="notes-fallback-title">
+											{reading.note.title}
+										</h1>
+									)}
 									<reading.Renderer
 										documentTree={reading.note.documentTree}
 										codeHighlights={reading.note.codeHighlights}
@@ -1087,20 +1240,97 @@ export default function NotesPage({
 										onNoteLinkBlur={onNoteLinkBlur}
 									/>
 								</div>
-							) : noteLoading ? (
-								<LoadingIndicator theme={theme} label={t("notes.loading")} />
-							) : (
-								<div className="flex items-center justify-center h-48">
-									<p
-										className="text-sm"
-										style={{ color: theme.textSec, opacity: 0.3 }}
+								{(navigation.previous || navigation.next) && (
+									<nav
+										className="notes-pagination"
+										aria-label={t("notes.adjacent")}
 									>
-										选择一篇笔记开始阅读
-									</p>
-								</div>
-							)}
-						</CodeReferenceProvider>
-					</div>
+										{(["previous", "next"] as const).map((direction) => {
+											const page = navigation[direction];
+											return (
+												page && (
+													<button
+														key={direction}
+														type="button"
+														data-direction={direction}
+														onPointerEnter={() => prefetchNote(page.file)}
+														onFocus={() => prefetchNote(page.file)}
+														onClick={() => openPage(page.file)}
+													>
+														<small>
+															{t(
+																direction === "previous"
+																	? "notes.previous"
+																	: "notes.next",
+															)}
+														</small>
+														<span>
+															{direction === "previous" && (
+																<span aria-hidden="true">← </span>
+															)}
+															{page.title}
+															{direction === "next" && (
+																<span aria-hidden="true"> →</span>
+															)}
+														</span>
+													</button>
+												)
+											);
+										})}
+									</nav>
+								)}
+							</>
+						) : (
+							<>
+								<SectionTitle theme={theme}>{t("nav.notes")}</SectionTitle>
+								{isNotesEmpty() ? (
+									<p className="notes-empty">还没有笔记。</p>
+								) : noteLoading ? (
+									<LoadingIndicator theme={theme} label={t("notes.loading")} />
+								) : (
+									<ul
+										className="notes-subjects"
+										aria-label={t("notes.catalog")}
+									>
+										{sidebarTree.map((subject) => {
+											const first = notesIndex.readingOrder[subject.key]?.[0];
+											return (
+												first && (
+													<li key={subject.key}>
+														<button
+															type="button"
+															onClick={() => openPage(first)}
+														>
+															<span>{subject.title}</span>
+															<span className="notes-subject-count">
+																{subject.noteCount}
+																<span aria-hidden="true"> →</span>
+															</span>
+														</button>
+													</li>
+												)
+											);
+										})}
+									</ul>
+								)}
+							</>
+						)}
+					</CodeReferenceProvider>
+				</div>
+				{desktop && reading && (
+					<aside className="notes-section-rail">
+						{outline && (
+							<>
+								<p className="notes-rail-label">{t("notes.outline")}</p>
+								{outline}
+							</>
+						)}
+						<ReadingPosition
+							key={reading.note.file}
+							theme={theme}
+							showTrack={!outline}
+						/>
+					</aside>
 				)}
 			</div>
 		</div>

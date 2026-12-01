@@ -15,6 +15,12 @@ try {
 	const { prepareNoteBody, prepareNoteDocument } = await vite.ssrLoadModule(
 		"/scripts/notes-highlighting.ts",
 	);
+	const { getNoteHeadings } = await vite.ssrLoadModule("/src/note-markdown.ts");
+	const outline = getNoteHeadings(
+		prepareNoteDocument(
+			"# Title\n\n## An *example*\n\n### An example\n\n> ## Nested\n\n#### Detail",
+		),
+	);
 	const title = "Markdown renderer fixture";
 	const cjkStrongMarkdown =
 		"**在这里的 `int` 对象初始化中，新对象取得源对象当时的值，随后彼此独立；赋值只改变已经存在的对象。**这种数值初始化不会在两个对象之间建立自动同步关系。";
@@ -305,6 +311,15 @@ try {
 	];
 
 	const checks = [
+		{
+			name: "the section list uses rendered slugs, inline heading text and article-level headings",
+			pass:
+				JSON.stringify(outline) ===
+				JSON.stringify([
+					{ id: "an-example", label: "An example", level: 2 },
+					{ id: "an-example-1", label: "An example", level: 3 },
+				]),
+		},
 		{
 			name: "note tabs use author-defined labels and defaults in both notes and excerpts",
 			pass: tabRenders.every(({ html, selected }) => {

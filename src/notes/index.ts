@@ -72,6 +72,7 @@ interface NotesIndex {
 	notesByFile: Record<string, NoteMetadata>;
 	directoryTitles: Record<string, string>;
 	ancestorKeysByFile: Record<string, string[]>;
+	readingOrder: Record<string, string[]>;
 	visibleFiles: string[];
 	isEmpty: boolean;
 }
@@ -344,14 +345,19 @@ function buildNotesIndex(): NotesIndex {
 		.sort(compareDirectories);
 
 	const ancestorKeysByFile: Record<string, string[]> = {};
+	const readingOrder: Record<string, string[]> = {};
+	function indexPage(file: string, keys: string[]) {
+		ancestorKeysByFile[file] = keys;
+		(readingOrder[keys[0]] ??= []).push(file);
+	}
 	function indexSidebarPaths(nodes: NestedTreeNode[], ancestors: string[]) {
 		for (const node of nodes) {
 			const keys = [...ancestors, node.key];
 			directoryTitles[node.key] = node.title;
-			if (node.indexFile) ancestorKeysByFile[node.indexFile] = keys;
+			if (node.indexFile) indexPage(node.indexFile, keys);
 			for (const child of node.children) {
 				if (isDirectoryNode(child)) indexSidebarPaths([child], keys);
-				else ancestorKeysByFile[child.file] = keys;
+				else indexPage(child.file, keys);
 			}
 		}
 	}
@@ -362,6 +368,7 @@ function buildNotesIndex(): NotesIndex {
 		notesByFile,
 		directoryTitles,
 		ancestorKeysByFile,
+		readingOrder,
 		visibleFiles,
 		isEmpty: visibleFiles.length === 0 && sidebarTree.length === 0,
 	};
@@ -371,6 +378,25 @@ export const notesIndex = buildNotesIndex();
 
 export function getSidebarTree(): NestedTreeNode[] {
 	return notesIndex.sidebarTree;
+}
+
+export function getNoteNavigation(file: string) {
+	const keys = notesIndex.ancestorKeysByFile[file] ?? [];
+	const order = notesIndex.readingOrder[keys[0]] ?? [];
+	const position = order.indexOf(file);
+	const trail = keys.flatMap((key) => {
+		const index = notesIndex.notesByFile[`./${key}/_index.md`];
+		return index?.file === file
+			? []
+			: [{ key, title: notesIndex.directoryTitles[key], file: index?.file }];
+	});
+	return {
+		trail,
+		previous:
+			position > 0 ? notesIndex.notesByFile[order[position - 1]] : undefined,
+		next:
+			position >= 0 ? notesIndex.notesByFile[order[position + 1]] : undefined,
+	};
 }
 
 export function isNotesEmpty(): boolean {

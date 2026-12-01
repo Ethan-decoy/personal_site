@@ -272,6 +272,15 @@ export const dict = {
 
 	// Notes
 	"notes.loading": { zh: "正在加载笔记", en: "Loading notes" },
+	"notes.catalog": { zh: "笔记目录", en: "Notebook" },
+	"notes.expandCatalog": { zh: "展开笔记目录", en: "Expand notebook" },
+	"notes.collapseCatalog": { zh: "收起笔记目录", en: "Collapse notebook" },
+	"notes.outline": { zh: "本文目录", en: "On this page" },
+	"notes.path": { zh: "笔记所在位置", en: "Note location" },
+	"notes.adjacent": { zh: "相邻笔记", en: "Adjacent notes" },
+	"notes.previous": { zh: "上一篇", en: "Previous" },
+	"notes.next": { zh: "下一篇", en: "Next" },
+	"notes.top": { zh: "返回顶部", en: "Back to top" },
 
 	// Contact
 	"contact.title": { zh: "联系", en: "Contact" },

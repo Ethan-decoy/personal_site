@@ -424,15 +424,9 @@ body {
 
 .notes-sidebar-search-header {
 	position: sticky;
-	top: 4.5rem;
+	top: 0;
 	z-index: 30;
 	isolation: isolate;
-}
-
-@media (min-width: 96rem) {
-	.notes-sidebar-search-header {
-		top: 0;
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -624,9 +618,9 @@ body {
 	}
 }
 
-@media (min-width: 96rem) {
+@media (min-width: 80rem) {
 	.notes-reading-content {
-		width: 66rem;
+		--markdown-text-width: 58rem;
 	}
 }
 

@@ -52,27 +52,6 @@ function usesGlobalThemeTransition(element) {
 	);
 }
 
-const BREAKPOINT_WIDTHS = {
-	md: 768,
-	lg: 1024,
-	xl: 1280,
-	"2xl": 1536,
-};
-
-function responsiveFlexBreakpoint(className) {
-	return /(?:^|\s)(md|lg|xl|2xl):flex(?:\s|$)/.exec(className)?.[1] ?? null;
-}
-
-function responsiveHiddenBreakpoint(className) {
-	return /(?:^|\s)(md|lg|xl|2xl):hidden(?:\s|$)/.exec(className)?.[1] ?? null;
-}
-
-function readingContentStart(viewportWidth) {
-	const frameWidth = Math.min(viewportWidth, 64 * 16);
-	const frameLeft = (viewportWidth - frameWidth) / 2;
-	return frameLeft + 2 * 16;
-}
-
 function sidebarNotePaths(node, ancestors = []) {
 	const path = [...ancestors, node];
 	return [
@@ -96,9 +75,13 @@ function effectiveFileOrder(file) {
 }
 
 try {
-	const [sidebarCss, notesPageSource] = await Promise.all([
+	const [sidebarCss, notesPageSource, layoutCss] = await Promise.all([
 		readFile(new URL("../src/index.css", import.meta.url), "utf8"),
 		readFile(new URL("../src/pages/notes.tsx", import.meta.url), "utf8"),
+		readFile(
+			new URL("../src/pages/notes-reading.css", import.meta.url),
+			"utf8",
+		),
 	]);
 	const loadStarted = performance.now();
 	const notes = await vite.ssrLoadModule("/src/notes/index.ts");
@@ -238,8 +221,9 @@ try {
 				.length - 1
 		: 0;
 	const initialRenderMs = performance.now() - renderStarted;
-	const topLevelTitleOccurrences =
-		initialHtml.split(`>${tree[0]?.title}<`).length - 1;
+	const mountedCatalogs = (
+		initialHtml.match(/data-notes-search-header=/g) ?? []
+	).length;
 	const rawFallbackDirectories = allDirectories.filter((node) => {
 		const segment = node.key.split("/").at(-1);
 		return !node.indexFile && node.title === segment;
@@ -539,33 +523,24 @@ try {
 	const pythonPrivatePrefix = "./python/_guidelines/";
 	const pythonPrivateFile = `${pythonPrivatePrefix}book-structure.md`;
 	const loadedPythonPrivateNote = await notes.loadNote(pythonPrivateFile);
-	const desktopCatalogClasses =
-		/className="([^"]*fixed bottom-0 left-8 top-32[^"]*)"/.exec(
-			notesPageSource,
-		)?.[1] ?? "";
-	const desktopCatalogBreakpoint = responsiveFlexBreakpoint(
-		desktopCatalogClasses,
-	);
-	const mobileCatalogButtonClasses =
-		/className="([^"]*mb-2 flex w-full[^"]*)"/.exec(notesPageSource)?.[1] ?? "";
-	const mobileCatalogPanelClasses =
-		/id="mobile-notes-catalog" className="([^"]*)"/.exec(
-			notesPageSource,
-		)?.[1] ?? "";
-	const mobileCatalogButtonBreakpoint = responsiveHiddenBreakpoint(
-		mobileCatalogButtonClasses,
-	);
-	const mobileCatalogPanelBreakpoint = responsiveHiddenBreakpoint(
-		mobileCatalogPanelClasses,
-	);
-	const desktopCatalogMinWidth = desktopCatalogBreakpoint
-		? BREAKPOINT_WIDTHS[desktopCatalogBreakpoint]
-		: 0;
-	const desktopCatalogRight = (2 + 14) * 16;
-	const desktopCatalogGap = 2 * 16;
-	const desktopCatalogClearance =
-		readingContentStart(desktopCatalogMinWidth) -
-		(desktopCatalogRight + desktopCatalogGap);
+	const desktopQuery = /const desktopLayoutQuery = "([^"]+)"/.exec(
+		notesPageSource,
+	)?.[1];
+	const pageNavigationMatches = tree.every((subject) => {
+		const pages = sidebarNotePaths(subject);
+		return pages.every(({ file }, index) => {
+			const nav = notes.getNoteNavigation(file);
+			return (
+				nav.previous?.file === pages[index - 1]?.file &&
+				nav.next?.file === pages[index + 1]?.file &&
+				nav.trail.every(
+					(part) =>
+						!part.file ||
+						(part.file !== file && notes.notesIndex.notesByFile[part.file]),
+				)
+			);
+		});
+	});
 
 	const checks = [
 		{
@@ -851,17 +826,24 @@ try {
 		},
 		{
 			name: "the closed mobile catalog is not mounted beside the desktop catalog",
-			pass: topLevelTitleOccurrences === 1,
+			pass: mountedCatalogs === 1,
 		},
 		{
-			name: "the fixed desktop catalog only appears when it clears the centered reading frame",
-			pass: Boolean(desktopCatalogBreakpoint) && desktopCatalogClearance >= 0,
-		},
-		{
-			name: "the mobile catalog remains available until the fixed catalog appears",
+			name: "the catalog and section list have dedicated tracks beside the reading column",
 			pass:
-				mobileCatalogButtonBreakpoint === desktopCatalogBreakpoint &&
-				mobileCatalogPanelBreakpoint === desktopCatalogBreakpoint,
+				initialHtml.includes('class="notes-catalog-rail"') &&
+				layoutCss.includes("minmax(0, 66rem)") &&
+				layoutCss.includes(".notes-section-rail"),
+		},
+		{
+			name: "compact navigation switches at the reading grid breakpoint",
+			pass:
+				Boolean(desktopQuery && layoutCss.includes(`@media ${desktopQuery}`)) &&
+				notesPageSource.includes('"notes-compact-nav"'),
+		},
+		{
+			name: "previous and next follow the rendered outline within each subject",
+			pass: pageNavigationMatches,
 		},
 		{
 			name: "the catalog starts collapsed instead of opening an arbitrary first category",
@@ -949,10 +931,8 @@ try {
 				initialHtml.includes('data-notes-search-header="true"') &&
 				sidebarCss.includes(".notes-sidebar-search-header") &&
 				sidebarCss.includes("position: sticky") &&
-				sidebarCss.includes("top: 4.5rem") &&
-				/@media \(min-width: 96rem\) \{\s*\.notes-sidebar-search-header \{\s*top: 0;\s*\}\s*\}/.test(
-					sidebarCss,
-				),
+				/\.notes-sidebar-search-header\s*\{[^}]*top: 0;/.test(sidebarCss) &&
+				layoutCss.includes(".notes-compact-panel"),
 		},
 		{
 			name: "one search query mounts exactly one result surface",
@@ -995,23 +975,14 @@ try {
 					sampleSearchResultOccurrences,
 					searchResultButtonFound: Boolean(searchResultButton),
 					searchResultMouseDownPrevented,
-					topLevelTitleOccurrences,
+					mountedCatalogs,
 					topLevel: tree.map((node) => ({
 						key: node.key,
 						title: node.title,
 						noteCount: node.noteCount,
 					})),
 				},
-				layout: {
-					desktopCatalogBreakpoint,
-					mobileCatalogButtonBreakpoint,
-					mobileCatalogPanelBreakpoint,
-					desktopCatalogMinWidth,
-					desktopCatalogRight,
-					desktopCatalogGap,
-					readingContentStart: readingContentStart(desktopCatalogMinWidth),
-					desktopCatalogClearance,
-				},
+				layout: { desktopQuery, pageNavigationMatches },
 				numberedSiblingOrderMismatches,
 				declaredAppendices: declaredAppendices.size,
 				declaredAppendixPlacementMismatches,

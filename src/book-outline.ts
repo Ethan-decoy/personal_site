@@ -122,45 +122,24 @@ function repeatsParts(node: Child, sections: Section[]) {
 
 export const bookOutlineLabels = {
 	zh: {
-		parts: "全书分篇",
-		part: "分篇",
+		parts: "章目",
+		part: "章目",
 		planned: "编排中",
 		loadFailed: "目录加载失败",
 		retry: "重试",
-		sectionCount: (count: number) => count + " 节",
 	},
 	en: {
-		parts: "Book parts",
+		parts: "Contents",
 		part: "Part",
 		planned: "Planned",
 		loadFailed: "Couldn’t load this section",
 		retry: "Retry",
-		sectionCount: (count: number) =>
-			count + (count === 1 ? " section" : " sections"),
 	},
 };
 
 type Labels = (typeof bookOutlineLabels)["zh"];
 
-type DirectoryTarget = { file: string; count?: string };
-type ResolveDirectory = (href: string) => DirectoryTarget | undefined;
-
-function chapterSizes(book: NestedTreeNode) {
-	const sizes = new Map<string, number>();
-	function visit(directory: NestedTreeNode) {
-		if (directory.indexFile && directory !== book) {
-			sizes.set(
-				directory.indexFile,
-				directory.children.filter((child) => "file" in child || child.indexFile)
-					.length,
-			);
-		}
-		for (const child of directory.children)
-			if ("children" in child) visit(child);
-	}
-	visit(book);
-	return sizes;
-}
+type ResolveDirectory = (href: string) => string | undefined;
 
 function withClass(node: Element, className: string): Element {
 	return {
@@ -206,16 +185,13 @@ function directoryFold(
 		id,
 		planned,
 	}: {
-		target?: DirectoryTarget;
+		target?: string;
 		id?: Element["properties"]["id"];
 		planned?: string;
 	} = {},
 ): Element {
 	const summary = element("summary", [
 		element("span", title, "book-directory-title"),
-		...(target?.count
-			? [element("span", [text(target.count)], "book-section-count")]
-			: []),
 		...(planned ? [element("span", [text(" · " + planned)], "sr-only")] : []),
 	]);
 	if (typeof id === "string") summary.properties.id = id;
@@ -223,7 +199,7 @@ function directoryFold(
 		? contents
 		: [element("div", contents, "book-directory-content")];
 	const fold = element("details", [summary, ...body], "book-directory");
-	if (target) fold.properties.dataBookDirectory = target.file;
+	if (target) fold.properties.dataBookDirectory = target;
 	if (planned) fold.properties.dataBookPlanned = true;
 	return fold;
 }
@@ -390,10 +366,8 @@ export function buildBookDirectory(
 	);
 	const title = blocks[0];
 	if (isTag(title, "h1")) blocks[0] = withClass(title, "sr-only");
-	const inheritedDirectory = (href: string) => {
-		const target = directoryTarget(file, resolveLink, href);
-		return target ? { file: target } : undefined;
-	};
+	const inheritedDirectory = (href: string) =>
+		directoryTarget(file, resolveLink, href);
 	const content = blocks.flatMap((node) => {
 		if (
 			isTag(node, "p") &&
@@ -476,13 +450,10 @@ export function buildBookOutline(
 				Boolean(firstLink(node, leadsToNote)))
 		);
 	}
-	const sizes = chapterSizes(book);
-	function resolveDirectory(href: string): DirectoryTarget | undefined {
-		if (!book.indexFile) return;
-		const file = directoryTarget(book.indexFile, resolveLink, href);
-		if (!file) return;
-		const count = sizes.get(file);
-		return { file, count: count ? labels.sectionCount(count) : undefined };
+	function resolveDirectory(href: string) {
+		return book.indexFile
+			? directoryTarget(book.indexFile, resolveLink, href)
+			: undefined;
 	}
 	function directoryList(node: Child, inline = false): Child {
 		return directoryRows(node, resolveDirectory, inline || isOutlineList(node));

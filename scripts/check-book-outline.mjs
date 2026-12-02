@@ -117,7 +117,10 @@ export async function checkBookOutlines(vite, notes) {
 		(fold) => fold.properties.dataBookDirectory === chapterFile,
 	);
 	assert.equal(chapter.children[0].tagName, "summary");
-	assert.equal(chapter.children[0].children.at(-1).children[0].value, "1 节");
+	assert.deepEqual(
+		chapter.children[0].children.map((child) => child.properties.className),
+		[["book-directory-title"]],
+	);
 	assert.equal(elements(chapter.children[0], "a").length, 0);
 	const reference = elements(main, "div").find((e) =>
 		e.properties.className?.includes("book-section-reference"),

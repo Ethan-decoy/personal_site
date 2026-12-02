@@ -117,6 +117,14 @@ export function MarkdownTabs({
 		panels.find((panel) => panel.label === selectedLabel)?.label ??
 		panels.find((panel) => panel.label === defaultTab)?.label ??
 		panels[0].label;
+	const parts = partPicker
+		? panels.map(({ label }) => {
+				const numbered = /^(\d+)\s+(?:·\s*)?(.+)$/.exec(label);
+				return numbered
+					? { number: numbered[1].padStart(2, "0"), name: numbered[2] }
+					: { name: label };
+			})
+		: [];
 
 	const select = (label: string, user: boolean) => {
 		selection.select(group, label, user ? tabList.current : null);
@@ -168,11 +176,12 @@ export function MarkdownTabs({
 				partPicker ? "markdown-tablist book-part-list" : "markdown-tablist"
 			}
 			role="tablist"
-			aria-label={label}
+			aria-label={partPicker ? undefined : label}
+			aria-labelledby={partPicker ? `${id}-part-label` : undefined}
 			aria-orientation={partPicker ? "vertical" : undefined}
 		>
 			{panels.map(({ label }, index) => {
-				const numbered = partPicker && /^(\d+)\s+(?:·\s*)?(.+)$/.exec(label);
+				const part = parts[index];
 				return (
 					<button
 						key={label}
@@ -187,16 +196,10 @@ export function MarkdownTabs({
 						onClick={(event) => select(label, event.isTrusted)}
 						onKeyDown={(event) => handleKeyDown(event, index)}
 					>
-						{numbered ? (
-							<>
-								<span className="book-part-number">{numbered[1]}</span>
-								<span className="book-part-name">{numbered[2]}</span>
-							</>
-						) : partPicker ? (
-							<span className="book-part-name">{label}</span>
-						) : (
-							label
+						{part?.number && (
+							<span className="book-part-number">{part.number}</span>
 						)}
+						{part ? <span className="book-part-name">{part.name}</span> : label}
 					</button>
 				);
 			})}
@@ -224,7 +227,16 @@ export function MarkdownTabs({
 				partPicker ? "markdown-tabs book-part-browser" : "markdown-tabs"
 			}
 		>
-			{list}
+			{partPicker ? (
+				<div className="book-part-sidebar">
+					<div className="book-part-label" id={`${id}-part-label`}>
+						{label}
+					</div>
+					{list}
+				</div>
+			) : (
+				list
+			)}
 			{partPicker && (
 				<label className="book-part-select">
 					{partPicker}
@@ -233,11 +245,14 @@ export function MarkdownTabs({
 						value={active}
 						onChange={(event) => select(event.currentTarget.value, true)}
 					>
-						{panels.map(({ label }) => (
-							<option key={label} value={label}>
-								{label}
-							</option>
-						))}
+						{panels.map(({ label }, index) => {
+							const part = parts[index];
+							return (
+								<option key={label} value={label}>
+									{part?.number ? `${part.number} ${part.name}` : label}
+								</option>
+							);
+						})}
 					</select>
 				</label>
 			)}

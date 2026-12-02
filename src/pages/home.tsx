@@ -297,30 +297,28 @@ export default function HomePage({
 								>
 									{t("home.nowLabel")}
 								</p>
-								{status && (
-									<div
-										className="mt-2 flex items-center gap-2.5 text-[15px] leading-6"
-										style={{ color: theme.text }}
+								<div
+									className="mt-2 flex min-h-6 items-center gap-2.5 text-[15px] leading-6"
+									style={{ color: theme.text }}
+								>
+									<span
+										aria-hidden="true"
+										className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center"
 									>
 										<span
-											aria-hidden="true"
-											className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center"
-										>
-											<span
-												className="absolute inline-flex h-full w-full rounded-full motion-safe:animate-ping"
-												style={{
-													backgroundColor: theme.accent,
-													opacity: mode === "dark" ? 0.5 : 0.65,
-												}}
-											/>
-											<span
-												className="relative inline-flex h-2 w-2 rounded-full"
-												style={{ backgroundColor: theme.accent }}
-											/>
-										</span>
-										<p>{status}</p>
-									</div>
-								)}
+											className="absolute inline-flex h-full w-full rounded-full motion-safe:animate-ping"
+											style={{
+												backgroundColor: theme.accent,
+												opacity: mode === "dark" ? 0.5 : 0.65,
+											}}
+										/>
+										<span
+											className="relative inline-flex h-2 w-2 rounded-full"
+											style={{ backgroundColor: theme.accent }}
+										/>
+									</span>
+									{status && <p>{status}</p>}
+								</div>
 							</div>
 						</div>
 					</div>

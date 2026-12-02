@@ -87,7 +87,7 @@ About 页面有独立的 personal/work 分支，不应机械塞入普通页面�
 
 ## 笔记系统
 
-新建书籍或调整总纲时，先读[全书总纲](docs/notes.md#全书总纲)。
+新建书籍、调整总纲、笔记写作、审阅或系统维护时，查阅[笔记系统维护](docs/notes.md)。
 
 笔记 Markdown 位于 `src/notes/`，公开笔记需要 frontmatter：
 
@@ -99,11 +99,9 @@ About 页面有独立的 personal/work 分支，不应机械塞入普通页面�
 
 以下划线开头的目录是内部草稿或测试内容，不进入公开目录、搜索索引或生产 JavaScript。
 
-AI 基础学习直接使用[《动手学深度学习》中文站](https://zh.d2l.ai/chapter_introduction/index.html)，本站不再维护独立的 AI 通用教程分类。
-
 笔记加载分为三层：
 
-1. `scripts/notes-manifest-plugin.ts` 从同一份公开笔记清单生成目录元数据、按篇正文加载函数和按需搜索分块。生成与刷新约定见 [笔记系统维护](docs/notes.md)。
+1. `scripts/notes-manifest-plugin.ts` 从同一份公开笔记清单生成目录元数据、按篇正文加载函数和按需搜索分块。
 2. `src/notes/index.ts` 按目录元数据构造目录树，打开笔记时调用对应的正文加载函数。逻辑分篇保留正文路径，搜索分类与自动展开路径均由实际侧栏树生成。
 3. `src/notes-renderer.tsx` 使用 React Markdown、GFM、KaTeX 与语法高亮渲染正文。
 
@@ -112,20 +110,6 @@ AI 基础学习直接使用[《动手学深度学习》中文站](https://zh.d2l
 正文跨篇引用由 `src/use-note-peek.ts` 管理悬停、聚焦与关闭延迟，通过 `src/note-peek.tsx` 按需打开速览；`src/note-excerpt.ts` 在标题 slug 生成后提取小节并隔离预览 ID。修改引用交互或提取规则时，遵循 `docs/DESIGN.md` 的「笔记引用速览」，并保留 `scripts/check-markdown-renderer.mjs` 中的速览检查。
 
 代码固定入口由 `src/code-reference.tsx` 提供，状态在笔记页内跨文章保留，通过笔记路径与代码块序号定位来源；共享上下文独立保存在 `src/code-reference-context.ts`，避免开发热更新重复加载界面模块时丢失入口。`src/code-reference-window.tsx` 与样式按需加载，复用正文的高亮和复制。修改跨篇保留、来源定位、拖动、缩放、收起或窄屏行为时，遵循 `docs/DESIGN.md` 的「代码参考窗」，保留 Markdown 渲染检查中的上下文复用检查。
-
-C++ 正文的概念引用应指向目标小节的实际标题锚点，目录导航和明确的「返回主线」保留全文入口。修改相关链接或标题后，运行 `pnpm check:cpp-links`；该检查使用页面实际渲染的锚点验证公开 C++ 笔记中的站内链接，已纳入构建。
-
-规划 C++ 新章、调整分篇或审阅全书覆盖时，核对 `src/notes/cpp/_guidelines/book-structure.md` 的已有范围、依赖与缺口；正文构造遵循同目录的 `writing-style.md`。
-
-C++ 附章正文放在章内 `deep-dives/`，通过该目录的 `_index.md` 接入（`title: 附章`、`sidebarAfter` 指向关联正文）；章索引用嵌套的 `附章：[标题](deep-dives/...)` 链接声明归属。`pnpm check:sidebar` 核对所有声明的附章归属，以及全部附章目录的实际渲染顺序与缩进。
-
-Python 书页位于 `src/notes/python/`，复用同一笔记系统，以计算机视觉与 PyTorch 为主要应用方向，Agent 为兴趣分支。规划新章或调整分篇时核对 `_guidelines/book-structure.md`；写作与代码示例分别遵循同目录的 `writing-style.md` 和 `coding-style.md`；新增章节、附章或修改导航时按 `authoring.md` 接入。公开总目录只列已有内容，规划与研究留在下划线目录。修改 Python 链接或标题后运行 `pnpm check:python-links`，该检查由 `scripts/check-note-links.mjs` 提供实际渲染锚点校验，并纳入构建。
-
-深度学习内容规划、写作、审阅或维护见 [深度学习内容维护与验证](src/notes/deep-learning/_guidelines/authoring.md)。
-
-高等数学内容写作或审阅见 [高等数学写作规范（试行）](src/notes/higher-mathematics/_guidelines/writing-style.md)。
-
-Markdown 重点提示使用 `> [!TYPE] 可选标题`，在正文中直接展开。提示块语法与 C++ 笔记使用建议见 `src/notes/cpp/_guidelines/markdown-callouts.md`；调整视觉时参照 `docs/DESIGN.md` 的 Markdown 文档排版约定。
 
 教材式图组的容器、图片加载、窄屏与主题传递约定见 `docs/DESIGN.md` 的 Markdown 文档排版。
 

@@ -1,6 +1,17 @@
 # 笔记系统维护
 
-用于笔记接入、目录调整，以及清单、搜索、加载和渲染的共享功能维护。各学科的内容规划、写作、代码与来源约定按 [AGENTS.md](../AGENTS.md) 中的专题入口查阅。视觉与交互行为由 [设计指南](DESIGN.md) 维护。
+用于笔记写作、接入和系统维护。新建书籍或调整总纲时，查阅[全书总纲](#全书总纲)。视觉与交互约定见[设计指南](DESIGN.md)。
+
+## 书稿专题规范
+
+规划、写作、审阅或维护书稿时，按书查阅适用的专题规范。涉及目录、搜索、加载或渲染时，同时遵循本指南。
+
+| 书稿 | 专题入口 |
+| --- | --- |
+| C++ | [C++ 书页维护](../src/notes/cpp/_guidelines/authoring.md) |
+| Python | [Python 书页维护](../src/notes/python/_guidelines/authoring.md) |
+| 深度学习 | [深度学习内容维护与验证](../src/notes/deep-learning/_guidelines/authoring.md) |
+| 高等数学 | [高等数学写作规范（试行）](../src/notes/higher-mathematics/_guidelines/writing-style.md) |
 
 ## 公开边界与目录接入
 

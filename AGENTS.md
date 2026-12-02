@@ -121,6 +121,8 @@ Python 书页位于 `src/notes/python/`，复用同一笔记系统，以计算�
 
 深度学习内容规划、写作、审阅或维护见 [深度学习内容维护与验证](src/notes/deep-learning/_guidelines/authoring.md)。
 
+高等数学内容写作或审阅见 [高等数学写作规范（试行）](src/notes/higher-mathematics/_guidelines/writing-style.md)。
+
 Markdown 重点提示使用 `> [!TYPE] 可选标题`，在正文中直接展开。提示块语法与 C++ 笔记使用建议见 `src/notes/cpp/_guidelines/markdown-callouts.md`；调整视觉时参照 `docs/DESIGN.md` 的 Markdown 文档排版约定。
 
 教材式图组的容器、图片加载、窄屏与主题传递约定见 `docs/DESIGN.md` 的 Markdown 文档排版。

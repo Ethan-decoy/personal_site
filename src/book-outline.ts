@@ -276,6 +276,66 @@ function directoryRows(node: Child, resolve: ResolveDirectory): Child {
 	return { ...node, children: [fold] };
 }
 
+function foldDirectorySupplements(
+	content: Child[],
+	file: string,
+	resolveLink: ResolveLink,
+) {
+	const { lead, sections } = splitAtHeadings(content, "h2");
+	if (
+		!sections.length ||
+		!lead.some(
+			(node) =>
+				isTag(node, "ul", "ol") &&
+				Array.isArray(node.properties.className) &&
+				node.properties.className.includes("book-entries"),
+		)
+	)
+		return content;
+
+	const jumps = new Map<string, Element>();
+	for (const node of lead) {
+		if (!isTag(node, "p") || node.properties.id) continue;
+		const link = leadingLink(node);
+		const href = link?.properties.href;
+		if (
+			typeof href !== "string" ||
+			!href.startsWith("#") ||
+			!node.children.every((child) => child === link || isTextSpace(child))
+		)
+			continue;
+		const target = resolveLink(href);
+		if (target?.file === file && target.anchor) jumps.set(target.anchor, node);
+	}
+	if (!jumps.size) return content;
+
+	const replaced = new Set<Child>();
+	const sectionsWithSupplements = sections.flatMap(({ heading, body }) => {
+		const id = heading.properties.id;
+		const jump = typeof id === "string" ? jumps.get(id) : undefined;
+		if (
+			!jump ||
+			!body.length ||
+			noteTextContent(jump).trim() !== noteTextContent(heading).trim()
+		)
+			return [heading, ...body];
+		replaced.add(jump);
+		const summary = element("summary", heading.children);
+		summary.properties.id = id;
+		return [
+			element(
+				"details",
+				[summary, element("div", body, "book-supplement-content")],
+				"book-supplement",
+			),
+		];
+	});
+	return [
+		...lead.filter((node) => !replaced.has(node)),
+		...sectionsWithSupplements,
+	];
+}
+
 export function buildBookDirectory(
 	tree: NoteDocument,
 	file: string,
@@ -315,7 +375,10 @@ export function buildBookDirectory(
 				: node;
 		return [directoryRows(marked, inheritedDirectory)];
 	});
-	return { ...tree, children: content };
+	return {
+		...tree,
+		children: foldDirectorySupplements(content, file, resolveLink),
+	};
 }
 
 export function buildBookOutline(

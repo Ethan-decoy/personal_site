@@ -147,32 +147,46 @@ export async function checkBookOutlines(vite, notes) {
 			[
 				"# 已刊章",
 				"导语已经刊载。",
+				"[考查要求](#考查要求)",
 				"- [分节](subsection/_index.md) · 补充说明\n  - [篇目](leaf.md)\n- [独立正文](section.md)",
 				"[附录](appendix/_index.md)",
 				"[返回章目录](../_index.md)",
+				"## 考查要求",
+				"- 理解本节所用的概念。",
 				"## 说明",
 				"[回到导语](#已刊章)",
 			].join("\n\n"),
 		),
 		chapterFile,
 		(href) =>
-			notes.resolveNoteHref(href, chapterFile) ?? {
-				file:
-					href === "../_index.md"
-						? book.indexFile
-						: "./example/chapter/" + href,
-				anchor: null,
-				isWiki: false,
-			},
+			href.startsWith("#")
+				? { file: chapterFile, anchor: decodeURI(href.slice(1)), isWiki: false }
+				: (notes.resolveNoteHref(href, chapterFile) ?? {
+						file:
+							href === "../_index.md"
+								? book.indexFile
+								: "./example/chapter/" + href,
+						anchor: null,
+						isWiki: false,
+					}),
 	);
+	const folds = elements(chapterContents, "details");
 	assert.deepEqual(
-		elements(chapterContents, "details").map(
-			(e) => e.properties.dataBookDirectory,
-		),
+		folds.map((e) => e.properties.dataBookDirectory).filter(Boolean),
 		[
 			"./example/chapter/subsection/_index.md",
 			"./example/chapter/appendix/_index.md",
 		],
+	);
+	const supplement = folds.at(-1);
+	assert(supplement.properties.className.includes("book-supplement"));
+	assert.equal(supplement.children[0].tagName, "summary");
+	assert.equal(supplement.children[0].properties.id, "考查要求");
+	assert.equal(elements(supplement, "li").length, 1);
+	assert(
+		elements(chapterContents, "h2").some(
+			(heading) => heading.properties.id === "说明",
+		),
 	);
 	assert(
 		elements(chapterContents, "h1")[0].properties.className.includes("sr-only"),

@@ -740,6 +740,10 @@ export default function NotesPage({
 		onNoteLinkBlur,
 	} = useNotePeek(selectedNote?.file ?? null, preloadNotePeek);
 	const backToSource = readingHistory[readingHistory.length - 1];
+	const backToOutline = Boolean(backToSource?.outline);
+	const returnLabel = backToOutline
+		? t("notes.readingBackToOutline")
+		: "返回原阅读位置";
 
 	useEffect(() => {
 		currentNoteFile.current = selectedNote?.file ?? null;
@@ -1131,8 +1135,8 @@ export default function NotesPage({
 				<button
 					type="button"
 					className="note-reading-return"
-					aria-label="返回原阅读位置"
-					title="返回原阅读位置"
+					aria-label={returnLabel}
+					title={returnLabel}
 					disabled={noteLoading}
 					onClick={returnToSource}
 					style={{
@@ -1141,7 +1145,25 @@ export default function NotesPage({
 						borderColor: theme.border,
 					}}
 				>
-					<span aria-hidden="true">←</span> 返回
+					<svg
+						aria-hidden="true"
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="1.65"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+					>
+						<path
+							d={
+								backToOutline
+									? "m7 8-4 4 4 4M3 12h8m3-6h7m-7 6h7m-7 6h7"
+									: "m11 6-6 6 6 6M5 12h14"
+							}
+						/>
+					</svg>
 				</button>
 			)}
 			<div

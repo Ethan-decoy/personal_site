@@ -271,6 +271,7 @@ export const dict = {
 	},
 
 	// Notes
+	"notes.readingBackToOutline": { zh: "返回总纲", en: "Back to book outline" },
 	"notes.loading": { zh: "正在加载笔记", en: "Loading notes" },
 	"notes.catalog": { zh: "笔记目录", en: "Notebook" },
 	"notes.expandCatalog": { zh: "展开笔记目录", en: "Expand notebook" },

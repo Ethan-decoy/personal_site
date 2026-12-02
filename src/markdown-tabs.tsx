@@ -43,12 +43,29 @@ export function MarkdownTabsProvider({ children }: { children: ReactNode }) {
 		anchor.current = null;
 		if (!previous?.element.isConnected) return;
 		const delta = previous.element.getBoundingClientRect().top - previous.top;
-		if (!delta) return;
-		const scrollRoot = previous.element.closest<HTMLElement>(
-			"[data-note-preview-scroll]",
+		if (delta) {
+			const scrollRoot = previous.element.closest<HTMLElement>(
+				"[data-note-preview-scroll]",
+			);
+			if (scrollRoot) scrollRoot.scrollTop += delta;
+			else window.scrollBy({ top: delta, behavior: "instant" });
+		}
+		if (!previous.element.matches(".book-part-list, .book-part-select select"))
+			return;
+		const part = previous.element
+			.closest(".book-part-browser")
+			?.querySelector<HTMLElement>(".book-part-panel:not([hidden])");
+		if (!part) return;
+		const start = Number.parseFloat(
+			getComputedStyle(part).scrollMarginBlockStart,
 		);
-		if (scrollRoot) scrollRoot.scrollTop += delta;
-		else window.scrollBy({ top: delta, behavior: "instant" });
+		if (part.getBoundingClientRect().top < start) {
+			part.scrollIntoView({
+				block: "start",
+				inline: "nearest",
+				behavior: "instant",
+			});
+		}
 	}, [selected]);
 
 	return (

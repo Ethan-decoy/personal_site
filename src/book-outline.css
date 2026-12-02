@@ -1,8 +1,13 @@
 .markdown-prose .book-outline {
-	--outline-lead: 38%;
+	--outline-lead: clamp(13rem, 33.333%, 22rem);
 	--outline-gap: clamp(1rem, 3vw, 2rem);
 	--outline-rule: var(--tw-prose-th-borders);
 	--outline-hover: color-mix(in srgb, var(--tw-prose-body) 5%, transparent);
+	--outline-surface: color-mix(in srgb, var(--markdown-accent) 5%, transparent);
+	--outline-surface-active: color-mix(in srgb, var(--markdown-accent) 9%, transparent);
+	--outline-item-highlight: color-mix(in srgb, var(--markdown-accent) 13%, transparent);
+	--outline-radius: .5625rem;
+	--outline-item-radius: .375rem;
 	--outline-title-inset: 1.2rem;
 	container-type: inline-size;
 	color: var(--tw-prose-body);
@@ -47,8 +52,12 @@
 .book-outline .book-part-sidebar {
 	min-inline-size: 0;
 	padding: .65rem .55rem;
-	border-radius: .4rem;
-	background: color-mix(in srgb, var(--markdown-accent) 7%, transparent);
+	border-radius: var(--outline-radius);
+	background-color: var(--outline-surface);
+}
+
+.book-outline .book-part-sidebar:has(:focus-visible) {
+	background-color: var(--outline-surface-active);
 }
 
 .book-outline .book-part-label {
@@ -67,14 +76,15 @@
 }
 
 .book-outline .book-part-list .markdown-tab {
+	position: relative;
 	display: flex;
 	align-items: baseline;
 	gap: .55rem;
 	min-height: 0;
 	padding: .42rem .5rem;
+	padding-inline-start: .75rem;
 	border: 0;
-	border-inline-start: 2px solid transparent;
-	border-radius: 0 .2rem .2rem 0;
+	border-radius: var(--outline-item-radius);
 	font-size: .94rem;
 	line-height: 1.55;
 	text-align: start;
@@ -83,9 +93,28 @@
 }
 
 .book-outline .book-part-list .markdown-tab[aria-selected="true"] {
-	border-inline-start-color: var(--markdown-accent);
-	background: var(--outline-hover);
+	background-color: var(--outline-surface);
 	font-weight: 625;
+}
+
+.book-outline .book-part-list .markdown-tab::before {
+	content: "";
+	position: absolute;
+	inset-block-start: calc(.42rem + .28em);
+	inset-inline-start: .125rem;
+	inline-size: 2px;
+	block-size: .86em;
+	border-radius: 1px;
+	background: var(--markdown-accent);
+	opacity: 0;
+}
+
+.book-outline .book-part-list .markdown-tab[aria-selected="true"]::before {
+	opacity: 1;
+}
+
+.book-outline .book-part-list .markdown-tab:focus-visible {
+	background-color: var(--outline-item-highlight);
 }
 
 .book-outline .book-part-list [aria-selected="true"] .book-part-number {
@@ -116,15 +145,21 @@
 	margin-top: .3rem;
 	padding: .4rem .55rem;
 	border: 1px solid var(--outline-rule);
-	border-radius: .25rem;
+	border-radius: var(--outline-item-radius);
 	background: var(--notes-paper, var(--tw-prose-pre-bg));
 	color: var(--tw-prose-body);
 	font-size: max(1rem, 16px);
 }
 
 .book-outline .book-part-panel {
+	--outline-row-hover: transparent;
+	--outline-group-bg: var(--outline-surface);
 	padding: .65rem 0 0;
 	scroll-margin-block-start: calc(var(--reader-tools-top, 4rem) + var(--reader-tools-height, 0rem) + .5rem);
+}
+
+.book-outline .book-part-panel:is(:focus-visible, :has(:focus-visible)) {
+	--outline-group-bg: var(--outline-surface-active);
 }
 
 .book-outline .book-part-panel[hidden],
@@ -154,11 +189,15 @@
 }
 
 .book-outline .book-part-panel > .book-directory {
-	border-block-end: 1px solid var(--outline-rule);
+	border-radius: var(--outline-radius);
+}
+
+.book-outline .book-part-panel > :is(.book-directory, .book-chapter) + :is(.book-directory, .book-chapter) {
+	margin-block-start: .28rem;
 }
 
 .book-outline .book-part-panel > .book-directory[open] {
-	background: var(--outline-hover);
+	background-color: var(--outline-group-bg);
 }
 
 .book-outline .book-part-panel > .book-directory > :is(.book-section-reference, .book-directory-content) {
@@ -166,8 +205,7 @@
 	margin-block: .1rem .5rem;
 	margin-inline: calc(var(--outline-title-inset) + clamp(.45rem, 2.5cqi, 1.4rem)) .65rem;
 	padding: .25rem 0 .2rem .55rem;
-	border: 0;
-	border-block-start: 1px solid var(--outline-rule);
+	border-inline-start: 1px solid var(--outline-rule);
 	font-size: .9em;
 	line-height: 1.5;
 }
@@ -228,10 +266,44 @@
 }
 
 .book-outline .book-part-panel .book-directory[open] > summary::before {
+	color: var(--markdown-accent);
 	transform: translateY(-50%) rotate(135deg);
 }
 
+.book-outline .book-part-panel .book-directory-title {
+	margin-inline-start: -.32rem;
+	padding-inline: .32rem;
+	border-radius: var(--outline-item-radius);
+	background-color: var(--outline-title-bg, transparent);
+	color: var(--outline-title-ink, inherit);
+}
+
+.book-outline .book-part-panel .book-directory[open] > summary {
+	--outline-title-ink: var(--markdown-accent);
+}
+
+.book-outline .book-part-panel .book-directory > summary:focus-visible {
+	--outline-title-bg: var(--outline-item-highlight);
+	--outline-title-ink: var(--markdown-accent);
+}
+
 @media (prefers-reduced-motion: no-preference) {
+	.book-outline {
+		--outline-feedback: 160ms var(--outline-ease-out, ease-out);
+	}
+
+	.book-outline :is(.book-part-sidebar, .book-part-list .markdown-tab, .book-part-panel > .book-directory, .book-part-panel .book-directory-title) {
+		transition: background-color var(--outline-feedback), color var(--outline-feedback);
+	}
+
+	.book-outline .book-part-list .markdown-tab::before {
+		transition: opacity var(--outline-feedback);
+	}
+
+	.book-outline :is(.book-part-number, .book-part-panel :is(.book-entries, .book-chapter) a) {
+		transition: color var(--outline-feedback);
+	}
+
 	.book-outline .book-part-panel .book-directory > summary::before {
 		transition: transform var(--outline-fold-duration, 160ms) var(--outline-ease-out, ease-out);
 	}
@@ -373,9 +445,15 @@
 	padding: var(--entry-padding, .42rem) .36rem;
 	padding-inline-start: var(--entry-indent, .36rem);
 	border-radius: .2rem;
-	color: var(--tw-prose-body);
+	color: var(--outline-link-ink, var(--tw-prose-body));
 	font-weight: inherit;
-	text-decoration: none;
+	text-decoration: var(--outline-link-decoration, none);
+	text-underline-offset: .18em;
+}
+
+.book-outline .book-part-panel :is(.book-entries, .book-chapter) a:focus-visible {
+	--outline-link-ink: var(--markdown-accent);
+	--outline-link-decoration: underline;
 }
 
 .book-outline .book-entries > .book-entry-annotated {
@@ -411,7 +489,37 @@
 			.book-entries > li > p > a,
 			.book-chapter > h3 > a
 		):hover {
-		background-color: var(--outline-hover);
+		background-color: var(--outline-row-hover, var(--outline-hover));
+	}
+
+	.book-outline .book-part-sidebar:hover {
+		background-color: var(--outline-surface-active);
+	}
+
+	.book-outline .book-part-panel:hover {
+		--outline-group-bg: var(--outline-surface-active);
+	}
+
+	.book-outline .book-part-browser:has(.book-part-panel:hover) .book-part-sidebar {
+		background-color: var(--outline-surface);
+	}
+
+	.book-outline .book-part-browser:has(.book-part-sidebar:hover) .book-part-panel {
+		--outline-group-bg: var(--outline-surface);
+	}
+
+	.book-outline .book-part-list .markdown-tab:hover {
+		background-color: var(--outline-item-highlight);
+	}
+
+	.book-outline .book-part-panel .book-directory > summary:hover {
+		--outline-title-bg: var(--outline-item-highlight);
+		--outline-title-ink: var(--markdown-accent);
+	}
+
+	.book-outline .book-part-panel :is(.book-entries, .book-chapter) a:hover {
+		--outline-link-ink: var(--markdown-accent);
+		--outline-link-decoration: underline;
 	}
 }
 

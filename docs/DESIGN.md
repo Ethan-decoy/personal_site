@@ -84,9 +84,9 @@ About 共享同一页框、切换控件和排版秩序，但生活面与工作�
 
 #### 在玩海报
 
-「在玩」沿用宽版海报轮播，当前依次展示 Cities: Skylines II 与 Rainbow Six Siege。海报切换、自动轮播和图片预热只消费 `MAGNETIC_POSTERS` 中的当前游戏；新增当前游戏放在清单开头，保持首张可见图片优先加载和减少动态偏好。
+「在玩」以宽版海报展示当前游戏，目前为 Rainbow Six Siege。多张海报时显示切换控件，自动轮播遵循减少动态偏好。海报切换和图片预热只消费 `MAGNETIC_POSTERS` 中的当前游戏。新增当前游戏放在清单开头，首张可见图片优先加载。
 
-Cities: Skylines II 使用 [Paradox Interactive 官方媒体页](https://www.paradoxinteractive.com/games/cities-skylines-ii/press)的无字主视觉，以 1440 × 810 WebP 保存为 `public/assets/favorites/games/cities-skylines-ii-key-art.webp`。轮播沿用生活页的主题色阶、宽度与双语图片描述。
+海报沿用生活页的主题色阶、宽度与双语图片描述。
 
 #### 在看的年度收纳
 

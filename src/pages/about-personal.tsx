@@ -207,15 +207,6 @@ type MagneticTransition = {
 
 const MAGNETIC_POSTERS: MagneticPoster[] = [
 	{
-		accent: "#386C9D",
-		altKey: "about.favorites.game.citiesSkylinesII",
-		credit: "Paradox Interactive",
-		sourceUrl:
-			"https://www.paradoxinteractive.com/games/cities-skylines-ii/press",
-		src: "assets/favorites/games/cities-skylines-ii-key-art.webp",
-		title: "Cities: Skylines II",
-	},
-	{
 		accent: "#C4473D",
 		altKey: "about.favorites.game.rainbowSixSiege",
 		credit: "Ubisoft Montréal",
@@ -436,6 +427,7 @@ function GamePosterCarousel({
 	const [isInViewport, setIsInViewport] = useState(true);
 	const figureRef = useRef<HTMLElement>(null);
 	const current = MAGNETIC_POSTERS[currentIndex];
+	const hasMultiplePosters = MAGNETIC_POSTERS.length > 1;
 
 	useEffect(() => {
 		const figure = figureRef.current;
@@ -485,7 +477,7 @@ function GamePosterCarousel({
 
 	useEffect(() => {
 		if (
-			MAGNETIC_POSTERS.length < 2 ||
+			!hasMultiplePosters ||
 			autoplayPaused ||
 			window.matchMedia("(prefers-reduced-motion: reduce)").matches
 		) {
@@ -515,13 +507,15 @@ function GamePosterCarousel({
 			window.clearTimeout(timeout);
 			document.removeEventListener("visibilitychange", handleVisibilityChange);
 		};
-	}, [autoplayPaused, current, currentIndex]);
+	}, [autoplayPaused, current, currentIndex, hasMultiplePosters]);
 
 	return (
 		<figure
 			ref={figureRef}
 			className="mx-auto w-full max-w-4xl"
-			aria-label={`${label} · ${t("about.playing.carousel")}`}
+			aria-label={
+				hasMultiplePosters ? `${label} · ${t("about.playing.carousel")}` : label
+			}
 			data-source={current.sourceUrl}
 			onPointerDownCapture={() => setHasKeyboardFocusWithin(false)}
 			onFocusCapture={(event) =>
@@ -565,32 +559,34 @@ function GamePosterCarousel({
 				)}
 			</div>
 
-			<div className="mt-5 flex items-center justify-center">
-				<div className="flex items-center justify-center gap-4">
-					{MAGNETIC_POSTERS.map((item, index) => {
-						const selected = index === currentIndex;
-						return (
-							<button
-								key={item.src}
-								type="button"
-								onClick={() => selectPoster(index)}
-								disabled={transition !== null}
-								aria-label={`${index + 1} · ${item.title}`}
-								aria-current={selected ? "true" : undefined}
-								className="h-3.5 w-3.5 cursor-pointer rounded-full outline-none disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-3"
-								style={{
-									backgroundColor: item.accent,
-									boxShadow: selected
-										? `0 0 0 2px ${theme.bg}, 0 0 0 3px ${theme.accent}`
-										: `0 0 0 1px ${theme.border}`,
-									outlineColor: theme.accent,
-									transform: selected ? "scale(1.12)" : undefined,
-								}}
-							/>
-						);
-					})}
+			{hasMultiplePosters && (
+				<div className="mt-5 flex items-center justify-center">
+					<div className="flex items-center justify-center gap-4">
+						{MAGNETIC_POSTERS.map((item, index) => {
+							const selected = index === currentIndex;
+							return (
+								<button
+									key={item.src}
+									type="button"
+									onClick={() => selectPoster(index)}
+									disabled={transition !== null}
+									aria-label={`${index + 1} · ${item.title}`}
+									aria-current={selected ? "true" : undefined}
+									className="h-3.5 w-3.5 cursor-pointer rounded-full outline-none disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-3"
+									style={{
+										backgroundColor: item.accent,
+										boxShadow: selected
+											? `0 0 0 2px ${theme.bg}, 0 0 0 3px ${theme.accent}`
+											: `0 0 0 1px ${theme.border}`,
+										outlineColor: theme.accent,
+										transform: selected ? "scale(1.12)" : undefined,
+									}}
+								/>
+							);
+						})}
+					</div>
 				</div>
-			</div>
+			)}
 
 			<figcaption
 				className="mt-4 text-center text-[10px] font-medium tracking-[0.13em] sm:text-[11px]"

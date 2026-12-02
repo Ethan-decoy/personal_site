@@ -135,20 +135,6 @@
 	display: none;
 }
 
-.book-outline .book-plan-label {
-	margin: .38rem 0 .3rem;
-	padding-inline: .36rem;
-	color: var(--tw-prose-lead);
-	font-size: .84rem;
-	font-weight: 500;
-}
-
-.book-outline :is(.book-chapter, .book-directory, .book-entries) + .book-planned-list {
-	margin-top: .7rem;
-	padding-top: .35rem;
-	border-block-start: 1px solid var(--outline-rule);
-}
-
 .book-outline :is(.book-directory, .book-supplement) > summary {
 	position: relative;
 	display: flex;
@@ -161,6 +147,11 @@
 	font-weight: 600;
 	line-height: 1.55;
 	cursor: pointer;
+}
+
+.book-outline [data-book-planned] > summary,
+.book-outline [data-book-planned] .book-directory > summary {
+	color: var(--tw-prose-lead);
 }
 
 .book-outline :is(.book-directory, .book-supplement) > summary::-webkit-details-marker {
@@ -257,17 +248,10 @@
 }
 
 .book-outline .book-chapter h3,
-.book-outline .book-planned h3,
 .book-outline .book-flat-section > h2 {
 	margin: 0;
 	font-size: 1em;
 	line-height: 1.65;
-}
-
-.book-outline .book-planned > h3 {
-	color: var(--tw-prose-body);
-	font-weight: 600;
-	line-height: 1.4;
 }
 
 .book-outline .book-flat-section > h2 {
@@ -293,31 +277,10 @@
 	margin-inline-start: 1rem;
 }
 
-.book-outline .book-planned {
-	--entry-indent: 0rem;
-	margin: .85rem .36rem 0 var(--outline-title-inset);
-}
-
-.book-outline .book-plan-label + .book-planned {
-	margin-block-start: .4rem;
-}
-
-.book-outline .book-planned :is(ul, ol) {
-	--entry-padding: .14rem;
-	margin: .23rem 0 0 .8rem;
-	padding-inline-start: 0;
+.book-outline :is(.book-entries, .book-chapter) > .book-entry-static {
+	padding: var(--entry-padding, .42rem) .36rem;
+	padding-inline-start: var(--entry-indent, var(--outline-title-inset));
 	color: var(--tw-prose-lead);
-	font-size: .92rem;
-	line-height: 1.48;
-}
-
-.book-outline .book-planned li {
-	margin-block: .04rem;
-	padding-inline-start: 0;
-}
-
-.book-outline .book-planned ul > li:has(> span[id], > a > span[id], > p > span[id], > p > a > span[id]) {
-	list-style-type: none;
 }
 
 .book-outline > .book-entries > li {
@@ -326,7 +289,7 @@
 }
 
 .book-outline
-	:is(.book-directory-title, .book-chapter a, .book-entries a, .book-planned :is(h3, li, li > p))
+	:is(.book-directory-title, .book-chapter a, .book-entries a, .book-entry-static, .book-entry-static > p)
 	> span[id] {
 	color: var(--tw-prose-lead);
 	font-variant-numeric: tabular-nums;
@@ -334,12 +297,12 @@
 	margin-inline-end: .22em;
 }
 
-.book-outline :is(.book-directory-title, .book-planned > h3) > span[id] {
+.book-outline .book-directory-title > span[id] {
 	display: inline-block;
 	min-inline-size: 3.6ch;
 }
 
-.book-outline .book-planned :is(li, li > p, li > a, li > p > a) > span[id] {
+.book-outline :is(.book-directory-content .book-directory-title, .book-entries a, .book-entry-static, .book-entry-static > p) > span[id] {
 	display: inline-block;
 	min-inline-size: 5.2ch;
 }

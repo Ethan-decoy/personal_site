@@ -73,21 +73,24 @@ export async function checkBookOutlines(vite, notes) {
 		elements(anthology, "a").map((a) => a.properties.href),
 		["/example/b.md", "/example/a.md"],
 	);
-	const tree = prepareNoteDocument(
+	const source = [
+		"# 书名",
+		"## 第一篇",
+		"### [已刊章](chapter/_index.md)",
+		'- [<span id="1.1.1">1.1.1</span> 已刊节](chapter/section.md)',
+		'### <span id="1.2">1.2</span> 后续章',
 		[
-			"# 书名",
-			"## 第一篇",
-			"### [已刊章](chapter/_index.md)",
-			'- [<span id="1.1.1">1.1.1</span> 已刊节](chapter/section.md)',
-			'### <span id="1.2">1.2</span> 后续章',
-			'- [<span id="1.2.1">1.2.1</span> 试写节](_drafts/section.md)\n- 待写节',
-			"## 兴趣分支",
-			"### 单元",
-			"- [正文](b.md)",
-			"## 来源与许可",
-			"正文说明和[来源](https://example.org/)。",
-		].join("\n\n"),
-	);
+			'- [<span id="1.2.1">1.2.1</span> 试写节](_drafts/section.md)',
+			'- <span id="1.2.2">1.2.2</span> 待写节',
+			'  - <span id="1.2.2.1">1.2.2.1</span> 延伸阅读',
+		].join("\n"),
+		"## 兴趣分支",
+		"### 单元",
+		"- [正文](b.md)",
+		"## 来源与许可",
+		"正文说明和[来源](https://example.org/)。",
+	].join("\n\n");
+	const tree = prepareNoteDocument(source);
 	const chapterFile = "./example/chapter/_index.md";
 	const fixture = {
 		...book,
@@ -121,22 +124,79 @@ export async function checkBookOutlines(vite, notes) {
 	);
 	assert.equal(reference.properties.hidden, true);
 	assert(elements(reference, "span").some((s) => s.properties.id === "1.1.1"));
-	const plannedChapter = elements(main, "div").find((e) =>
-		e.properties.className?.includes("book-planned"),
+	const plannedChapter = main.children.find(
+		(e) => e.properties?.dataBookPlanned,
 	);
-	assert(plannedChapter, "planned chapter shows its sections directly");
+	assert.equal(plannedChapter.tagName, "details");
+	assert(plannedChapter.properties.className.includes("book-directory"));
+	assert.equal(plannedChapter.properties.dataBookDirectory, undefined);
+	assert.equal(plannedChapter.children[0].tagName, "summary");
 	assert(
-		elements(plannedChapter, "span").some((s) => s.properties.id === "1.2"),
+		elements(plannedChapter.children[0], "span").some(
+			(s) => s.properties.id === "1.2",
+		),
 	);
 	assert.deepEqual(
 		elements(plannedChapter, "a").map((a) => a.properties.href),
 		["_drafts/section.md"],
 	);
-	assert.equal(elements(plannedChapter, "summary").length, 0);
-	assert.equal(
-		elements(branch, "details").length,
-		0,
-		"a subgroup with published articles is readable",
+	const nestedPlan = elements(plannedChapter, "details").find(
+		(item) => item !== plannedChapter,
+	);
+	assert.equal(nestedPlan.children[0].tagName, "summary");
+	assert(
+		elements(nestedPlan.children[0], "span").some(
+			(s) => s.properties.id === "1.2.2",
+		),
+	);
+	assert(
+		elements(nestedPlan.children[1], "span").some(
+			(s) => s.properties.id === "1.2.2.1",
+		),
+	);
+	assert.equal(elements(nestedPlan, "a").length, 0);
+	const mixedChapter = elements(branch, "details")[0];
+	assert.equal(mixedChapter.properties.dataBookPlanned, undefined);
+	assert.equal(elements(mixedChapter, "a")[0].properties.href, "b.md");
+
+	const publishedSection = '<span id="1.2.2.1">1.2.2.1</span> 延伸阅读';
+	const updatedOutline = buildBookOutline(
+		prepareNoteDocument(
+			source.replace(publishedSection, `[${publishedSection}](a.md)`),
+		),
+		fixture,
+		resolve,
+		true,
+		labels,
+	);
+	const updatedChapter = elements(updatedOutline, "details").find((fold) =>
+		elements(fold.children[0], "span").some(
+			(span) => span.properties.id === "1.2",
+		),
+	);
+	assert.equal(updatedChapter.properties.dataBookPlanned, undefined);
+	const updatedSection = elements(updatedChapter, "details").find(
+		(fold) => fold !== updatedChapter,
+	);
+	assert.equal(elements(updatedSection, "a")[0].properties.href, "a.md");
+
+	const standalonePlan = buildBookDirectory(
+		prepareNoteDocument(
+			'# 待写章\n\n- <span id="1.2.1">1.2.1</span> 节\n  - <span id="1.2.1.1">1.2.1.1</span> 延伸阅读',
+		),
+		chapterFile,
+		() => null,
+	);
+	const [standaloneSection] = elements(standalonePlan, "details");
+	assert(
+		elements(standaloneSection.children[0], "span").some(
+			(s) => s.properties.id === "1.2.1",
+		),
+	);
+	assert(
+		elements(standaloneSection.children[1], "span").some(
+			(s) => s.properties.id === "1.2.1.1",
+		),
 	);
 	assert.equal(
 		elements(outline, "a").at(-1).properties.href,
@@ -202,6 +262,6 @@ export async function checkBookOutlines(vite, notes) {
 		["leaf.md", "section.md", "#已刊章"],
 	);
 	console.log(
-		"PASS book outlines preserve parts, nested directories, readable leaves, draft anchors and supplements",
+		"PASS book outlines share planned and published chapter structure, retaining links, anchors and supplements",
 	);
 }

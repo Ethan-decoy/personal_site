@@ -139,7 +139,7 @@ About 页面有独立的 personal/work 分支，不应机械塞入普通页面�
 
 ## Git 与工作区约束
 
-- 维护与交付约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 维护与交付约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。验证通过后在本地提交，远端推送由站点所有者人工审批。
 - 提交格式：`<type>(<scope>): <中文描述>`。
 - type 使用 `feat`、`fix`、`chore`、`style`、`refactor` 或 `docs`。
 - 一个提交只做一件事，不包含 Codex 签名。

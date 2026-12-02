@@ -117,10 +117,8 @@ About 页面有独立的 personal/work 分支，不应机械塞入普通页面�
 ## 图片与性能
 
 - 线上静态资源放在 `public/assets/`，代码通过 `import.meta.env.BASE_URL` 构造 URL。
-- `src/image-resources.ts` 负责图片请求去重、解码完成判定和网络感知预热。
-- About 图片在页面模块加载后按需预取；不要重新把大图作为首页阻塞资源。
+- 图片加载与预热见[设计指南 · 图片加载](docs/DESIGN.md#图片加载)。
 - `scripts/check-performance-budget.mjs` 约束首包和最大分包体积。
-- `scripts/check-image-resources.mjs` 检查图片缓存、优先级升级、解码和失败重试。
 
 新增图片前应优先压缩为适合网页的尺寸与格式，并确认不会制造重复母版或未引用的 `public` 资源。
 

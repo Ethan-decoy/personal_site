@@ -87,6 +87,8 @@ About 页面有独立的 personal/work 分支，不应机械塞入普通页面�
 
 ## 笔记系统
 
+新建书籍或调整总纲时，先读[全书总纲](docs/notes.md#全书总纲)。
+
 笔记 Markdown 位于 `src/notes/`，公开笔记需要 frontmatter：
 
 - `title`

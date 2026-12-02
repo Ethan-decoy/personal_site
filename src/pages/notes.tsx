@@ -682,12 +682,10 @@ export function SidebarCatalog({
 	);
 }
 
-type OutlineChapter = { book: NoteContent; part: string };
 type ReadingPosition = {
 	file: string;
 	scrollY: number;
 	outline?: BookOutlinePosition;
-	outlineChapter?: OutlineChapter;
 };
 
 export default function NotesPage({
@@ -710,7 +708,6 @@ export default function NotesPage({
 	const [reading, setReading] = useState<{
 		note: NoteContent;
 		Renderer: NoteRenderer;
-		outlineChapter?: OutlineChapter;
 		outline?: BookOutlinePosition;
 	} | null>(null);
 	const selectedNote = reading?.note ?? null;
@@ -723,7 +720,6 @@ export default function NotesPage({
 		[selectedNote],
 	);
 	const currentNoteFile = useRef<string | null>(null);
-	const currentOutlineChapter = useRef<OutlineChapter | undefined>(undefined);
 	const noteRequestRef = useRef(0);
 	const [pendingFile, setPendingFile] = useState<string | null>(null);
 	const noteLoading = pendingFile !== null;
@@ -747,7 +743,6 @@ export default function NotesPage({
 
 	useEffect(() => {
 		currentNoteFile.current = selectedNote?.file ?? null;
-		currentOutlineChapter.current = reading?.outlineChapter;
 	}, [reading, selectedNote]);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [searchFocused, setSearchFocused] = useState(false);
@@ -843,10 +838,7 @@ export default function NotesPage({
 					node.textContent?.toLowerCase().includes(query)
 				) {
 					match ??= parent;
-					if (
-						!hiddenNoteTabPanel(parent) &&
-						!hiddenOutlineContent(parent)
-					) {
+					if (!hiddenNoteTabPanel(parent) && !hiddenOutlineContent(parent)) {
 						match = parent;
 						break;
 					}
@@ -887,14 +879,12 @@ export default function NotesPage({
 				rememberSource?: boolean;
 				restoreScrollY?: number;
 				restoreOutline?: BookOutlinePosition;
-				outlineChapter?: OutlineChapter;
 				syncSidebar?: boolean;
 				focusReading?: boolean;
 			} = {},
 		) => {
 			const requestId = ++noteRequestRef.current;
 			const sourceFile = currentNoteFile.current;
-			const sourceChapter = currentOutlineChapter.current;
 			const sourceScrollY = window.scrollY;
 			const sourceOutline = options.rememberSource
 				? outlinePosition(contentRef.current)
@@ -918,7 +908,6 @@ export default function NotesPage({
 								file: sourceFile,
 								scrollY: sourceScrollY,
 								outline: sourceOutline,
-								outlineChapter: sourceChapter,
 							},
 						]);
 					} else {
@@ -928,17 +917,14 @@ export default function NotesPage({
 					setReading({
 						note,
 						Renderer,
-						outlineChapter: options.outlineChapter,
 						outline: options.restoreOutline,
 					});
 					setPanel(null);
 					setSearchQuery("");
 					if (options.focusReading) {
 						requestAnimationFrame(() => {
-							if (requestId !== noteRequestRef.current) return;
-							const content = contentRef.current;
-							const back = content?.querySelector<HTMLElement>("[data-book-return]");
-							(back ?? content)?.focus({ preventScroll: !back || Boolean(options.anchor) });
+							if (requestId === noteRequestRef.current)
+								contentRef.current?.focus({ preventScroll: true });
 						});
 					}
 					if (file !== "./wiki.md" && options.syncSidebar !== false) {
@@ -961,15 +947,20 @@ export default function NotesPage({
 					if (options.restoreScrollY !== undefined) {
 						requestAnimationFrame(() => {
 							if (contentRef.current) {
-								restoreOutlinePosition(contentRef.current, options.restoreOutline);
+								restoreOutlinePosition(
+									contentRef.current,
+									options.restoreOutline,
+								);
 							}
-							window.scrollTo({ top: options.restoreScrollY, behavior: "instant" });
+							window.scrollTo({
+								top: options.restoreScrollY,
+								behavior: "instant",
+							});
 						});
 						return;
 					}
 
-					if (!options.outlineChapter)
-						window.scrollTo({ top: 0, behavior: "instant" });
+					window.scrollTo({ top: 0, behavior: "instant" });
 				})
 				.catch(() => undefined)
 				.finally(() => {
@@ -997,78 +988,45 @@ export default function NotesPage({
 		[selectedNoteFile],
 	);
 
-	const outlineChapter = reading?.outlineChapter;
-	const outlineNote = outlineChapter?.book ?? selectedNote;
-	const outlineFile = outlineNote?.file;
-	const resolveOutlineHref = useCallback(
-		(href: string) =>
-			outlineFile ? resolveCatalogNoteHref(href, outlineFile) : null,
-		[outlineFile],
-	);
-	const book = sidebarTree.find((node) => node.indexFile === outlineFile);
-	const selectedPart = reading?.outline?.part ?? outlineChapter?.part;
-	const bookDocument = useMemo(
-		() => {
-			if (!book || !outlineNote) return;
-			return buildBookOutline(
-				outlineNote.documentTree,
-				book,
-				resolveOutlineHref,
-				Boolean(outlineNote.sidebarGroups),
-				locale === "zh" ? bookOutlineLabels.zh : bookOutlineLabels.en,
-				{
-					part: selectedPart,
-					chapter: outlineChapter && selectedNote
-						? {
-								title: selectedNote.title,
-								part: outlineChapter.part,
-								documentTree: selectedNote.documentTree,
-								resolveHref: resolveMarkdownNoteHref,
-							}
-						: undefined,
-				},
-			);
-		},
-		[book, outlineNote, outlineChapter, selectedNote, resolveOutlineHref, resolveMarkdownNoteHref, selectedPart, locale],
-	);
+	const book = sidebarTree.find((node) => node.indexFile === selectedNoteFile);
+	const selectedPart = reading?.outline?.part;
+	const bookDocument = useMemo(() => {
+		if (!book || !selectedNote) return;
+		return buildBookOutline(
+			selectedNote.documentTree,
+			book,
+			resolveMarkdownNoteHref,
+			Boolean(selectedNote.sidebarGroups),
+			bookOutlineLabels[locale],
+			{ part: selectedPart },
+		);
+	}, [book, selectedNote, resolveMarkdownNoteHref, selectedPart, locale]);
 
-	const returnToSource = useCallback(
-		(part?: string) => {
-			if (!backToSource) return;
-			openNote(backToSource.file, {
-				restoreScrollY: backToSource.scrollY,
-				restoreOutline: part ? { part, focusPart: true } : backToSource.outline,
-				outlineChapter: backToSource.outlineChapter,
-			});
-		},
-		[backToSource, openNote],
-	);
+	const returnToSource = useCallback(() => {
+		if (!backToSource) return;
+		openNote(backToSource.file, {
+			restoreScrollY: backToSource.scrollY,
+			restoreOutline: backToSource.outline,
+		});
+	}, [backToSource, openNote]);
 
 	const openMarkdownNote = useCallback(
 		(target: NoteLinkTarget, trigger: HTMLAnchorElement) => {
-			if (trigger.hasAttribute("data-book-return")) {
-				returnToSource();
-				return;
-			}
 			if (target.file === selectedNoteFile) {
 				if (target.anchor) setPendingAnchor(target.anchor);
 				return;
 			}
 			if (selectedNoteFile?.endsWith("/_index.md")) {
-				const part = trigger.closest<HTMLElement>(".book-part-panel")?.dataset.noteTabPanel;
 				openNote(target.file, {
 					anchor: target.anchor,
 					rememberSource: true,
 					focusReading: true,
-					outlineChapter: !outlineChapter && outlineNote && part && trigger.hasAttribute("data-book-chapter")
-						? { book: outlineNote, part }
-						: undefined,
 				});
 				return;
 			}
 			openPeek(target, trigger);
 		},
-		[openNote, openPeek, outlineChapter, outlineNote, returnToSource, selectedNoteFile],
+		[openNote, openPeek, selectedNoteFile],
 	);
 
 	const openFullReference = useCallback(
@@ -1169,14 +1127,14 @@ export default function NotesPage({
 					/>
 				</Suspense>
 			)}
-			{backToSource && !outlineChapter && (
+			{backToSource && (
 				<button
 					type="button"
 					className="note-reading-return"
 					aria-label="返回原阅读位置"
 					title="返回原阅读位置"
 					disabled={noteLoading}
-					onClick={() => returnToSource()}
+					onClick={returnToSource}
 					style={{
 						backgroundColor: theme.bg,
 						color: theme.accent,
@@ -1312,7 +1270,7 @@ export default function NotesPage({
 									)}
 								</div>
 								<div
-									key={outlineFile ?? reading.note.file}
+									key={reading.note.file}
 									ref={contentRef}
 									tabIndex={-1}
 									data-note-content
@@ -1320,22 +1278,25 @@ export default function NotesPage({
 									aria-busy={noteLoading}
 									className="notes-reading-content"
 								>
-									{!book && !reading.note.documentTree.children.some(
-										(node) => node.type === "element" && node.tagName === "h1",
-									) && (
-										<h1 className="notes-fallback-title">
-											{reading.note.title}
-										</h1>
-									)}
+									{!book &&
+										!reading.note.documentTree.children.some(
+											(node) =>
+												node.type === "element" && node.tagName === "h1",
+										) && (
+											<h1 className="notes-fallback-title">
+												{reading.note.title}
+											</h1>
+										)}
 									<reading.Renderer
 										documentTree={bookDocument ?? reading.note.documentTree}
 										codeHighlights={reading.note.codeHighlights}
 										theme={theme}
 										isDark={mode === "dark"}
-										resolveNoteHref={bookDocument ? resolveOutlineHref : resolveMarkdownNoteHref}
+										resolveNoteHref={resolveMarkdownNoteHref}
 										onNoteOpen={openMarkdownNote}
-										onBookPartSelect={outlineChapter ? returnToSource : undefined}
-										onNoteLinkPointerEnter={book ? undefined : onNoteLinkPointerEnter}
+										onNoteLinkPointerEnter={
+											book ? undefined : onNoteLinkPointerEnter
+										}
 										onNoteLinkPointerLeave={onNoteLinkPointerLeave}
 										onNoteLinkFocus={book ? undefined : onNoteLinkFocus}
 										onNoteLinkBlur={onNoteLinkBlur}

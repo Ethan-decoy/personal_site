@@ -8,11 +8,13 @@ function elements(node, tag) {
 }
 
 export async function checkBookOutlines(vite, notes) {
-	const [{ buildBookOutline, bookOutlineLabels }, { prepareNoteDocument }] =
-		await Promise.all([
-			vite.ssrLoadModule("/src/book-outline.ts"),
-			vite.ssrLoadModule("/scripts/notes-highlighting.ts"),
-		]);
+	const [
+		{ buildBookDirectory, buildBookOutline, bookOutlineLabels },
+		{ prepareNoteDocument },
+	] = await Promise.all([
+		vite.ssrLoadModule("/src/book-outline.ts"),
+		vite.ssrLoadModule("/scripts/notes-highlighting.ts"),
+	]);
 	const labels = bookOutlineLabels.zh;
 	for (const book of notes.getSidebarTree().filter((book) => book.indexFile)) {
 		const note = await notes.loadNote(book.indexFile);
@@ -30,10 +32,19 @@ export async function checkBookOutlines(vite, notes) {
 			note.file,
 		);
 		const hrefs = elements(outline, "a").map((a) => a.properties.href);
+		const folders = new Set(
+			elements(outline, "details").map(
+				(node) => node.properties.dataBookDirectory,
+			),
+		);
 		for (const original of elements(note.documentTree, "a")) {
 			const href = original.properties.href;
 			if (!href.startsWith("#"))
-				assert(hrefs.includes(href), `${note.file} lost ${href}`);
+				assert(
+					hrefs.includes(href) ||
+						folders.has(notes.resolveNoteHref(href, note.file)?.file),
+					`${note.file} lost ${href}`,
+				);
 		}
 	}
 
@@ -69,7 +80,7 @@ export async function checkBookOutlines(vite, notes) {
 			"### [已刊章](chapter/_index.md)",
 			'- [<span id="1.1.1">1.1.1</span> 已刊节](chapter/section.md)',
 			'### <span id="1.2">1.2</span> 后续章',
-			"- 待写节",
+			'- [<span id="1.2.1">1.2.1</span> 试写节](_drafts/section.md)\n- 待写节',
 			"## 兴趣分支",
 			"### 单元",
 			"- [正文](b.md)",
@@ -99,20 +110,29 @@ export async function checkBookOutlines(vite, notes) {
 		["第一篇", "兴趣分支"],
 	);
 	const [main, branch] = tabs.children;
-	const chapter = elements(main, "a").find(
-		(link) => link.properties.dataBookChapter,
+	const chapter = elements(main, "details").find(
+		(fold) => fold.properties.dataBookDirectory === chapterFile,
 	);
-	assert.equal(chapter.children.at(-1).children[0].value, "1 节");
+	assert.equal(chapter.children[0].tagName, "summary");
+	assert.equal(chapter.children[0].children.at(-1).children[0].value, "1 节");
+	assert.equal(elements(chapter.children[0], "a").length, 0);
 	const reference = elements(main, "div").find((e) =>
 		e.properties.className?.includes("book-section-reference"),
 	);
 	assert.equal(reference.properties.hidden, true);
 	assert(elements(reference, "span").some((s) => s.properties.id === "1.1.1"));
-	assert(
-		elements(main, "summary").some((e) =>
-			elements(e, "span").some((s) => s.properties.id === "1.2"),
-		),
+	const plannedChapter = elements(main, "div").find((e) =>
+		e.properties.className?.includes("book-planned"),
 	);
+	assert(plannedChapter, "planned chapter shows its sections directly");
+	assert(
+		elements(plannedChapter, "span").some((s) => s.properties.id === "1.2"),
+	);
+	assert.deepEqual(
+		elements(plannedChapter, "a").map((a) => a.properties.href),
+		["_drafts/section.md"],
+	);
+	assert.equal(elements(plannedChapter, "summary").length, 0);
 	assert.equal(
 		elements(branch, "details").length,
 		0,
@@ -122,31 +142,52 @@ export async function checkBookOutlines(vite, notes) {
 		elements(outline, "a").at(-1).properties.href,
 		"https://example.org/",
 	);
-	const chapterView = buildBookOutline(tree, fixture, resolve, true, labels, {
-		part: "第一篇",
-		chapter: {
-			title: "已刊章",
-			part: "第一篇",
-			documentTree: prepareNoteDocument(
-				"# 已刊章\n\n导语\n\n- [已刊节](section.md)",
-			),
-			resolveHref: (href) => ({
-				file: "./example/chapter/" + href,
+	const chapterContents = buildBookDirectory(
+		prepareNoteDocument(
+			[
+				"# 已刊章",
+				"导语已经刊载。",
+				"- [分节](subsection/_index.md) · 补充说明\n  - [篇目](leaf.md)\n- [独立正文](section.md)",
+				"[附录](appendix/_index.md)",
+				"[返回章目录](../_index.md)",
+				"## 说明",
+				"[回到导语](#已刊章)",
+			].join("\n\n"),
+		),
+		chapterFile,
+		(href) =>
+			notes.resolveNoteHref(href, chapterFile) ?? {
+				file:
+					href === "../_index.md"
+						? book.indexFile
+						: "./example/chapter/" + href,
 				anchor: null,
 				isWiki: false,
-			}),
-		},
-	});
-	const view = elements(chapterView, "div").find((e) =>
-		e.properties.className?.includes("book-chapter-overview"),
+			},
 	);
-	assert.equal(elements(view, "h2")[0].children[0].value, "已刊章");
-	assert.equal(elements(view, "h3")[0].children[0].value, "小节");
 	assert.deepEqual(
-		elements(view, "a").map((link) => link.properties.href),
-		["/example/_index.md", "/example/chapter/section.md"],
+		elements(chapterContents, "details").map(
+			(e) => e.properties.dataBookDirectory,
+		),
+		[
+			"./example/chapter/subsection/_index.md",
+			"./example/chapter/appendix/_index.md",
+		],
+	);
+	assert(
+		elements(chapterContents, "h1")[0].properties.className.includes("sr-only"),
+	);
+	assert.equal(
+		elements(chapterContents, "p").some((p) => elements(p, "ul").length),
+		false,
+	);
+	assert.deepEqual(
+		elements(chapterContents, "a").map((link) =>
+			decodeURI(link.properties.href),
+		),
+		["leaf.md", "section.md", "#已刊章"],
 	);
 	console.log(
-		"PASS book outlines preserve parts, chapter paths, draft anchors, supplements and collection order",
+		"PASS book outlines preserve parts, nested directories, readable leaves, draft anchors and supplements",
 	);
 }

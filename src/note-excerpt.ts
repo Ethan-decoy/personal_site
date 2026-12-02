@@ -85,7 +85,7 @@ const ID_REFERENCE_PROPERTIES = [
 	"htmlFor",
 ];
 
-function namespaceIds(tree: MarkdownNode, prefix: string): void {
+export function namespaceNoteIds(tree: MarkdownNode, prefix: string): void {
 	const ids = new Set<string>();
 	function visit(node: MarkdownNode, apply: (node: MarkdownNode) => void) {
 		apply(node);
@@ -158,6 +158,6 @@ export function rehypeNoteExcerpt(options: NoteExcerptOptions) {
 				});
 			}
 		}
-		namespaceIds(tree, options.idPrefix);
+		namespaceNoteIds(tree, options.idPrefix);
 	};
 }

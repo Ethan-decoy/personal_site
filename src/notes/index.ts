@@ -407,25 +407,37 @@ export function getInitialExpandedKeys(): Set<string> {
 	return new Set();
 }
 
-const noteContentCache = new Map<string, Promise<NoteContent | null>>();
+const noteContentCache = new Map<
+	string,
+	{ promise: Promise<NoteContent>; loaded?: NoteContent }
+>();
 
 export function loadNote(file: string): Promise<NoteContent | null> {
 	const normalizedFile = normalizeFileKey(file);
 	const cached = noteContentCache.get(normalizedFile);
-	if (cached) return cached;
+	if (cached) return cached.promise;
 
 	const metadata = notesIndex.notesByFile[normalizedFile];
 	const loadBody = noteBodyLoaders[normalizedFile];
 	if (!metadata || !loadBody) return Promise.resolve(null);
 
-	const promise = loadBody()
-		.then((body) => ({ ...metadata, ...body }))
-		.catch((error) => {
-			noteContentCache.delete(normalizedFile);
-			throw error;
-		});
-	noteContentCache.set(normalizedFile, promise);
-	return promise;
+	const entry: { promise: Promise<NoteContent>; loaded?: NoteContent } = {
+		promise: loadBody()
+			.then((body) => {
+				entry.loaded = { ...metadata, ...body };
+				return entry.loaded;
+			})
+			.catch((error) => {
+				noteContentCache.delete(normalizedFile);
+				throw error;
+			}),
+	};
+	noteContentCache.set(normalizedFile, entry);
+	return entry.promise;
+}
+
+export function getLoadedNote(file: string): NoteContent | undefined {
+	return noteContentCache.get(normalizeFileKey(file))?.loaded;
 }
 
 export function expandedKeysForFile(file: string): Set<string> {

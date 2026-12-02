@@ -1,14 +1,23 @@
 import {
+	type ComponentPropsWithoutRef,
 	type CSSProperties,
 	type ReactNode,
+	useCallback,
 	useEffect,
+	useId,
 	useMemo,
 	useRef,
 	useState,
 } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import "katex/dist/katex.min.css";
+import {
+	bookOutlineLabels,
+	buildBookDirectory,
+	revealOutlineTarget,
+} from "./book-outline";
 import { CodeReferencePin } from "./code-reference";
+import { useI18n } from "./i18n";
 import "./markdown-answers.css";
 import "./markdown-tabs.css";
 import {
@@ -16,13 +25,23 @@ import {
 	MarkdownTabsProvider,
 	revealNoteTab,
 } from "./markdown-tabs";
-import { type NoteExcerptOptions, rehypeNoteExcerpt } from "./note-excerpt";
+import {
+	type NoteExcerptOptions,
+	namespaceNoteIds,
+	rehypeNoteExcerpt,
+} from "./note-excerpt";
 import {
 	type NoteBody,
 	codeHighlightKey,
 	readMarkdownCodeBlock,
 } from "./note-markdown";
-import type { NoteLinkTarget } from "./notes";
+import {
+	type NoteContent,
+	type NoteLinkTarget,
+	getLoadedNote,
+	loadNote,
+	resolveNoteHref as resolveDirectoryHref,
+} from "./notes";
 
 // Notes supplies the frame. The code surface uses the stock Shiki themes.
 const CODE_FRAME_THEMES = {
@@ -222,11 +241,13 @@ function CodeBlockFrame({
 	language,
 	highlightedHtml,
 	isDark,
+	showReference,
 }: {
 	value: string;
 	language: string;
 	highlightedHtml?: string;
 	isDark: boolean;
+	showReference: boolean;
 }) {
 	const sourceRef = useRef<HTMLElement>(null);
 	return (
@@ -234,12 +255,14 @@ function CodeBlockFrame({
 			<figcaption className="markdown-code-toolbar">
 				<span className="markdown-code-language">{language || "text"}</span>
 				<div className="markdown-code-actions">
-					<CodeReferencePin
-						value={value}
-						language={language}
-						highlightedHtml={highlightedHtml}
-						sourceRef={sourceRef}
-					/>
+					{showReference && (
+						<CodeReferencePin
+							value={value}
+							language={language}
+							highlightedHtml={highlightedHtml}
+							sourceRef={sourceRef}
+						/>
+					)}
 					<CodeBlockCopyButton value={value} />
 				</div>
 			</figcaption>
@@ -566,7 +589,6 @@ function Plot({
 }
 
 interface NoteLinkAdapter {
-	onBookPartSelect?: (label: string) => void;
 	resolveNoteHref?: (href: string) => NoteLinkTarget | null;
 	onNoteOpen?: (target: NoteLinkTarget, trigger: HTMLAnchorElement) => void;
 	onNoteLinkPointerEnter?: (
@@ -585,12 +607,100 @@ interface NoteLinkAdapter {
 	excerptIdPrefix?: string;
 }
 
+function BookDirectoryFold({
+	file,
+	theme,
+	dark,
+	onNoteOpen,
+	hasReference,
+	children,
+	...props
+}: ComponentPropsWithoutRef<"details"> & {
+	file: string;
+	theme: ThemeColors;
+	dark: boolean;
+	onNoteOpen: NoteLinkAdapter["onNoteOpen"];
+	hasReference: boolean;
+}) {
+	const { t, locale } = useI18n();
+	const { loadFailed, retry } = bookOutlineLabels[locale];
+	const idPrefix = `book-${useId().replace(/[^a-z0-9_-]/gi, "")}-`;
+	const [directory, setDirectory] = useState<NoteContent | false | undefined>(
+		() => getLoadedNote(file),
+	);
+	const loading = useRef(false);
+	const resolveHref = useCallback(
+		(href: string) => resolveDirectoryHref(href, file),
+		[file],
+	);
+	const documentTree = useMemo(
+		() =>
+			directory
+				? buildBookDirectory(directory.documentTree, file, resolveHref)
+				: undefined,
+		[directory, file, resolveHref],
+	);
+
+	const openDirectory = () => {
+		if (directory || loading.current) return;
+		loading.current = true;
+		setDirectory(undefined);
+		void loadNote(file)
+			.then((note) => setDirectory(note ?? false))
+			.catch(() => setDirectory(false))
+			.finally(() => {
+				loading.current = false;
+			});
+	};
+
+	return (
+		<details
+			{...props}
+			data-book-directory-loaded={directory ? "" : undefined}
+			onToggle={(event) => {
+				if (event.target === event.currentTarget && event.currentTarget.open)
+					openDirectory();
+			}}
+		>
+			{children}
+			{directory && documentTree ? (
+				<div className="book-directory-content">
+					<MarkdownPreview
+						documentTree={documentTree}
+						codeHighlights={directory.codeHighlights}
+						theme={theme}
+						isDark={dark}
+						resolveNoteHref={resolveHref}
+						onNoteOpen={onNoteOpen}
+						inlineIdPrefix={idPrefix}
+					/>
+				</div>
+			) : directory === false ? (
+				<div className="book-directory-status" role="status">
+					{loadFailed}
+					<button type="button" onClick={openDirectory}>
+						{retry}
+					</button>
+				</div>
+			) : (
+				!hasReference && (
+					<output className="book-directory-status">
+						<span className="book-directory-spinner" aria-hidden="true" />
+						<span className="sr-only">{t("notes.loading")}</span>
+					</output>
+				)
+			)}
+		</details>
+	);
+}
+
 /* ---- Components factory (avoids TS type conflict with custom Plot) ---- */
 function makeComponents(
 	dark: boolean,
-	theme: { accent: string },
+	theme: ThemeColors,
 	noteLinks: NoteLinkAdapter,
 	codeHighlights: NoteBody["codeHighlights"] | undefined,
+	showCodeReferences: boolean,
 ): Components {
 	return {
 		span: ({ node, children, ...props }) => {
@@ -619,6 +729,7 @@ function makeComponents(
 								article?.querySelectorAll("[id]") ?? [],
 							).find((element) => element.id === href.slice(1));
 							if (!target) return;
+							revealOutlineTarget(target);
 							revealNoteTab(target, () => {
 								const scrollRoot = article?.closest(
 									"[data-note-preview-scroll]",
@@ -736,7 +847,6 @@ function makeComponents(
 					<MarkdownTabs
 						label={label.trim()}
 						partPicker={typeof partPicker === "string" ? partPicker : undefined}
-						onSelectPart={noteLinks.onBookPartSelect}
 						defaultTab={
 							typeof defaultTab === "string" ? defaultTab.trim() : undefined
 						}
@@ -749,6 +859,24 @@ function makeComponents(
 				);
 			}
 			return <div {...props}>{children}</div>;
+		},
+		details: ({ node, children, ...props }) => {
+			const file = node?.properties.dataBookDirectory;
+			return typeof file === "string" ? (
+				<BookDirectoryFold
+					{...props}
+					key={file}
+					file={file}
+					theme={theme}
+					dark={dark}
+					onNoteOpen={noteLinks.onNoteOpen}
+					hasReference={Boolean(node?.properties.dataBookReference)}
+				>
+					{children}
+				</BookDirectoryFold>
+			) : (
+				<details {...props}>{children}</details>
+			);
 		},
 		table: ({ node: _node, children, ...props }) => (
 			<div className="markdown-table-scroll">
@@ -773,6 +901,7 @@ function makeComponents(
 					value={value}
 					highlightedHtml={codeHighlights?.[codeHighlightKey(language, value)]}
 					isDark={dark}
+					showReference={showCodeReferences}
 				/>
 			);
 		},
@@ -816,18 +945,19 @@ export function MarkdownPreview({
 	isDark,
 	resolveNoteHref,
 	onNoteOpen,
-	onBookPartSelect,
 	onNoteLinkPointerEnter,
 	onNoteLinkPointerLeave,
 	onNoteLinkFocus,
 	onNoteLinkBlur,
 	excerpt,
+	inlineIdPrefix,
 }: {
 	documentTree: NoteBody["documentTree"];
 	codeHighlights?: NoteBody["codeHighlights"];
 	theme: ThemeColors;
 	isDark?: boolean;
 	excerpt?: NoteExcerptOptions;
+	inlineIdPrefix?: string;
 } & Omit<NoteLinkAdapter, "excerptIdPrefix">) {
 	const dark = isDark ?? false;
 	const components = useMemo(
@@ -838,14 +968,14 @@ export function MarkdownPreview({
 				{
 					resolveNoteHref,
 					onNoteOpen,
-					onBookPartSelect,
 					onNoteLinkPointerEnter,
 					onNoteLinkPointerLeave,
 					onNoteLinkFocus,
 					onNoteLinkBlur,
-					excerptIdPrefix: excerpt?.idPrefix,
+					excerptIdPrefix: excerpt?.idPrefix ?? inlineIdPrefix,
 				},
 				codeHighlights,
+				!inlineIdPrefix,
 			),
 		[
 			dark,
@@ -853,12 +983,12 @@ export function MarkdownPreview({
 			codeHighlights,
 			resolveNoteHref,
 			onNoteOpen,
-			onBookPartSelect,
 			onNoteLinkPointerEnter,
 			onNoteLinkPointerLeave,
 			onNoteLinkFocus,
 			onNoteLinkBlur,
 			excerpt?.idPrefix,
+			inlineIdPrefix,
 		],
 	);
 
@@ -876,8 +1006,14 @@ export function MarkdownPreview({
 							idPrefix: excerptIdPrefix,
 						}),
 				]
-			: [loadDocument];
-	}, [documentTree, excerptAnchor, excerptIdPrefix]);
+			: inlineIdPrefix
+				? [
+						loadDocument,
+						() => (tree: NoteBody["documentTree"]) =>
+							namespaceNoteIds(tree, inlineIdPrefix),
+					]
+				: [loadDocument];
+	}, [documentTree, excerptAnchor, excerptIdPrefix, inlineIdPrefix]);
 
 	const markdownStyle = markdownThemeVariables(theme, dark);
 

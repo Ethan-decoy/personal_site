@@ -80,14 +80,12 @@ export function MarkdownTabs({
 	defaultTab,
 	syncGroup,
 	partPicker,
-	onSelectPart,
 	children,
 }: {
 	label: string;
 	defaultTab?: string;
 	syncGroup?: string;
 	partPicker?: string;
-	onSelectPart?: (label: string) => void;
 	children: ReactNode;
 }) {
 	const selection = useContext(TabContext);
@@ -104,10 +102,6 @@ export function MarkdownTabs({
 		panels[0].label;
 
 	const select = (label: string, user: boolean) => {
-		if (user && partPicker && onSelectPart) {
-			onSelectPart(label);
-			return;
-		}
 		selection.select(group, label, user ? tabList.current : null);
 	};
 

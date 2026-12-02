@@ -118,14 +118,22 @@
 	border-block-end: 1px solid var(--outline-rule);
 }
 
-.book-outline .book-section-reference {
+.book-outline :is(.book-section-reference, .book-directory-content) {
+	--entry-padding: .42rem;
 	margin-inline-start: .75rem;
 	padding-inline-start: .65rem;
 	border-inline-start: 1px solid var(--outline-rule);
 }
 
-.book-outline .book-plan-label,
-.book-outline .book-sections-heading {
+.book-outline .book-directory:not([data-book-directory-loaded]) > .book-section-reference[hidden] {
+	display: block;
+}
+
+.book-outline .book-directory:has(> .book-section-reference:not([hidden])) > .book-directory-content {
+	display: none;
+}
+
+.book-outline .book-plan-label {
 	margin: .38rem 0 .3rem;
 	padding-inline: .36rem;
 	color: var(--tw-prose-lead);
@@ -133,43 +141,99 @@
 	font-weight: 500;
 }
 
-.book-outline :is(.book-chapter, .book-entries) + .book-planned-list {
+.book-outline :is(.book-chapter, .book-directory, .book-entries) + .book-planned-list {
 	margin-top: .7rem;
 	padding-top: .35rem;
 	border-block-start: 1px solid var(--outline-rule);
 }
 
-.book-outline .book-planned > summary {
+.book-outline .book-directory > summary {
 	position: relative;
+	display: flex;
+	align-items: baseline;
+	gap: .4rem;
 	list-style: none;
-	padding: .36rem .35rem .36rem 1.2rem;
+	padding: var(--entry-padding, .42rem) .36rem var(--entry-padding, .42rem) 1.2rem;
 	border-radius: .2rem;
-	color: var(--tw-prose-lead);
+	color: var(--tw-prose-body);
+	font-weight: 600;
+	line-height: 1.55;
 	cursor: pointer;
 }
 
-.book-outline .book-planned > summary::-webkit-details-marker {
+.book-outline .book-directory > summary::-webkit-details-marker {
 	display: none;
 }
 
-.book-outline .book-planned > summary::before {
+.book-outline .book-directory > summary::before {
 	content: "";
 	position: absolute;
-	inset-inline-start: .27rem;
-	inset-block-start: calc(.36rem + .58em);
-	width: .31rem;
-	height: .31rem;
-	border: solid var(--tw-prose-lead);
-	border-width: 1px 1px 0 0;
-	transform: rotate(45deg);
+	inset-inline-start: .25rem;
+	inset-block-start: calc(var(--entry-padding, .42rem) + .75em);
+	width: .5rem;
+	height: .5rem;
+	color: var(--tw-prose-lead);
+	background:
+		linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+		linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+	transform: translateY(-50%);
 }
 
-.book-outline .book-planned[open] > summary::before {
-	transform: rotate(135deg);
+.book-outline .book-directory[open] > summary::before {
+	background-size: 100% 1px, 0 0;
 }
 
-.book-outline .book-planned > :not(summary) {
+.book-outline .book-directory-title {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.book-outline .book-directory-content {
+	margin-block: .15rem .5rem;
+}
+
+.book-outline .book-directory-content .markdown-prose :is(h2, h3, p),
+.book-outline p.book-directory-caption {
+	margin-block: .45rem .65rem;
+}
+
+.book-outline p.book-directory-caption,
+.book-outline .book-directory-status {
 	margin-inline-start: 1.2rem;
+	color: var(--tw-prose-lead);
+	font-size: .88em;
+}
+
+.book-outline .book-directory-status {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	padding-block: .45rem;
+}
+
+.book-outline .book-directory-status button {
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: .18em;
+}
+
+.book-outline .book-directory-spinner {
+	width: .72rem;
+	height: .72rem;
+	border: 1px solid var(--outline-rule);
+	border-block-start-color: currentColor;
+	border-radius: 50%;
+	animation: loading-indicator-turn 1.1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.book-outline .book-directory-spinner {
+		animation: none;
+	}
+}
+
+.book-outline .book-planned {
+	margin: .65rem .36rem;
 }
 
 .book-outline .book-planned :is(ul, ol) {
@@ -208,7 +272,7 @@
 	margin: 0;
 }
 
-.book-outline .book-chapter .book-entries {
+.book-outline :is(.book-chapter, .book-planned) .book-entries {
 	margin-inline-start: 1rem;
 }
 
@@ -218,7 +282,7 @@
 }
 
 .book-outline
-	:is(.book-chapter a, .book-entries a, .book-planned h3)
+	:is(.book-directory-title, .book-chapter a, .book-entries a, .book-planned h3)
 	> span[id] {
 	color: var(--tw-prose-lead);
 	font-variant-numeric: tabular-nums;
@@ -235,10 +299,14 @@
 	text-decoration: none;
 }
 
-.markdown-prose .book-outline a[data-book-chapter]:any-link {
-	display: flex;
-	align-items: baseline;
-	gap: .36rem;
+.book-outline .book-entries > .book-entry-annotated {
+	padding: var(--entry-padding, .42rem) .36rem;
+}
+
+.markdown-prose .book-outline .book-entries .book-entry-annotated > a:any-link,
+.markdown-prose .book-outline .book-entries .book-entry-annotated > p > a:any-link {
+	display: inline;
+	padding: 0;
 }
 
 .book-outline .book-section-count {
@@ -251,7 +319,8 @@
 	white-space: nowrap;
 }
 
-.book-outline ol.book-entries > li > a:not([data-book-chapter])::before {
+.book-outline ol.book-entries > li > a::before,
+.book-outline ol.book-entries > li > .book-directory > summary > .book-directory-title::before {
 	content: counter(list-item) ".";
 	display: inline-block;
 	min-width: 2.1em;
@@ -259,58 +328,7 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.markdown-prose .book-outline a[data-book-return]:any-link {
-	display: inline-flex;
-	align-items: center;
-	min-height: 1.85rem;
-	padding-inline: .35rem;
-	border-radius: .2rem;
-	color: var(--tw-prose-lead);
-	font-size: .86rem;
-	font-weight: 500;
-	text-decoration: none;
-}
-
-.book-outline .book-chapter-heading {
-	margin: .5rem 0 .65rem;
-	font-size: clamp(1.25rem, 2.6vw, 1.65rem);
-	line-height: 1.3;
-}
-
-.book-outline .book-chapter-overview p {
-	margin: .55rem 0 1rem;
-}
-
-.book-outline :is(ul, ol).book-section-entries {
-	margin: .25rem 0 1rem .35rem;
-	padding-inline-start: .7rem;
-	list-style: none;
-	border-inline-start: 1px solid var(--outline-rule);
-}
-
-.book-outline .book-section-entries li {
-	margin: 0;
-	padding: .3rem .25rem;
-}
-
-.markdown-prose .book-outline .book-section-entries a:any-link {
-	color: var(--tw-prose-body);
-	text-decoration: none;
-}
-
-.book-outline .book-section-entries li:has(> a:only-child) > a {
-	border-radius: .2rem;
-}
-
-.book-outline
-	:is(
-		summary,
-		.book-entries a,
-		.book-chapter h3 a,
-		[data-book-return],
-		.book-section-entries a,
-		select
-	):focus-visible {
+.book-outline :is(summary, .book-entries a, .book-chapter h3 a, select):focus-visible {
 	outline: 2px solid var(--tw-prose-lead);
 	outline-offset: 2px;
 }
@@ -319,14 +337,10 @@
 	.book-outline
 		:is(
 			.book-part-list .markdown-tab,
-			.book-planned > summary,
+			summary,
 			.book-entries a,
-			.book-chapter h3 a,
-			[data-book-return]
+			.book-chapter h3 a
 		):hover {
-		background-color: var(--outline-hover);
-	}
-	.book-outline .book-section-entries a:hover {
 		background-color: var(--outline-hover);
 	}
 }
@@ -335,11 +349,9 @@
 	.book-outline
 		:is(
 			.book-part-list .markdown-tab,
-			.book-planned > summary,
+			summary,
 			.book-entries a,
-			.book-chapter h3 a,
-			[data-book-return],
-			.book-section-entries a
+			.book-chapter h3 a
 		) {
 		min-height: 44px;
 	}
@@ -359,6 +371,10 @@
 	.book-outline .book-part-panel {
 		padding: 0;
 		border: 0;
+	}
+	.book-outline :is(.book-section-reference, .book-directory-content) {
+		margin-inline-start: .4rem;
+		padding-inline-start: .45rem;
 	}
 	.book-outline .book-outline-header {
 		align-items: flex-start;

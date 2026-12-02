@@ -87,7 +87,7 @@ About 页面有独立的 personal/work 分支，不应机械塞入普通页面�
 
 ## 笔记系统
 
-新建书籍、调整总纲、笔记写作、审阅或系统维护时，查阅[笔记系统维护](docs/notes.md)。
+接入笔记、调整总纲、使用 Markdown 扩展或查阅各书规范时，见[笔记接入](docs/notes.md)。
 
 笔记 Markdown 位于 `src/notes/`，公开笔记需要 frontmatter：
 

@@ -6,22 +6,24 @@
 
 笔记 Markdown 位于 `src/notes/`。公开目录只接入已有内容。以下划线开头的目录用于内部规范、研究、草稿或测试。公开清单排除这些目录、点号开头的隐藏路径及 `node_modules/`，保留公开目录中的 `_index.md`。
 
-公开文件的 frontmatter 提供 `title`、`date`，可选 `order` 覆盖默认排序。目录 `_index.md` 还支持：
+公开文件的 frontmatter 提供 `title`、`date`，可选 `order` 覆盖默认排序。正文采用 `title` 作为站内标题。Markdown 允许写同名 H1，站内显示一个标题并保留锚点。目录 `_index.md` 还支持：
 
 | 字段 | 约定 |
 | --- | --- |
-| `sidebarAfter` | 使用相对该索引的 Markdown 路径，声明目录跟随哪篇同级正文 |
+| `sidebarAfter` | 使用相对该索引的 Markdown 路径，声明目录跟随哪篇同级正文。附章紧接该正文显示，保留独立折叠层级 |
 | `sidebarGroups: headings` | 以二级标题定义分组，可选三级标题定义子分组；直属子目录的 `_index.md` 链接声明归属 |
 
 启用分组时，同一标题下使用子分组或目录链接中的一种；每个直属子目录必须恰好归属一组，目录中只放子目录与索引。分组层级与顺序以总目录实际标题为准，不固定分篇数量。
 
-逻辑分篇保留正文路径。搜索分类与自动展开路径由实际侧栏树生成，调整分组时一并核对。仅含公开 `_index.md` 的分类仍保留侧栏入口，可打开概览，正文计数为 0。目录的交互与显示规则见 [笔记目录交互](DESIGN.md#25-笔记目录交互)。
+逻辑分篇保留正文路径。搜索分类与自动展开路径由实际侧栏树生成，调整分组时一并核对。仅含公开 `_index.md` 的分类仍保留侧栏入口，可打开概览，正文计数为 0。目录的交互与显示规则见 [笔记目录交互](DESIGN.md#阅读栏与目录)。
+
+缺少 `_index.md` 时，目录使用可读的回退标题。未指定关联位置的目录按路径名称自然排序，排序与标题和系统语言无关。
 
 ## 全书总纲
 
 每本书在 `src/notes/<书目录>/_index.md` 维护总纲。书名取首个一级标题，缺省时取目录名所用的标题。标题后的导语可省略。同名书籍题图取自 `public/assets/notes/bookplates/<书目录>.webp`。
 
-有阅读顺序的书直接写 Markdown 篇目链接，编号、分篇、兴趣分支和阅读限制沿用作者的编排。有多篇的书用二级标题分篇，在各篇下写章目录链接。章概览的导语和小节链接由该章的 `_index.md` 维护。从总纲打开时，概览显示在章目所在的右栏。总纲里已有的小节锚点继续用于搜索和定位。待写章在所属分篇下保留原有编排。来源、许可和附表保留在总纲里。
+有阅读顺序的书直接写 Markdown 篇目链接，编号、分篇、兴趣分支和阅读限制沿用作者的编排。有多篇的书用二级标题分篇，在各篇下写章目录链接。章概览的导语和小节链接由该章的 `_index.md` 维护。总纲里已有的小节锚点继续用于搜索和定位。待写章在所属分篇下保留原有编排。来源、许可和附表保留在总纲里。
 
 像《随笔》这样的合集只需写书名和可选导语，阅读页会按公开目录原有顺序列出篇目。新增文章或调整 `order` 后自动同步。已有手写阅读目录的书以总纲为准。排版及导航约定见[书籍总纲](DESIGN.md#书籍总纲)。
 
@@ -47,9 +49,9 @@
 修改这些功能时，连同设计约定与既有检查一起核对：
 
 - **加载反馈：**复用 [components.tsx](../src/components.tsx) 的 `LoadingIndicator`，保持页面与正文按需分包；状态与显示约定见 [笔记加载反馈](DESIGN.md#笔记加载反馈)。
-- **引用速览：**[use-note-peek.ts](../src/use-note-peek.ts) 管理悬停、聚焦与关闭延迟，[note-peek.tsx](../src/note-peek.tsx) 按需打开速览，[note-excerpt.ts](../src/note-excerpt.ts) 在标题 slug 生成后提取小节并隔离预览 ID。交互与提取边界见 [笔记引用速览](DESIGN.md#26-笔记引用速览)。
-- **代码参考窗：**[code-reference.tsx](../src/code-reference.tsx) 提供固定入口，以笔记路径与代码块序号定位来源；状态在笔记页内跨文章保留。[code-reference-context.ts](../src/code-reference-context.ts) 独立保存共享上下文，确保开发热更新以不同 URL 加载界面模块时仍复用同一入口。[code-reference-window.tsx](../src/code-reference-window.tsx) 与样式按需加载，复用正文高亮与复制；状态、来源、拖动、缩放、收起与窄屏行为见 [代码参考窗](DESIGN.md#27-代码参考窗)。
-- **提示块与图组：**语法、容器、图片加载、窄屏和主题传递见 [Markdown 文档排版](DESIGN.md#24-markdown-文档排版)；内容取舍和图示规范按相应学科维护入口读取。
+- **引用速览：**[use-note-peek.ts](../src/use-note-peek.ts) 管理悬停、聚焦与关闭延迟，[note-peek.tsx](../src/note-peek.tsx) 按需打开速览，[note-excerpt.ts](../src/note-excerpt.ts) 在整篇标题 slug 生成后提取小节。预览 ID、局部链接与 ARIA 引用共用独立前缀。概念引用优先链接到相关定义、规则或示例的标题锚点，明确的全文入口使用笔记地址。交互与提取边界见 [笔记引用速览](DESIGN.md#笔记引用速览)。
+- **代码参考窗：**[code-reference.tsx](../src/code-reference.tsx) 提供固定入口，以笔记路径与代码块序号定位来源；状态在笔记页内跨文章保留。[code-reference-context.ts](../src/code-reference-context.ts) 独立保存共享上下文，确保开发热更新以不同 URL 加载界面模块时仍复用同一入口。[code-reference-window.tsx](../src/code-reference-window.tsx) 与样式按需加载，复用正文高亮与复制；状态、来源、拖动、缩放、收起与窄屏行为见 [代码参考窗](DESIGN.md#代码参考窗)。
+- **提示块与图组：**视觉与窄屏呈现见 [Markdown 文档排版](DESIGN.md#markdown-文档排版)；内容取舍和图示规范按相应学科维护入口读取。
 
 修改共享显示或交互约定时同步设计文档；保留 [Markdown 渲染检查](../scripts/check-markdown-renderer.mjs) 中的引用速览与上下文复用检查。
 
@@ -79,11 +81,17 @@
 
 `data-note-tabs-default` 可指定默认项，省略或找不到该项时显示组内首项。各组默认独立选择。需要在同一篇笔记里联动的组使用相同的 `data-note-tabs-sync` 值和一致的默认项，按标签名称匹配。某组缺少所选标签时，该组显示自己的默认项或首项。
 
-正文与速览分别管理选择。搜索和代码参考窗会打开目标所在的面板。视觉与键盘交互见 [Markdown 文档排版](DESIGN.md#24-markdown-文档排版)。
+正文与速览分别管理选择。搜索和代码参考窗会打开目标所在的面板。视觉与键盘交互见 [Markdown 文档排版](DESIGN.md#markdown-文档排版)。
+
+### 重点提示与图组
+
+在引用块首行写 `> [!TYPE] 可选标题`。`[!PRACTICE]` 用于工程实践，标题可省略。提示块正文可包含段落、列表、表格、代码与公式。[C++ 重点提示写法](../src/notes/cpp/_guidelines/markdown-callouts.md)
+
+示意图使用 `figure.markdown-illustration`，图面置于 `markdown-illustration-scroll` 内。用显式 `color-scheme` 把阅读模式传给嵌入的 SVG，图内用 `prefers-color-scheme` 选择变量。图片保留固有宽高以预留空间，并采用延迟加载与异步解码。Markdown 渲染器为 `/assets/` 资源补齐站点基础路径。[SVG 主题传递](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme#embedded_elements)
 
 ### 参考解答
 
-在对应题目的列表项内，用 `> [!ANSWER]` 引用块编写参考解答。块内可以有段落、列表、公式和代码。公共渲染器在正文和引用速览中生成「参考解答」入口，每题默认收起，可独立展开。配色和动效见 [Markdown 文档排版](DESIGN.md#24-markdown-文档排版)。
+在对应题目的列表项内，用 `> [!ANSWER]` 引用块编写参考解答。块内可以有段落、列表、公式和代码。公共渲染器在正文和引用速览中生成「参考解答」入口，每题默认收起，可独立展开。配色和动效见 [Markdown 文档排版](DESIGN.md#markdown-文档排版)。
 
 ```markdown
 1. 为什么要用独立的测试样本？

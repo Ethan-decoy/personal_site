@@ -1,13 +1,14 @@
 .markdown-prose .book-outline {
-	--outline-lead: clamp(13rem, 33.333%, 22rem);
-	--outline-gap: clamp(1rem, 3vw, 2rem);
+	--outline-lead: clamp(13.5rem, 31%, 19.5rem);
+	--outline-gap: clamp(1.5rem, 4cqi, 2.5rem);
 	--outline-rule: var(--tw-prose-th-borders);
 	--outline-hover: color-mix(in srgb, var(--tw-prose-body) 5%, transparent);
-	--outline-surface: color-mix(in srgb, var(--markdown-accent) 5%, transparent);
-	--outline-surface-active: color-mix(in srgb, var(--markdown-accent) 9%, transparent);
-	--outline-item-highlight: color-mix(in srgb, var(--markdown-accent) 13%, transparent);
-	--outline-radius: .5625rem;
-	--outline-item-radius: .375rem;
+	--outline-selected: color-mix(in srgb, var(--markdown-accent) 9%, transparent);
+	--outline-item-highlight: color-mix(in srgb, var(--markdown-accent) 6%, transparent);
+	--outline-accent-line: color-mix(in srgb, var(--markdown-accent) 35%, transparent);
+	--outline-item-radius: .5rem;
+	--outline-label-height: 1.25rem;
+	--outline-label-gap: .5rem;
 	--outline-title-inset: 1.2rem;
 	container-type: inline-size;
 	color: var(--tw-prose-body);
@@ -29,6 +30,7 @@
 }
 
 .book-outline .book-outline-header p {
+	max-inline-size: 70ch;
 	margin: .5rem 0 0;
 	color: var(--tw-prose-lead);
 }
@@ -46,31 +48,38 @@
 	grid-template-columns: minmax(0, var(--outline-lead)) minmax(0, 1fr);
 	gap: var(--outline-gap);
 	align-items: start;
-	margin: 1rem 0 0;
+	margin: 1.375rem 0 0;
 }
 
 .book-outline .book-part-sidebar {
 	min-inline-size: 0;
-	padding: .65rem .55rem;
-	border-radius: var(--outline-radius);
-	background-color: var(--outline-surface);
 }
 
-.book-outline .book-part-sidebar:has(:focus-visible) {
-	background-color: var(--outline-surface-active);
+.book-outline :is(.book-part-sidebar, .book-part-panel):is(:focus-visible, :has(:focus-visible)) {
+	--outline-region-rule: var(--outline-accent-line);
 }
 
 .book-outline .book-part-label {
-	margin: 0 .55rem .35rem;
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+	margin: 0 .75rem var(--outline-label-gap);
 	color: var(--tw-prose-lead);
 	font-size: .8125rem;
 	font-weight: 550;
-	line-height: 1.35rem;
+	line-height: var(--outline-label-height);
+}
+
+.book-outline .book-part-label::after {
+	content: "";
+	flex: 1;
+	block-size: 1px;
+	background-color: var(--outline-region-rule, var(--outline-rule));
 }
 
 .book-outline .book-part-list {
 	display: grid;
-	gap: .125rem;
+	gap: .0625rem;
 	overflow: visible;
 	border: 0;
 }
@@ -80,27 +89,27 @@
 	display: flex;
 	align-items: baseline;
 	gap: .55rem;
-	min-height: 0;
-	padding: .42rem .5rem;
+	min-height: 2.125rem;
+	padding: .375rem .5rem;
 	padding-inline-start: .75rem;
 	border: 0;
 	border-radius: var(--outline-item-radius);
 	font-size: .94rem;
-	line-height: 1.55;
+	line-height: 1.5;
 	text-align: start;
 	white-space: normal;
 	overflow-wrap: anywhere;
 }
 
 .book-outline .book-part-list .markdown-tab[aria-selected="true"] {
-	background-color: var(--outline-surface);
+	background-color: var(--outline-selected);
 	font-weight: 625;
 }
 
 .book-outline .book-part-list .markdown-tab::before {
 	content: "";
 	position: absolute;
-	inset-block-start: calc(.42rem + .28em);
+	inset-block-start: calc(.375rem + .28em);
 	inset-inline-start: .125rem;
 	inline-size: 2px;
 	block-size: .86em;
@@ -114,7 +123,7 @@
 }
 
 .book-outline .book-part-list .markdown-tab:focus-visible {
-	background-color: var(--outline-item-highlight);
+	background-color: var(--outline-selected);
 }
 
 .book-outline .book-part-list [aria-selected="true"] .book-part-number {
@@ -153,13 +162,8 @@
 
 .book-outline .book-part-panel {
 	--outline-row-hover: transparent;
-	--outline-group-bg: var(--outline-surface);
-	padding: .65rem 0 0;
+	padding: calc(var(--outline-label-height) + var(--outline-label-gap)) 0 0;
 	scroll-margin-block-start: calc(var(--reader-tools-top, 4rem) + var(--reader-tools-height, 0rem) + .5rem);
-}
-
-.book-outline .book-part-panel:is(:focus-visible, :has(:focus-visible)) {
-	--outline-group-bg: var(--outline-surface-active);
 }
 
 .book-outline .book-part-panel[hidden],
@@ -188,26 +192,18 @@
 	display: none;
 }
 
-.book-outline .book-part-panel > .book-directory {
-	border-radius: var(--outline-radius);
-}
-
 .book-outline .book-part-panel > :is(.book-directory, .book-chapter) + :is(.book-directory, .book-chapter) {
-	margin-block-start: .28rem;
-}
-
-.book-outline .book-part-panel > .book-directory[open] {
-	background-color: var(--outline-group-bg);
+	margin-block-start: .375rem;
 }
 
 .book-outline .book-part-panel > .book-directory > :is(.book-section-reference, .book-directory-content) {
-	--entry-padding: .25rem;
-	margin-block: .1rem .5rem;
+	--entry-padding: .22rem;
+	margin-block: .15rem .75rem;
 	margin-inline: calc(var(--outline-title-inset) + clamp(.45rem, 2.5cqi, 1.4rem)) .65rem;
-	padding: .25rem 0 .2rem .55rem;
-	border-inline-start: 1px solid var(--outline-rule);
+	padding: .13rem 0 .13rem .6rem;
+	border-inline-start-color: var(--outline-region-rule, var(--outline-rule));
 	font-size: .9em;
-	line-height: 1.5;
+	line-height: 1.6;
 }
 
 .book-outline .book-part-panel > .book-directory > .book-directory-content > article > .markdown-prose {
@@ -232,6 +228,18 @@
 .book-outline [data-book-planned] > summary,
 .book-outline [data-book-planned] .book-directory > summary {
 	color: var(--tw-prose-lead);
+}
+
+.book-outline .book-part-panel .book-directory > summary {
+	--entry-padding: .375rem;
+	font-size: 1rem;
+	font-weight: 550;
+	line-height: 1.5;
+}
+
+.book-outline .book-part-panel [data-book-planned] > summary,
+.book-outline .book-part-panel [data-book-planned] .book-directory > summary {
+	font-weight: 500;
 }
 
 .book-outline :is(.book-directory, .book-supplement) > summary::-webkit-details-marker {
@@ -289,11 +297,19 @@
 
 @media (prefers-reduced-motion: no-preference) {
 	.book-outline {
-		--outline-feedback: 160ms var(--outline-ease-out, ease-out);
+		--outline-feedback: 160ms ease-out;
 	}
 
-	.book-outline :is(.book-part-sidebar, .book-part-list .markdown-tab, .book-part-panel > .book-directory, .book-part-panel .book-directory-title) {
+	.book-outline :is(.book-part-list .markdown-tab, .book-part-panel .book-directory-title) {
 		transition: background-color var(--outline-feedback), color var(--outline-feedback);
+	}
+
+	.book-outline .book-part-label::after {
+		transition: background-color var(--outline-feedback);
+	}
+
+	.book-outline .book-part-panel > .book-directory > :is(.book-section-reference, .book-directory-content) {
+		transition: border-inline-start-color var(--outline-feedback);
 	}
 
 	.book-outline .book-part-list .markdown-tab::before {
@@ -492,24 +508,21 @@
 		background-color: var(--outline-row-hover, var(--outline-hover));
 	}
 
-	.book-outline .book-part-sidebar:hover {
-		background-color: var(--outline-surface-active);
+	.book-outline :is(.book-part-sidebar, .book-part-panel):hover {
+		--outline-region-rule: var(--outline-accent-line);
 	}
 
-	.book-outline .book-part-panel:hover {
-		--outline-group-bg: var(--outline-surface-active);
-	}
-
-	.book-outline .book-part-browser:has(.book-part-panel:hover) .book-part-sidebar {
-		background-color: var(--outline-surface);
-	}
-
+	.book-outline .book-part-browser:has(.book-part-panel:hover) .book-part-sidebar,
 	.book-outline .book-part-browser:has(.book-part-sidebar:hover) .book-part-panel {
-		--outline-group-bg: var(--outline-surface);
+		--outline-region-rule: var(--outline-rule);
 	}
 
 	.book-outline .book-part-list .markdown-tab:hover {
 		background-color: var(--outline-item-highlight);
+	}
+
+	.book-outline .book-part-list .markdown-tab[aria-selected="true"]:hover {
+		background-color: var(--outline-selected);
 	}
 
 	.book-outline .book-part-panel .book-directory > summary:hover {
@@ -556,7 +569,21 @@
 		padding-inline-start: .45rem;
 	}
 	.book-outline .book-outline-header {
-		align-items: flex-start;
-		gap: .75rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: .5rem .75rem;
+	}
+
+	.book-outline .book-outline-header > div {
+		display: contents;
+	}
+
+	.book-outline .book-outline-header p {
+		grid-area: 2 / 1 / auto / -1;
+		margin: 0;
+	}
+
+	.book-outline .book-outline-header .book-outline-plate {
+		grid-area: 1 / 2;
 	}
 }

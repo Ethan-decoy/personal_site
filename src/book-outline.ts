@@ -117,12 +117,158 @@ function repeatsParts(node: Child, sections: Section[]) {
 	);
 }
 
+export const bookOutlineLabels = {
+	zh: {
+		parts: "全书分篇",
+		part: "分篇",
+		planned: "编排中",
+		sections: "小节",
+		back: "返回本篇",
+		sectionCount: (count: number) => count + " 节",
+	},
+	en: {
+		parts: "Book parts",
+		part: "Part",
+		planned: "Planned",
+		sections: "Sections",
+		back: "Back to part",
+		sectionCount: (count: number) =>
+			count + (count === 1 ? " section" : " sections"),
+	},
+};
+
+type Labels = (typeof bookOutlineLabels)["zh"];
+
+type OutlineChapter = {
+	documentTree: NoteDocument;
+	title: string;
+	part: string;
+	resolveHref: ResolveLink;
+};
+
+type OutlineView = {
+	part?: string;
+	chapter?: OutlineChapter;
+};
+
+function mapElements(node: Child, map: (node: Element) => Element): Child {
+	if (node.type !== "element") return node;
+	return map({
+		...node,
+		children: node.children.map((child) => mapElements(child, map)),
+	});
+}
+
+function chapterSizes(book: NestedTreeNode) {
+	const sizes = new Map<string, number>();
+	function visit(directory: NestedTreeNode) {
+		if (directory.indexFile && directory !== book) {
+			sizes.set(
+				directory.indexFile,
+				directory.children.filter((child) => "file" in child || child.indexFile)
+					.length,
+			);
+		}
+		for (const child of directory.children)
+			if ("children" in child) visit(child);
+	}
+	visit(book);
+	return sizes;
+}
+
+function bookLink(file: string, anchor?: string | null) {
+	const path = file
+		.replace(/^\.\//, "/")
+		.split("/")
+		.map(encodeURIComponent)
+		.join("/");
+	return anchor ? path + "#" + encodeURIComponent(anchor) : path;
+}
+
+function withClass(node: Element, className: string): Element {
+	return {
+		...node,
+		properties: {
+			...node.properties,
+			className: [
+				...(Array.isArray(node.properties.className)
+					? node.properties.className
+					: []),
+				className,
+			],
+		},
+	};
+}
+
+function inBookChapter(
+	chapter: OutlineChapter,
+	bookFile: string,
+	labels: Labels,
+): Element {
+	const back = element("a", [text(labels.back)]);
+	back.properties = {
+		...back.properties,
+		href: bookLink(bookFile),
+		dataBookReturn: true,
+	};
+	const content: Child[] = [back];
+	let title = false;
+	let sections = false;
+	for (const original of chapter.documentTree.children) {
+		if (original.type === "doctype") continue;
+		let node = mapElements(original, (child) => {
+			const href = child.properties.href;
+			const target =
+				child.tagName === "a" && typeof href === "string"
+					? chapter.resolveHref(href)
+					: null;
+			return target
+				? {
+						...child,
+						properties: {
+							...child.properties,
+							href: bookLink(target.file, target.anchor),
+						},
+					}
+				: child;
+		});
+		if (!title && isTag(node, "h1")) {
+			node = withClass({ ...node, tagName: "h2" }, "book-chapter-heading");
+			title = true;
+		}
+		if (
+			isTag(node, "ol", "ul") &&
+			firstLink(original, (href) => {
+				const target = chapter.resolveHref(href);
+				return Boolean(target && !target.isWiki && !href.startsWith("#"));
+			})
+		) {
+			if (!sections) {
+				content.push(
+					element("h3", [text(labels.sections)], "book-sections-heading"),
+				);
+				sections = true;
+			}
+			node = withClass(node, "book-section-entries");
+		}
+		content.push(node);
+	}
+	if (!title)
+		content.splice(
+			1,
+			0,
+			element("h2", [text(chapter.title)], "book-chapter-heading"),
+		);
+	return element("div", content, "book-chapter-overview");
+}
+
 export function buildBookOutline(
 	tree: NoteDocument,
 	book: NestedTreeNode,
 	resolveLink: ResolveLink,
 	grouped: boolean,
-	plannedLabel: string,
+	labels: Labels,
+	view: OutlineView = {},
 ): NoteDocument {
 	const blocks = tree.children.filter(
 		(node): node is Child =>
@@ -139,11 +285,12 @@ export function buildBookOutline(
 		[element("div", intro ? [title, intro] : [title])],
 		"book-outline-header",
 	);
-	const plate = `/assets/notes/bookplates/${book.key}.webp`;
-	if (platePaths.has(`/public${plate}`)) {
+	const plate = "/assets/notes/bookplates/" + book.key + ".webp";
+	if (platePaths.has("/public" + plate)) {
 		const drawing = element("span", [], "book-outline-plate");
 		drawing.properties.ariaHidden = true;
-		drawing.properties.style = `--book-plate: url("${import.meta.env.BASE_URL}${plate.slice(1)}")`;
+		drawing.properties.style =
+			'--book-plate: url("' + import.meta.env.BASE_URL + plate.slice(1) + '")';
 		header.children.push(drawing);
 	}
 
@@ -161,74 +308,87 @@ export function buildBookOutline(
 	function isReadingList(node: Child) {
 		return isTag(node, "ul", "ol") && Boolean(firstLink(node, leadsToNote));
 	}
-	function directoryList(node: Child): Child {
-		if (node.type !== "element" || !isReadingList(node)) return node;
+	const sizes = chapterSizes(book);
+	function chapterLink(node: Element): Element {
+		const href = node.properties.href;
+		if (node.tagName !== "a" || typeof href !== "string") return node;
+		const file = noteDestination(href);
+		const count = file ? sizes.get(file) : undefined;
+		if (count === undefined) return node;
 		return {
 			...node,
-			properties: {
-				...node.properties,
-				className: [
-					...(Array.isArray(node.properties.className)
-						? node.properties.className
-						: []),
-					"book-entries",
-				],
-			},
+			properties: { ...node.properties, dataBookChapter: true },
+			children: count
+				? [
+						...node.children,
+						element(
+							"span",
+							[text(labels.sectionCount(count))],
+							"book-section-count",
+						),
+					]
+				: node.children,
 		};
 	}
-	function chapterBody(section: Section): Child[] {
+	function directoryList(node: Child, linkChapters = false): Child {
+		if (!isTag(node, "ul", "ol") || !isReadingList(node)) return node;
+		const list = withClass(node, "book-entries");
+		return linkChapters ? mapElements(list, chapterLink) : list;
+	}
+	function chapterBody(section: Section, browsing: boolean): Child[] {
 		const { lead, sections: chapters } = splitAtHeadings(section.body, "h3");
-		const body = lead.map(directoryList);
-		const readable = chapters.map((chapter) =>
-			Boolean(
-				firstLink(chapter.heading, leadsToNote) ||
-					chapter.body.some((node) => firstLink(node, published)),
-			),
-		);
-		const lastLinked = readable.lastIndexOf(true);
-		const remaining: Child[] = [];
-		chapters.forEach((chapter, index) => {
-			const contents = chapter.body.map(directoryList);
-			if (readable[index] || !contents.length) {
+		const body = lead.map((node) => directoryList(node, browsing));
+		let planned: Element | undefined;
+		for (const chapter of chapters) {
+			const contents = chapter.body.map((node) => directoryList(node));
+			const link = firstLink(chapter.heading, leadsToNote);
+			const file =
+				typeof link?.properties.href === "string"
+					? noteDestination(link.properties.href)
+					: undefined;
+			if (browsing && file && sizes.has(file)) {
+				const reference = element("div", contents, "book-section-reference");
+				reference.properties.hidden = true;
+				body.push(
+					element(
+						"div",
+						[
+							mapElements(chapter.heading, chapterLink),
+							...(contents.length ? [reference] : []),
+						],
+						"book-chapter",
+					),
+				);
+				planned = undefined;
+			} else if (
+				link ||
+				chapter.body.some((node) => firstLink(node, published))
+			) {
 				body.push(
 					element("div", [chapter.heading, ...contents], "book-chapter"),
 				);
+				planned = undefined;
 			} else {
-				const planned = element(
-					"details",
-					[element("summary", [chapter.heading]), ...contents],
-					"book-planned",
+				if (!planned) {
+					planned = element(
+						"div",
+						[element("p", [text(labels.planned)], "book-plan-label")],
+						"book-planned-list",
+					);
+					body.push(planned);
+				}
+				planned.children.push(
+					contents.length
+						? element(
+								"details",
+								[element("summary", [chapter.heading]), ...contents],
+								"book-planned",
+							)
+						: element("div", [chapter.heading], "book-planned"),
 				);
-				if (lastLinked >= 0 && index > lastLinked) remaining.push(planned);
-				else body.push(planned);
 			}
-		});
-		if (remaining.length)
-			body.push(
-				element(
-					"details",
-					[element("summary", [text(plannedLabel)]), ...remaining],
-					"book-planned",
-				),
-			);
+		}
 		return body;
-	}
-	function preview(section: Section) {
-		const chapters = section.body.filter((child) => isTag(child, "h3"));
-		const list = section.body.find(isReadingList);
-		const entries = chapters.length
-			? chapters
-			: isTag(list, "ol", "ul")
-				? list.children.filter((child) => isTag(child, "li"))
-				: [];
-		return entries
-			.slice(0, 2)
-			.map((entry) =>
-				noteTextContent(entry)
-					.trim()
-					.replace(/^\d+(?:\.\d+)*\s+/, ""),
-			)
-			.join(" · ");
 	}
 
 	const { lead, sections } = splitAtHeadings(blocks, "h2");
@@ -240,46 +400,59 @@ export function buildBookOutline(
 					isTag(node, "h3") && (grouped || firstLink(node, leadsToNote)),
 			),
 	);
+	const labelsByPart = new Map(
+		parts.map((part) => [part, noteTextContent(part.heading).trim()]),
+	);
 	const partSet = new Set(parts);
-	const collapsible = grouped || parts.length > 1;
-	const firstPart =
-		parts.find((s) => s.body.some((node) => firstLink(node, leadsToNote))) ??
-		parts[0];
+	const browsing =
+		parts.length > 1 &&
+		new Set(labelsByPart.values()).size === parts.length &&
+		Array.from(labelsByPart.values()).every(Boolean);
 	const content = lead
 		.filter((node) => !repeatsParts(node, parts))
-		.map(directoryList);
+		.map((node) => directoryList(node));
 	if (!parts.length && !lead.some(isReadingList) && book.children.length)
 		content.unshift(childDirectory(book));
+
+	if (browsing) {
+		const tabs = element(
+			"div",
+			parts.map((part) => {
+				const label = labelsByPart.get(part) ?? "";
+				const heading = withClass(part.heading, "sr-only");
+				const chapter = view.chapter?.part === label ? view.chapter : undefined;
+				const panel = element("div", [
+					heading,
+					...(chapter && book.indexFile
+						? [inBookChapter(chapter, book.indexFile, labels)]
+						: chapterBody(part, true)),
+				]);
+				panel.properties.dataNoteTab = label;
+				return panel;
+			}),
+		);
+		const firstPart =
+			parts.find((part) =>
+				part.body.some((node) => firstLink(node, published)),
+			) ?? parts[0];
+		tabs.properties = {
+			dataNoteTabs: labels.parts,
+			dataNoteTabsDefault: view.part ?? labelsByPart.get(firstPart),
+			dataBookPartPicker: labels.part,
+		};
+		content.push(tabs);
+	}
 	for (const section of sections) {
 		if (!partSet.has(section)) {
 			content.push(section.heading, ...section.body);
-		} else if (!collapsible) {
+		} else if (!browsing) {
 			content.push(
 				element(
 					"section",
-					[section.heading, ...chapterBody(section)],
+					[section.heading, ...chapterBody(section, false)],
 					"book-flat-section",
 				),
 			);
-		} else {
-			const excerpt = element(
-				"span",
-				[text(preview(section))],
-				"book-part-preview",
-			);
-			excerpt.properties.ariaHidden = true;
-			const label = element("span", section.heading.children, "book-part-name");
-			const heading = { ...section.heading, children: [label, excerpt] };
-			const part = element(
-				"details",
-				[
-					element("summary", [heading]),
-					element("div", chapterBody(section), "book-part-content"),
-				],
-				"book-part",
-			);
-			if (section === firstPart) part.properties.open = true;
-			content.push(part);
 		}
 	}
 	return {
@@ -288,8 +461,16 @@ export function buildBookOutline(
 	};
 }
 
+export function hiddenOutlineContent(target: globalThis.Element) {
+	return target.closest(
+		".book-outline :is(details:not([open]), .book-section-reference[hidden])",
+	);
+}
+
 export function revealOutlineTarget(target: globalThis.Element) {
 	if (!target.closest(".book-outline")) return;
+	const reference = target.closest<HTMLElement>(".book-section-reference");
+	if (reference) reference.hidden = false;
 	let fold = target.closest("details");
 	while (fold) {
 		fold.open = true;
@@ -297,12 +478,28 @@ export function revealOutlineTarget(target: globalThis.Element) {
 	}
 }
 
-export function outlinePosition(reader: HTMLElement | null) {
+export type BookOutlinePosition = {
+	part?: string;
+	focusPart?: boolean;
+	open?: boolean[];
+	references?: boolean[];
+	href?: string | null;
+};
+
+export function outlinePosition(
+	reader: HTMLElement | null,
+): BookOutlinePosition | undefined {
 	const outline = reader?.querySelector(".book-outline");
 	if (!outline) return;
 	const focused = document.activeElement;
 	return {
+		part: outline.querySelector<HTMLElement>(".book-part-panel:not([hidden])")
+			?.dataset.noteTabPanel,
 		open: Array.from(outline.querySelectorAll("details"), (fold) => fold.open),
+		references: Array.from(
+			outline.querySelectorAll<HTMLElement>(".book-section-reference"),
+			(slot) => !slot.hidden,
+		),
 		href:
 			focused instanceof HTMLAnchorElement && outline.contains(focused)
 				? focused.getAttribute("href")
@@ -312,16 +509,38 @@ export function outlinePosition(reader: HTMLElement | null) {
 
 export function restoreOutlinePosition(
 	reader: HTMLElement,
-	position: ReturnType<typeof outlinePosition>,
+	position: BookOutlinePosition | undefined,
 ) {
 	if (!position) return;
 	const outline = reader.querySelector(".book-outline");
-	outline?.querySelectorAll("details").forEach((fold, index) => {
-		if (index < position.open.length) fold.open = position.open[index];
+	if (!outline) return;
+	outline.querySelectorAll("details").forEach((fold, index) => {
+		const open = position.open?.[index];
+		if (open !== undefined) fold.open = open;
 	});
-	if (position.href && outline) {
+	outline
+		.querySelectorAll<HTMLElement>(".book-section-reference")
+		.forEach((slot, index) => {
+			const visible = position.references?.[index];
+			if (visible !== undefined) slot.hidden = !visible;
+		});
+	if (position.focusPart) {
+		const tab = outline.querySelector<HTMLElement>(
+			'.book-part-list [aria-selected="true"]',
+		);
+		const picker = outline.querySelector<HTMLElement>(
+			".book-part-select select",
+		);
+		(tab?.getClientRects().length ? tab : picker)?.focus({
+			preventScroll: true,
+		});
+	} else if (position.href) {
 		Array.from(outline.querySelectorAll("a"))
-			.find((link) => link.getAttribute("href") === position.href)
+			.find(
+				(link) =>
+					link.getAttribute("href") === position.href &&
+					link.getClientRects().length,
+			)
 			?.focus({ preventScroll: true });
 	}
 }

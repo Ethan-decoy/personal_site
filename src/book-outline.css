@@ -35,119 +35,162 @@
 	mask: var(--book-plate) center / contain no-repeat;
 }
 
-.book-outline :is(.book-part, .book-flat-section) {
-	display: flow-root;
-	margin: 0;
-	padding-block: .8rem;
-	border-block-end: 1px solid var(--outline-rule);
-}
-
-.book-outline details > summary {
-	list-style: none;
-	cursor: pointer;
-	border-radius: .2rem;
-}
-
-.book-outline details > summary::-webkit-details-marker {
-	display: none;
-}
-
-.book-outline .book-part > summary h2 {
+.book-outline .book-part-browser {
 	display: grid;
 	grid-template-columns: minmax(0, var(--outline-lead)) minmax(0, 1fr);
-	align-items: baseline;
-	column-gap: var(--outline-gap);
-	margin: 0;
-	padding-block: .45rem;
-	font-size: 1.05rem;
-	line-height: 1.6;
+	gap: var(--outline-gap);
+	align-items: start;
+	margin: 1rem 0 0;
 }
 
-.book-outline .book-part-name,
-.book-outline details:not(.book-part) > summary {
-	position: relative;
-	padding-inline-start: 1.25rem;
+.book-outline .book-part-list {
+	display: grid;
+	gap: .125rem;
+	overflow: visible;
+	border: 0;
+}
+
+.book-outline .book-part-list .markdown-tab {
+	display: flex;
+	align-items: baseline;
+	gap: .55rem;
+	min-height: 0;
+	padding: .42rem .5rem;
+	border: 0;
+	border-inline-start: 2px solid transparent;
+	border-radius: 0 .2rem .2rem 0;
+	font-size: .94rem;
+	line-height: 1.55;
+	text-align: start;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.book-outline .book-part-list .markdown-tab[aria-selected="true"] {
+	border-inline-start-color: var(--markdown-accent);
+	background: var(--outline-hover);
+	font-weight: 625;
 }
 
 .book-outline .book-part-name {
 	text-wrap: balance;
 }
 
-.book-outline .book-part-preview {
-	font-size: .9rem;
-	font-weight: 400;
+.book-outline .book-part-number {
+	min-inline-size: 2.3ch;
+	flex: none;
 	color: var(--tw-prose-lead);
+	font-size: .86em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 400;
 }
 
-.book-outline .book-part[open] > summary {
-	float: inline-start;
-	width: var(--outline-lead);
-}
-
-.book-outline .book-part[open] > summary h2 {
-	grid-template-columns: minmax(0, 1fr);
-}
-.book-outline .book-part[open] > summary .book-part-preview {
+.book-outline .book-part-select {
 	display: none;
 }
-.book-outline .book-part-content {
-	margin-inline-start: calc(var(--outline-lead) + var(--outline-gap));
+
+.book-outline .book-part-select select {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	margin-top: .3rem;
+	padding: .4rem .55rem;
+	border: 1px solid var(--outline-rule);
+	border-radius: .25rem;
+	background: var(--notes-paper, var(--tw-prose-pre-bg));
+	color: var(--tw-prose-body);
+	font-size: max(1rem, 16px);
 }
 
-.book-outline .book-part-name::before,
-.book-outline details:not(.book-part) > summary::before {
+.book-outline .book-part-panel {
+	padding: 0 0 0 .9rem;
+	border-inline-start: 1px solid var(--outline-rule);
+}
+
+.book-outline .book-part-panel[hidden],
+.book-outline .book-section-reference[hidden] {
+	display: none;
+}
+
+.book-outline .book-flat-section {
+	margin: 0;
+	padding-block: .8rem;
+	border-block-end: 1px solid var(--outline-rule);
+}
+
+.book-outline .book-section-reference {
+	margin-inline-start: .75rem;
+	padding-inline-start: .65rem;
+	border-inline-start: 1px solid var(--outline-rule);
+}
+
+.book-outline .book-plan-label,
+.book-outline .book-sections-heading {
+	margin: .38rem 0 .3rem;
+	padding-inline: .36rem;
+	color: var(--tw-prose-lead);
+	font-size: .84rem;
+	font-weight: 500;
+}
+
+.book-outline :is(.book-chapter, .book-entries) + .book-planned-list {
+	margin-top: .7rem;
+	padding-top: .35rem;
+	border-block-start: 1px solid var(--outline-rule);
+}
+
+.book-outline .book-planned > summary {
+	position: relative;
+	list-style: none;
+	padding: .36rem .35rem .36rem 1.2rem;
+	border-radius: .2rem;
+	color: var(--tw-prose-lead);
+	cursor: pointer;
+}
+
+.book-outline .book-planned > summary::-webkit-details-marker {
+	display: none;
+}
+
+.book-outline .book-planned > summary::before {
 	content: "";
 	position: absolute;
-	inset-inline-start: .28rem;
-	inset-block-start: .6em;
-	width: .34rem;
-	height: .34rem;
+	inset-inline-start: .27rem;
+	inset-block-start: calc(.36rem + .58em);
+	width: .31rem;
+	height: .31rem;
 	border: solid var(--tw-prose-lead);
 	border-width: 1px 1px 0 0;
 	transform: rotate(45deg);
 }
 
-.book-outline .book-part[open] > summary .book-part-name::before,
-.book-outline details:not(.book-part)[open] > summary::before {
+.book-outline .book-planned[open] > summary::before {
 	transform: rotate(135deg);
 }
 
-.book-outline :is(.book-planned, .book-part-content p) {
-	margin-block: .25rem;
-}
-.book-outline details:not(.book-part) > summary {
-	padding-block: .38rem;
-	color: var(--tw-prose-lead);
-}
-.book-outline details:not(.book-part) > summary::before {
-	inset-block-start: calc(.38rem + .6em);
-}
 .book-outline .book-planned > :not(summary) {
-	margin-inline-start: 1.25rem;
+	margin-inline-start: 1.2rem;
 }
-.book-outline .book-planned li {
-	margin-block: .3em;
-}
+
 .book-outline .book-planned :is(ul, ol) {
-	margin-block: .45rem;
+	margin-block: .3rem .65rem;
 }
 
 .book-outline .book-chapter h3,
-.book-outline .book-planned > summary h3,
+.book-outline .book-planned h3,
 .book-outline .book-flat-section > h2 {
 	margin: 0;
 	font-size: 1em;
 	line-height: 1.65;
 }
-.book-outline .book-planned > summary h3 {
+
+.book-outline .book-planned h3 {
+	color: var(--tw-prose-lead);
 	font-weight: 400;
-	color: inherit;
 }
+
 .book-outline .book-flat-section > h2 {
 	padding-block: .5rem;
-}
-.book-outline .book-part-content p {
-	color: var(--tw-prose-lead);
 }
 
 .book-outline :is(ul, ol).book-entries {
@@ -155,23 +198,28 @@
 	padding: 0;
 	list-style: none;
 }
+
 .book-outline .book-entries > li {
 	margin: 0;
 	padding: 0;
 }
+
 .book-outline .book-entries > li > p:only-child {
 	margin: 0;
 }
+
 .book-outline .book-chapter .book-entries {
 	margin-inline-start: 1rem;
 }
+
 .book-outline > .book-entries > li {
 	--entry-padding: .85rem;
 	border-block-end: 1px solid var(--outline-rule);
 }
-.book-outline .book-part-name > span[id],
-.book-outline .book-chapter a > span[id],
-.book-outline .book-entries a > span[id] {
+
+.book-outline
+	:is(.book-chapter a, .book-entries a, .book-planned h3)
+	> span[id] {
 	color: var(--tw-prose-lead);
 	font-variant-numeric: tabular-nums;
 	font-weight: 400;
@@ -180,55 +228,137 @@
 
 .markdown-prose .book-outline :is(.book-entries, .book-chapter h3) a:any-link {
 	display: block;
-	padding: var(--entry-padding, .42rem) .3rem;
+	padding: var(--entry-padding, .42rem) .36rem;
 	border-radius: .2rem;
 	color: var(--tw-prose-body);
 	font-weight: inherit;
 	text-decoration: none;
 }
-.book-outline ol.book-entries > li > a::before {
+
+.markdown-prose .book-outline a[data-book-chapter]:any-link {
+	display: flex;
+	align-items: baseline;
+	gap: .36rem;
+}
+
+.book-outline .book-section-count {
+	flex: none;
+	margin-inline-start: auto;
+	padding-inline-start: .55em;
+	color: var(--tw-prose-lead);
+	font-size: .84em;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+.book-outline ol.book-entries > li > a:not([data-book-chapter])::before {
 	content: counter(list-item) ".";
 	display: inline-block;
 	min-width: 2.1em;
 	color: var(--tw-prose-lead);
 	font-variant-numeric: tabular-nums;
 }
-.book-outline :is(summary, .book-entries a, .book-chapter h3 a):focus-visible {
+
+.markdown-prose .book-outline a[data-book-return]:any-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 1.85rem;
+	padding-inline: .35rem;
+	border-radius: .2rem;
+	color: var(--tw-prose-lead);
+	font-size: .86rem;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.book-outline .book-chapter-heading {
+	margin: .5rem 0 .65rem;
+	font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+	line-height: 1.3;
+}
+
+.book-outline .book-chapter-overview p {
+	margin: .55rem 0 1rem;
+}
+
+.book-outline :is(ul, ol).book-section-entries {
+	margin: .25rem 0 1rem .35rem;
+	padding-inline-start: .7rem;
+	list-style: none;
+	border-inline-start: 1px solid var(--outline-rule);
+}
+
+.book-outline .book-section-entries li {
+	margin: 0;
+	padding: .3rem .25rem;
+}
+
+.markdown-prose .book-outline .book-section-entries a:any-link {
+	color: var(--tw-prose-body);
+	text-decoration: none;
+}
+
+.book-outline .book-section-entries li:has(> a:only-child) > a {
+	border-radius: .2rem;
+}
+
+.book-outline
+	:is(
+		summary,
+		.book-entries a,
+		.book-chapter h3 a,
+		[data-book-return],
+		.book-section-entries a,
+		select
+	):focus-visible {
 	outline: 2px solid var(--tw-prose-lead);
 	outline-offset: 2px;
 }
+
 @media (hover: hover) {
 	.book-outline
 		:is(
-			.book-part > summary,
+			.book-part-list .markdown-tab,
 			.book-planned > summary,
 			.book-entries a,
-			.book-chapter h3 a
+			.book-chapter h3 a,
+			[data-book-return]
 		):hover {
 		background-color: var(--outline-hover);
 	}
+	.book-outline .book-section-entries a:hover {
+		background-color: var(--outline-hover);
+	}
 }
+
 @media (pointer: coarse) {
 	.book-outline
 		:is(
-			.book-part > summary,
+			.book-part-list .markdown-tab,
 			.book-planned > summary,
 			.book-entries a,
-			.book-chapter h3 a
+			.book-chapter h3 a,
+			[data-book-return],
+			.book-section-entries a
 		) {
 		min-height: 44px;
 	}
 }
-@container (max-width: 36rem) {
-	.book-outline .book-part > summary h2 {
+
+@container (max-width: 34rem) {
+	.book-outline .book-part-browser {
 		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
 	}
-	.book-outline .book-part[open] > summary {
-		float: none;
-		width: 100%;
+	.book-outline .book-part-list {
+		display: none;
 	}
-	.book-outline :is(.book-part-content, .book-part-preview) {
-		margin-inline-start: 1.25rem;
+	.book-outline .book-part-select {
+		display: block;
+	}
+	.book-outline .book-part-panel {
+		padding: 0;
+		border: 0;
 	}
 	.book-outline .book-outline-header {
 		align-items: flex-start;

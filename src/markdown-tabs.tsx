@@ -79,11 +79,15 @@ export function MarkdownTabs({
 	label,
 	defaultTab,
 	syncGroup,
+	partPicker,
+	onSelectPart,
 	children,
 }: {
 	label: string;
 	defaultTab?: string;
 	syncGroup?: string;
+	partPicker?: string;
+	onSelectPart?: (label: string) => void;
 	children: ReactNode;
 }) {
 	const selection = useContext(TabContext);
@@ -99,12 +103,25 @@ export function MarkdownTabs({
 		panels.find((panel) => panel.label === defaultTab)?.label ??
 		panels[0].label;
 
+	const select = (label: string, user: boolean) => {
+		if (user && partPicker && onSelectPart) {
+			onSelectPart(label);
+			return;
+		}
+		selection.select(group, label, user ? tabList.current : null);
+	};
+
 	const handleKeyDown = (
 		event: KeyboardEvent<HTMLButtonElement>,
 		index: number,
 	) => {
 		let next: number;
-		switch (event.key) {
+		let key = event.key;
+		if (partPicker) {
+			if (key === "ArrowUp") key = "ArrowLeft";
+			if (key === "ArrowDown") key = "ArrowRight";
+		}
+		switch (key) {
 			case "ArrowLeft":
 				next = (index + panels.length - 1) % panels.length;
 				break;
@@ -130,18 +147,22 @@ export function MarkdownTabs({
 			inline: "nearest",
 			behavior: "instant",
 		});
-		selection.select(group, panels[next].label, list);
+		select(panels[next].label, true);
 	};
 
-	return (
-		<div className="markdown-tabs">
-			<div
-				ref={tabList}
-				className="markdown-tablist"
-				role="tablist"
-				aria-label={label}
-			>
-				{panels.map(({ label }, index) => (
+	const list = (
+		<div
+			ref={tabList}
+			className={
+				partPicker ? "markdown-tablist book-part-list" : "markdown-tablist"
+			}
+			role="tablist"
+			aria-label={label}
+			aria-orientation={partPicker ? "vertical" : undefined}
+		>
+			{panels.map(({ label }, index) => {
+				const numbered = partPicker && /^(\d+)\s+(?:·\s*)?(.+)$/.exec(label);
+				return (
 					<button
 						key={label}
 						id={`${id}-tab-${index}`}
@@ -149,35 +170,67 @@ export function MarkdownTabs({
 						role="tab"
 						className="markdown-tab"
 						aria-selected={label === active}
+						aria-label={partPicker ? label : undefined}
 						aria-controls={`${id}-panel-${index}`}
 						tabIndex={label === active ? 0 : -1}
-						onClick={(event) =>
-							selection.select(
-								group,
-								label,
-								event.isTrusted ? tabList.current : null,
-							)
-						}
+						onClick={(event) => select(label, event.isTrusted)}
 						onKeyDown={(event) => handleKeyDown(event, index)}
 					>
-						{label}
+						{numbered ? (
+							<>
+								<span className="book-part-number">{numbered[1]}</span>
+								<span className="book-part-name">{numbered[2]}</span>
+							</>
+						) : partPicker ? (
+							<span className="book-part-name">{label}</span>
+						) : (
+							label
+						)}
 					</button>
-				))}
-			</div>
-			{panels.map(({ label, content }, index) => (
-				<div
-					key={label}
-					id={`${id}-panel-${index}`}
-					role="tabpanel"
-					className="markdown-tab-panel"
-					data-note-tab-panel={label}
-					aria-labelledby={`${id}-tab-${index}`}
-					tabIndex={0}
-					hidden={label !== active}
-				>
-					{content}
-				</div>
-			))}
+				);
+			})}
+		</div>
+	);
+	const contents = panels.map(({ label, content }, index) => (
+		<div
+			key={label}
+			id={`${id}-panel-${index}`}
+			role="tabpanel"
+			className={
+				partPicker ? "markdown-tab-panel book-part-panel" : "markdown-tab-panel"
+			}
+			data-note-tab-panel={label}
+			aria-labelledby={`${id}-tab-${index}`}
+			tabIndex={0}
+			hidden={label !== active}
+		>
+			{content}
+		</div>
+	));
+	return (
+		<div
+			className={
+				partPicker ? "markdown-tabs book-part-browser" : "markdown-tabs"
+			}
+		>
+			{list}
+			{partPicker && (
+				<label className="book-part-select">
+					{partPicker}
+					<select
+						aria-label={partPicker}
+						value={active}
+						onChange={(event) => select(event.currentTarget.value, true)}
+					>
+						{panels.map(({ label }) => (
+							<option key={label} value={label}>
+								{label}
+							</option>
+						))}
+					</select>
+				</label>
+			)}
+			{partPicker ? <div>{contents}</div> : contents}
 		</div>
 	);
 }

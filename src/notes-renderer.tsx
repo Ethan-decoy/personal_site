@@ -566,6 +566,7 @@ function Plot({
 }
 
 interface NoteLinkAdapter {
+	onBookPartSelect?: (label: string) => void;
 	resolveNoteHref?: (href: string) => NoteLinkTarget | null;
 	onNoteOpen?: (target: NoteLinkTarget, trigger: HTMLAnchorElement) => void;
 	onNoteLinkPointerEnter?: (
@@ -730,9 +731,12 @@ function makeComponents(
 			if (typeof label === "string" && label.trim()) {
 				const defaultTab = node?.properties.dataNoteTabsDefault;
 				const syncGroup = node?.properties.dataNoteTabsSync;
+				const partPicker = node?.properties.dataBookPartPicker;
 				return (
 					<MarkdownTabs
 						label={label.trim()}
+						partPicker={typeof partPicker === "string" ? partPicker : undefined}
+						onSelectPart={noteLinks.onBookPartSelect}
 						defaultTab={
 							typeof defaultTab === "string" ? defaultTab.trim() : undefined
 						}
@@ -812,6 +816,7 @@ export function MarkdownPreview({
 	isDark,
 	resolveNoteHref,
 	onNoteOpen,
+	onBookPartSelect,
 	onNoteLinkPointerEnter,
 	onNoteLinkPointerLeave,
 	onNoteLinkFocus,
@@ -833,6 +838,7 @@ export function MarkdownPreview({
 				{
 					resolveNoteHref,
 					onNoteOpen,
+					onBookPartSelect,
 					onNoteLinkPointerEnter,
 					onNoteLinkPointerLeave,
 					onNoteLinkFocus,
@@ -847,6 +853,7 @@ export function MarkdownPreview({
 			codeHighlights,
 			resolveNoteHref,
 			onNoteOpen,
+			onBookPartSelect,
 			onNoteLinkPointerEnter,
 			onNoteLinkPointerLeave,
 			onNoteLinkFocus,

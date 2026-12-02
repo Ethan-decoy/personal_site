@@ -1,6 +1,6 @@
 # 笔记系统维护
 
-用于笔记写作、接入和系统维护。新建书籍或调整总纲时，查阅[全书总纲](#全书总纲)。视觉与交互约定见[设计指南](DESIGN.md)。
+这里提供各书的专题入口，以及笔记接入、Markdown 写法和工程验证的共用约定。新建书籍或调整总纲时，查阅[全书总纲](#全书总纲)。页面布局与交互见[设计指南](DESIGN.md)。
 
 ## 书稿专题规范
 
@@ -17,14 +17,14 @@
 
 笔记 Markdown 位于 `src/notes/`。公开目录只接入已有内容。以下划线开头的目录用于内部规范、研究、草稿或测试。公开清单排除这些目录、点号开头的隐藏路径及 `node_modules/`，保留公开目录中的 `_index.md`。
 
-公开文件的 frontmatter 提供 `title`、`date`，可选 `order` 覆盖默认排序。正文采用 `title` 作为站内标题。Markdown 允许写同名 H1，站内显示一个标题并保留锚点。目录 `_index.md` 还支持：
+公开文件的 frontmatter 提供 `title`、`date`，可用 `order` 调整默认排序。`title` 用于目录和搜索。用 Markdown 的一级标题指定正文里显示的标题，标题锚点用于链接定位。目录 `_index.md` 支持以下侧栏字段。
 
 | 字段 | 约定 |
 | --- | --- |
-| `sidebarAfter` | 使用相对该索引的 Markdown 路径，声明目录跟随哪篇同级正文。附章紧接该正文显示，保留独立折叠层级 |
+| `sidebarAfter` | 相对当前 `_index.md` 写 Markdown 路径，指向与该目录同级的正文。侧栏将该目录排在目标正文之后 |
 | `sidebarGroups: headings` | 以二级标题定义分组，可选三级标题定义子分组；直属子目录的 `_index.md` 链接声明归属 |
 
-启用分组时，同一标题下使用子分组或目录链接中的一种；每个直属子目录必须恰好归属一组，目录中只放子目录与索引。分组层级与顺序以总目录实际标题为准，不固定分篇数量。
+启用侧栏分组的目录由自身索引和直属子目录组成。每个直属公开子目录都带 `_index.md`，并恰好归属一组。使用 `headings` 时，同一标题下使用子分组或目录链接中的一种。分组和目录顺序沿用索引里的标题与链接。`sidebarAfter` 用在正文与目录并列的层级。
 
 逻辑分篇保留正文路径。搜索分类与自动展开路径由实际侧栏树生成，调整分组时一并核对。仅含公开 `_index.md` 的分类仍保留侧栏入口，可打开概览，正文计数为 0。目录的交互与显示规则见 [笔记目录交互](DESIGN.md#阅读栏与目录)。
 
@@ -34,7 +34,7 @@
 
 每本书在 `src/notes/<书目录>/_index.md` 维护总纲。书名取首个一级标题，缺省时取目录名所用的标题。标题后的导语可省略。同名书籍题图取自 `public/assets/notes/bookplates/<书目录>.webp`。
 
-各书先从 Markdown 标题、列表和链接生成相同结构的目录组，再交给统一双栏。每组包含稳定键、左栏标题，以及右栏条目树或章节索引路径。选中组的定位和恢复使用来自索引路径或已有锚点的稳定键。标题、编号、阅读顺序和限制沿用书稿编排。独立章索引按需加载。布局及交互见[书籍总纲](DESIGN.md#书籍总纲)。
+统一双栏接入时，从 Markdown 标题、列表和链接生成目录组。每组提供左栏标题、右栏条目树或章节索引路径，以及用于选择和恢复的稳定键。稳定键取自索引路径或已有锚点。标题、编号、阅读顺序和限制沿用书稿编排。独立章索引按需加载。布局、交互和当前接入进度见[书籍总纲](DESIGN.md#书籍总纲)。
 
 | 书稿结构 | 左栏 | 右栏 |
 | --- | --- | --- |
@@ -74,7 +74,7 @@
 
 ### 标签页
 
-同一示例有多种实现或运行环境时，可以用标签页并列呈现。把各选项共用的前提放在正文，把专属说明、代码和输出放在对应面板。有先后依赖的步骤按顺序组织。
+正文标签页用于并列呈现同一示例的多种实现或运行环境。把各选项共用的前提放在正文，把专属说明、代码和输出放在对应面板。有先后依赖的步骤按顺序组织。
 
 用 `data-note-tabs` 给整组标签页命名，每个直接子 `div` 用 `data-note-tab` 声明一个标签。组内标签名应简短且唯一，显示顺序随正文。标签与内部 Markdown 内容之间留空行。
 
@@ -104,7 +104,7 @@
 
 在引用块首行写 `> [!TYPE] 可选标题`。`[!PRACTICE]` 用于工程实践，标题可省略。提示块正文可包含段落、列表、表格、代码与公式。[C++ 重点提示写法](../src/notes/cpp/_guidelines/markdown-callouts.md)
 
-示意图使用 `figure.markdown-illustration`，图面置于 `markdown-illustration-scroll` 内。用显式 `color-scheme` 把阅读模式传给嵌入的 SVG，图内用 `prefers-color-scheme` 选择变量。图片保留固有宽高以预留空间，并采用延迟加载与异步解码。Markdown 渲染器为 `/assets/` 资源补齐站点基础路径。[SVG 主题传递](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme#embedded_elements)
+示意图使用 `figure.markdown-illustration`，图面置于 `markdown-illustration-scroll` 内。站点通过容器的 `color-scheme` 将阅读模式传给嵌入的 SVG。图内用 `prefers-color-scheme` 选择变量。图片保留固有宽高以预留空间。Markdown 图片默认延迟加载与异步解码，`/assets/` 图片路径由渲染器接入站点基础路径。[SVG 主题传递](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme#embedded_elements)
 
 ### 参考解答
 

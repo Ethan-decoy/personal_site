@@ -7,7 +7,8 @@
 | 当前任务 | 规范入口 |
 | --- | --- |
 | 刊载或迁移笔记，设置文件字段与目录分组 | [目录接入](notes-integration.md#公开边界与目录接入) |
-| 编排全书总纲 | [全书总纲](notes-integration.md#全书总纲) |
+| 配置书架主题、英文书名或题图 | [书架信息](notes-integration.md#书架信息) |
+| 编排全书总纲或预览试稿 | [全书总纲](notes-integration.md#全书总纲) · [开发预览](notes-integration.md#开发预览) |
 | 选用和撰写提示块 | [提示块规范](note-callouts.md) |
 | 使用标签页、图组或参考解答 | [Markdown 扩展](notes-integration.md#markdown-扩展) |
 | 新建或整理书稿规范 | [书稿规范模板](note-guidelines-template.md) |
@@ -22,7 +23,7 @@
 - [C++](../src/notes/cpp/_guidelines/authoring.md)
 - [Python](../src/notes/python/_guidelines/authoring.md)
 - [深度学习](../src/notes/deep-learning/_guidelines/authoring.md)
-- [高等数学](../src/notes/higher-mathematics/_guidelines/writing-style.md)
+- [高等数学](../src/notes/higher-mathematics/_guidelines/authoring.md)
 
 ## 验证
 

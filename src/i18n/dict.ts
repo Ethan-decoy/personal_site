@@ -161,23 +161,58 @@ export const dict = {
 		en: "VCTA",
 	},
 	"about.exp.period": { zh: "2025 — 至今", en: "2025 — Present" },
-	"about.exp.d0": {
-		zh: "主导工业 AOI 宽量程三维测量方案升级，针对工作范围扩展后的精度与稳定性问题，完成技术方案、标定链路、C++/CUDA 重建、实机验证与产品集成。",
-		en: "Led an industrial AOI wide-range 3D measurement upgrade focused on accuracy and stability after extending the working range, spanning technical design, calibration, C++/CUDA reconstruction, machine validation, and product integration.",
+	"about.exp.projectTitle": {
+		zh: "工业 AOI 结构光测高研发",
+		en: "Structured-Light Height Measurement R&D for Industrial AOI",
+	},
+	"about.exp.projectTiming": {
+		zh: "2026 年 4 月启动 · 实际研发用时约 6 个月",
+		en: "Started April 2026 · About 6 months of active R&D",
+	},
+	"about.exp.measurement": {
+		zh: "独立完成宽量程测高的标定与三维重建方案设计、代码实现和实机验证。平面样件对照测试中，受测高度段的测高均方根误差（RMSE）由原方案的 45.29 μm 降至 3.51 μm，",
+		en: "Independently designed and implemented calibration and 3D reconstruction for wide-range height measurement, and validated the solution on actual AOI equipment. In comparative tests on planar samples, the root mean square error (RMSE) for height measurement over the tested range fell from 45.29 μm with the original solution to 3.51 μm, ",
+	},
+	"about.exp.rmseReduction": {
+		zh: "降幅约 92%。",
+		en: "about a 92% reduction.",
+	},
+	"about.exp.integration": {
+		zh: "验证 CPU/GPU 重建输出的一致性，推进 C++/CUDA 重建模块与现场问题离线复现功能接入现有 AOI 系统。",
+		en: "Verified consistency between CPU and GPU reconstruction outputs and drove the integration of the C++/CUDA reconstruction module and offline issue reproduction into the existing AOI system.",
 	},
 	"about.skills": { zh: "技术能力", en: "Technical Skills" },
-	"about.skills.lang": { zh: "核心语言", en: "Core Language" },
-	"about.skills.libs": { zh: "工程工具", en: "Engineering Stack" },
-	"about.skills.domains": { zh: "专业方向", en: "Domains" },
-	"about.skills.domains.0": { zh: "机器视觉", en: "Machine Vision" },
-	"about.skills.domains.1": {
+	"about.skills.measurement": { zh: "三维测量", en: "3D Measurement" },
+	"about.skills.heightMeasurement": {
+		zh: "结构光测高",
+		en: "Structured-Light Height Measurement",
+	},
+	"about.skills.profilometry": {
+		zh: "相位测量轮廓术",
+		en: "Phase Measurement Profilometry",
+	},
+	"about.skills.calibration": { zh: "标定", en: "Calibration" },
+	"about.skills.reconstruction": {
 		zh: "点云重建",
 		en: "Point Cloud Reconstruction",
 	},
-	"about.skills.domains.2": { zh: "图像预处理", en: "Image Preprocessing" },
-	"about.skills.domains.3": {
-		zh: "相位测量轮廓术",
-		en: "Phase Measurement Profilometry",
+	"about.skills.implementation": { zh: "工程实现", en: "Implementation" },
+	"about.skills.research": { zh: "研究思维", en: "Research Approach" },
+	"about.skills.hypotheticoDeductiveMethod": {
+		zh: "假设演绎",
+		en: "Hypothetico-Deductive Method",
+	},
+	"about.skills.controlledExperiments": {
+		zh: "对照试验",
+		en: "Controlled Experiments",
+	},
+	"about.skills.differentialTesting": {
+		zh: "差分测试",
+		en: "Differential Testing",
+	},
+	"about.skills.metamorphicTesting": {
+		zh: "蜕变测试",
+		en: "Metamorphic Testing",
 	},
 	// Projects
 	"projects.title": { zh: "项目", en: "Projects" },

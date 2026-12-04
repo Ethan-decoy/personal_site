@@ -197,7 +197,11 @@ function EditorialWorkProfile({
 		role: t("about.exp.role"),
 		company: t("about.exp.company"),
 		period: t("about.exp.period"),
-		summary: t("about.exp.d0"),
+		projectTitle: t("about.exp.projectTitle"),
+		projectTiming: t("about.exp.projectTiming"),
+		measurement: t("about.exp.measurement"),
+		rmseReduction: t("about.exp.rmseReduction"),
+		integration: t("about.exp.integration"),
 	};
 	const sectionLabels: Record<WorkSectionId, string> = {
 		experience: t("about.exp"),
@@ -391,17 +395,32 @@ function EditorialWorkProfile({
 													className="text-lg font-semibold leading-6"
 													style={{ color: theme.text }}
 												>
-													{experience.role}
+													{experience.projectTitle}
 												</h4>
 												<p
-													className="mt-6 border-y py-5 text-sm leading-[1.8]"
+													className="mt-2 text-xs leading-5"
+													style={{ color: theme.textSec }}
+												>
+													{experience.projectTiming}
+												</p>
+												<ul
+													className="mt-6 list-disc space-y-3 border-y py-5 pl-5 text-sm leading-[1.8]"
 													style={{
 														color: theme.textSec,
 														borderColor: theme.borderLight,
 													}}
 												>
-													{experience.summary}
-												</p>
+													<li>
+														{experience.measurement}
+														<strong
+															className="font-semibold"
+															style={{ color: theme.text }}
+														>
+															{experience.rmseReduction}
+														</strong>
+													</li>
+													<li>{experience.integration}</li>
+												</ul>
 											</div>
 										</div>
 									</article>
@@ -549,18 +568,26 @@ export default function AboutPage({
 		}, ABOUT_EXIT_DURATION);
 	};
 	const skills = [
-		{ label: t("about.skills.lang"), items: ["C++"] },
 		{
-			label: t("about.skills.libs"),
-			items: ["Qt", "OpenCV", "Eigen", "CUDA"],
+			label: t("about.skills.measurement"),
+			items: [
+				t("about.skills.heightMeasurement"),
+				t("about.skills.profilometry"),
+				t("about.skills.calibration"),
+				t("about.skills.reconstruction"),
+			],
 		},
 		{
-			label: t("about.skills.domains"),
+			label: t("about.skills.implementation"),
+			items: ["C++", "CUDA", "OpenCV", "Eigen", "Qt"],
+		},
+		{
+			label: t("about.skills.research"),
 			items: [
-				t("about.skills.domains.0"),
-				t("about.skills.domains.1"),
-				t("about.skills.domains.2"),
-				t("about.skills.domains.3"),
+				t("about.skills.hypotheticoDeductiveMethod"),
+				t("about.skills.controlledExperiments"),
+				t("about.skills.differentialTesting"),
+				t("about.skills.metamorphicTesting"),
 			],
 		},
 	];

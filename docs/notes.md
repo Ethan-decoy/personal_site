@@ -7,16 +7,17 @@
 | 当前任务 | 规范入口 |
 | --- | --- |
 | 刊载或迁移笔记，设置文件字段与目录分组 | [目录接入](notes-integration.md#公开边界与目录接入) |
-| 编排全书总纲或预览试稿 | [全书总纲](notes-integration.md#全书总纲) · [开发预览](notes-integration.md#开发预览) |
-| 使用标签页、提示块、图组或参考解答 | [Markdown 扩展](notes-integration.md#markdown-扩展) |
-| 写作或审阅某本书的内容和示例 | [各书专题规范](#书稿专题规范) |
+| 编排全书总纲 | [全书总纲](notes-integration.md#全书总纲) |
+| 选用和撰写提示块 | [提示块规范](note-callouts.md) |
+| 使用标签页、图组或参考解答 | [Markdown 扩展](notes-integration.md#markdown-扩展) |
 | 新建或整理书稿规范 | [书稿规范模板](note-guidelines-template.md) |
+| 写作或审阅某本书的内容和示例 | [各书专题规范](#书稿专题规范) |
 | 调整书架、总纲或阅读页的排版与交互 | [笔记阅读与导航](DESIGN.md#笔记阅读与导航) |
 | 确定本次改动的验证范围 | [验证](#验证) |
 
 ## 书稿专题规范
 
-设有专题规范的书稿从各自的 `_guidelines/authoring.md` 进入，按任务查阅编排、写作与验证依据。
+设有专题规范的书稿从各自的 `_guidelines/authoring.md` 进入，按任务查阅本书的约定。已刊目录和阅读顺序以各书总纲和下级索引为准。
 
 - [C++](../src/notes/cpp/_guidelines/authoring.md)
 - [Python](../src/notes/python/_guidelines/authoring.md)

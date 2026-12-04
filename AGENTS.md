@@ -35,10 +35,10 @@
 
 - [src/App.tsx](src/App.tsx) 管理路由、About 子视图和跨页状态。站内导航使用 `history.replaceState`；切走再返回时保留工作面、生活面与娱乐子索引状态。
 - 首页同步进入首包，其他主要页面由 [src/page-modules.ts](src/page-modules.ts) 懒加载并按需预取。新增页面时联动检查 `src/themes.ts`、`src/App.tsx`、`src/page-modules.ts` 与 `src/components.tsx`；About 的 personal/work 分支独立处理。
-- 主题类型与色值统一在 [src/themes.ts](src/themes.ts) 维护；普通页面使用 `getTheme`，About 使用 `getAboutTheme`。保留各页面的画布差异，视觉与交互约定按下表读取。
+- 页面主题配置在 `src/themes.ts` 维护。普通页面使用 `getTheme`，About 使用 `getAboutTheme`。各页画布与局部配色按设计指南核对。[主题配置](src/themes.ts) · [设计指南](docs/DESIGN.md)
 - 笔记 Markdown 位于 `src/notes/`。以下划线开头的目录不进入公开目录、搜索或生产 JavaScript；正文保持按文件加载，避免将全部 Markdown 打入首包。
 - 线上静态资源位于 `public/assets/`，通过 `import.meta.env.BASE_URL` 接入。新增图片先压缩为适合网页的尺寸与格式，避免重复母版或未引用的公开资源。
-- GitHub 贡献刷新失败时保留最后有效快照，维持项目页与构建可用。
+- GitHub 贡献刷新失败时复用当前检出中已有的有效快照。[刷新脚本](scripts/fetch-github-contributions.mjs)
 
 ## 按任务读取
 
@@ -48,5 +48,6 @@
 | --- | --- |
 | 调整视觉、排版、主题、交互，或更新项目与生活页展示 | [设计指南](docs/DESIGN.md) 的相关章节 |
 | 图片加载与预热 | [设计指南 · 图片加载](docs/DESIGN.md#图片加载) |
+| 新增或更换题图、海报与标志 | [素材来源](docs/asset-sources.md) |
 | 笔记写作、接入与阅读页维护 | [笔记维护入口](docs/notes.md) |
 | 提交、推送与站点发布 | [维护与交付](docs/maintenance.md) |

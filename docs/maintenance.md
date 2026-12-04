@@ -14,7 +14,7 @@ pnpm dev
 Node.js 与 pnpm 版本以 [部署工作流](../.github/workflows/deploy.yml) 为准。
 
 - 应用、笔记加载、渲染或构建改动提交前运行 `pnpm build`，保留全部内置检查。
-- 仅修改协作文档或 GitHub 模板时，检查链接和适用的模板语法。用 `git diff --check` 和 `git diff --cached --check` 分别检查未暂存和已暂存改动的空白问题。
+- 仅修改维护文档时，检查 Markdown、相对链接和锚点。用 `git diff --check` 和 `git diff --cached --check` 分别检查未暂存和已暂存改动的空白问题。
 - `pnpm lint` 会自动修改 `src/`，执行前确认范围。
 
 ### 隔离验证
@@ -51,7 +51,7 @@ Node.js 与 pnpm 版本以 [部署工作流](../.github/workflows/deploy.yml) �
 
 日常在 `main` 完成本地提交。推送审批覆盖目标远端、目标分支或标签和全部待推送提交。在已批准的范围内执行，目标或范围变化时重新审批。
 
-1. 用最新远端引用核对范围。主线运行 `git rev-list --left-right --count main...origin/main`，右侧为 `0` 时满足快进条件。再用 `git log --oneline origin/main..main` 审阅全部待推送提交。
+1. 用最新远端引用核对范围。主线运行 `git rev-list --left-right --count main...origin/main`，右侧为 `0` 时满足快进条件。再用 `git log --format=fuller --stat origin/main..main` 按本章约定核对每笔待推送提交的完整消息和文件范围，确认内容已经审定。
 2. 分支推送须能快进。获批后主线使用 `git push origin main`。推送被拒绝时先核对远端差异，保留原工作区与暂存区，整理后复验。
 3. 确认远端接收的 SHA。推送 `main` 会触发 [Pages 部署](../.github/workflows/deploy.yml)，上线验收见[站点发布](#站点发布)。
 
@@ -65,6 +65,6 @@ Node.js 与 pnpm 版本以 [部署工作流](../.github/workflows/deploy.yml) �
 
 ## 站点发布
 
-日常上线用 `main` 的提交 SHA 和对应的 Pages 部署记录追溯。验收时核对同一 SHA 的构建和部署结果，再检查线上入口。涉及公开 Hash 页面入口、笔记链接、已记录的浏览器支持或部署配置的变更，核对受影响的场景，记录影响和必要操作。
+日常上线用 `main` 的提交 SHA 和对应的 Pages 部署记录追溯。验收时核对同一 SHA 的构建和部署结果，以该次部署产物检查线上入口。涉及公开 Hash 页面入口、笔记链接、浏览器交互或部署配置的变更，核对受影响的场景，记录影响和必要操作。
 
 线上回退时，从部署记录定位最后可用的提交，用新的回退提交恢复对应状态。部署后复测受影响的入口，记录影响和恢复结果。

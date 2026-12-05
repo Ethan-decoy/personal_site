@@ -553,11 +553,7 @@ export default function ProjectsPage({
 	return (
 		<div className="section-page-frame pb-16 sm:pb-24 md:pb-32">
 			<SectionTitle theme={theme}>{t("projects.title")}</SectionTitle>
-			<div
-				style={{
-					animation: "fade-up 0.35s ease-out both",
-				}}
-			>
+			<div className="motion-safe:[animation:fade-up_350ms_ease-out_both]">
 				<GitHubContributions theme={theme} />
 				<ProjectSection
 					theme={theme}

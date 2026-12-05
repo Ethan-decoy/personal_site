@@ -259,7 +259,7 @@ export default function HomePage({
 	const homeColors = HOME_COLOR_ROLES[mode];
 	return (
 		<div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden py-24 md:min-h-[calc(100svh-5rem)] md:py-20">
-			<div className="home-hero-frame relative z-10 mx-auto w-full">
+			<div className="page-frame relative z-10">
 				<div className="home-hero-composition">
 					<div className="home-hero-copy motion-safe:[animation:fade-in_280ms_ease-out_both]">
 						<p

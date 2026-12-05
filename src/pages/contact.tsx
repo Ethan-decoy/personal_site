@@ -103,7 +103,7 @@ export default function ContactPage({
 			className="contact-page"
 			style={contactStyle}
 		>
-			<div className="contact-shell">
+			<div className="page-frame">
 				<div className="contact-composition">
 					<header className="contact-page-heading">
 						<h1 id="contact-heading">{t("contact.title")}</h1>

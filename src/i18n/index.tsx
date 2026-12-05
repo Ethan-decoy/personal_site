@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+	type ReactNode,
+	createContext,
+	useContext,
+	useEffect,
+	useState,
+} from "react";
 import { dict, type DictKey, type Locale } from "./dict";
 
 const I18nContext = createContext<{
@@ -20,6 +26,9 @@ export function I18nProvider({ children }: { children: ReactNode }): ReactNode {
 		}
 		return "zh";
 	});
+	useEffect(() => {
+		document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+	}, [locale]);
 	const t = (key: DictKey) => dict[key][locale] ?? dict[key].zh;
 
 	return (

@@ -1,4 +1,5 @@
 import {
+	Component,
 	type ReactNode,
 	Suspense,
 	useCallback,
@@ -51,14 +52,30 @@ function isAboutView(value: string | undefined): value is AboutView {
 	return value === "work" || value === "personal";
 }
 
-function readInitialRoute(): { section: Section; aboutView: AboutView } {
+function readRoute(): { section: Section; aboutView: AboutView } {
 	const [rawSection, rawAboutView] = window.location.hash
 		.replace(/^#/, "")
 		.split("/");
 	return {
 		section: isSection(rawSection) ? rawSection : "home",
-		aboutView: isAboutView(rawAboutView) ? rawAboutView : "work",
+		aboutView:
+			rawSection === "about" && isAboutView(rawAboutView) ? rawAboutView : "work",
 	};
+}
+
+class PageErrorBoundary extends Component<
+	{ children: ReactNode; fallback: ReactNode },
+	{ failed: boolean }
+> {
+	state = { failed: false };
+
+	static getDerivedStateFromError() {
+		return { failed: true };
+	}
+
+	render() {
+		return this.state.failed ? this.props.fallback : this.props.children;
+	}
 }
 
 const sectionMap = {
@@ -79,7 +96,7 @@ const sectionTheme: Record<Section, ThemeKey> = {
 function AppInner() {
 	const { locale, setLocale, t } = useI18n();
 	const { mode, setMode } = useThemeMode();
-	const [initialRoute] = useState(readInitialRoute);
+	const [initialRoute] = useState(readRoute);
 	const [active, setActive] = useState<Section>(initialRoute.section);
 	const [aboutView, setAboutView] = useState<AboutView>(initialRoute.aboutView);
 	const [workSection, setWorkSection] = useState<WorkSectionId>("experience");
@@ -95,35 +112,47 @@ function AppInner() {
 
 	useEffect(() => scheduleCommonPagePreload(), []);
 
+	useEffect(() => {
+		const onHashChange = () => {
+			navigationRequestRef.current++;
+			const route = readRoute();
+			setActive(route.section);
+			if (route.section === "about") setAboutView(route.aboutView);
+			window.scrollTo({ top: 0, behavior: "instant" });
+		};
+		window.addEventListener("hashchange", onHashChange);
+		return () => window.removeEventListener("hashchange", onHashChange);
+	}, []);
+
 	const prefetch = useCallback((section: Section) => {
 		void preloadSection(section).catch(() => undefined);
 	}, []);
 
-	const navigate = useCallback((section: Section, sub?: AboutView) => {
-		const requestId = ++navigationRequestRef.current;
-		const commitNavigation = () => {
-			if (requestId !== navigationRequestRef.current) return;
-			setActive(section);
-			if (section === "about" && isAboutView(sub)) setAboutView(sub);
-			window.history.replaceState(
-				null,
-				"",
-				section === "about" && isAboutView(sub)
-					? `#${section}/${sub}`
-					: `#${section}`,
-			);
-			window.scrollTo({ top: 0 });
-		};
+	const navigate = useCallback(
+		(section: Section, sub?: AboutView) => {
+			const requestId = ++navigationRequestRef.current;
+			const commitNavigation = () => {
+				if (requestId !== navigationRequestRef.current) return;
+				setActive(section);
+				const nextView = sub ?? aboutView;
+				if (section === "about") setAboutView(nextView);
+				window.history.replaceState(
+					null,
+					"",
+					section === "about" ? `#about/${nextView}` : `#${section}`,
+				);
+				window.scrollTo({ top: 0, behavior: "instant" });
+			};
 
-		if (section === "home" || section === "notes") {
-			commitNavigation();
-			return;
-		}
+			if (section === "home" || section === "notes") {
+				commitNavigation();
+				return;
+			}
 
-		void preloadSection(section)
-			.then(commitNavigation)
-			.catch(() => undefined);
-	}, []);
+			void preloadSection(section).then(commitNavigation, commitNavigation);
+		},
+		[aboutView],
+	);
 
 	let pageContent: ReactNode;
 	if (active === "about") {
@@ -161,22 +190,42 @@ function AppInner() {
 				<LangToggle locale={locale} setLocale={setLocale} theme={theme} />
 			</div>
 			<main className="flex-1">
-				<Suspense
+				<PageErrorBoundary
+					key={active}
 					fallback={
-						active === "notes" ? (
-							<div className="section-page-frame notes-loading-page pb-16 sm:pb-24 md:pb-32">
-								<SectionTitle theme={theme}>{t("nav.notes")}</SectionTitle>
-								<LoadingIndicator theme={theme} label={t("notes.loading")} />
-							</div>
-						) : (
-							<div aria-busy="true" className="min-h-[calc(100svh-4.75rem)]">
-								<span className="sr-only">Loading page</span>
-							</div>
-						)
+						<div className="section-page-frame pb-16">
+							<SectionTitle theme={theme}>{t(`nav.${active}`)}</SectionTitle>
+							<p role="alert" className="mb-3 text-sm">
+								{t("page.loadFailed")}
+							</p>
+							<button
+								type="button"
+								className="rounded-lg border px-3 py-2 text-sm"
+								style={{ color: theme.accent, borderColor: theme.border }}
+								onClick={() => window.location.reload()}
+							>
+								{t("page.reload")}
+							</button>
+						</div>
 					}
 				>
-					{pageContent}
-				</Suspense>
+					<Suspense
+						fallback={
+							active === "notes" ? (
+								<div className="section-page-frame notes-loading-page pb-16 sm:pb-24 md:pb-32">
+									<SectionTitle theme={theme}>{t("nav.notes")}</SectionTitle>
+									<LoadingIndicator theme={theme} label={t("notes.loading")} />
+								</div>
+							) : (
+								<div aria-busy="true" className="min-h-[calc(100svh-4.75rem)]">
+									<span className="sr-only">{t("page.loading")}</span>
+								</div>
+							)
+						}
+					>
+						{pageContent}
+					</Suspense>
+				</PageErrorBoundary>
 			</main>
 			<Footer
 				theme={theme}

@@ -255,6 +255,7 @@ export default function HomePage({
 	mode?: ThemeMode;
 }) {
 	const { t } = useI18n();
+	const status = t("home.status");
 	const homeColors = HOME_COLOR_ROLES[mode];
 	return (
 		<div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden py-24 md:min-h-[calc(100svh-5rem)] md:py-20">
@@ -297,7 +298,7 @@ export default function HomePage({
 									{t("home.nowLabel")}
 								</p>
 								<div
-									className="mt-2 flex items-center gap-2.5 text-[15px] leading-6"
+									className="mt-2 flex min-h-6 items-center gap-2.5 text-[15px] leading-6"
 									style={{ color: theme.text }}
 								>
 									<span
@@ -316,7 +317,7 @@ export default function HomePage({
 											style={{ backgroundColor: theme.accent }}
 										/>
 									</span>
-									<p>{t("home.status")}</p>
+									{status && <p>{status}</p>}
 								</div>
 							</div>
 						</div>

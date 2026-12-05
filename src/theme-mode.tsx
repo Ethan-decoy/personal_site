@@ -5,7 +5,7 @@ import {
 	useEffect,
 	type ReactNode,
 } from "react";
-import { type ThemeMode } from "./themes";
+import type { ThemeMode } from "./themes";
 
 const STORAGE_KEY = "theme-mode";
 
@@ -19,15 +19,21 @@ const ThemeModeContext = createContext<{
 
 export function ThemeModeProvider({ children }: { children: ReactNode }) {
 	const [mode, setModeState] = useState<ThemeMode>(() => {
-		if (typeof localStorage !== "undefined") {
-			const stored = localStorage.getItem(STORAGE_KEY);
+		try {
+			const stored = window.localStorage.getItem(STORAGE_KEY);
 			if (stored === "dark" || stored === "light") return stored;
+		} catch {
+			// Site settings may be blocked or unavailable.
 		}
 		return "light";
 	});
 
 	useEffect(() => {
-		localStorage.setItem(STORAGE_KEY, mode);
+		try {
+			window.localStorage.setItem(STORAGE_KEY, mode);
+		} catch {
+			// The in-memory preference still applies for this visit.
+		}
 	}, [mode]);
 
 	return (

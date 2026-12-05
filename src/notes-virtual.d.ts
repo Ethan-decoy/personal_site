@@ -12,6 +12,9 @@ declare module "virtual:notes-manifest" {
 		sidebarAfter?: string;
 		sidebarGroups?: SidebarGroup[];
 	}>;
+	export const noteDraftPreviews: Readonly<
+		Record<string, (typeof manifest)[number] | undefined>
+	>;
 	export const noteBodyLoaders: Readonly<
 		Record<
 			string,

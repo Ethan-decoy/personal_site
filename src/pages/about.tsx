@@ -277,15 +277,15 @@ function EditorialWorkProfile({
 	};
 
 	return (
-		<section>
+		<section className="about-work-profile">
 			<p
-				className="font-mono text-[10px] font-medium uppercase tracking-[0.13em] sm:text-[11px]"
+				className="text-[10px] uppercase tracking-[0.13em] sm:text-[11px]"
 				style={{ color: theme.accent }}
 			>
 				{t("about.work.kicker")}
 			</p>
 			<h3
-				className="mt-3 text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.035em]"
+				className="mt-3 text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.035em]"
 				style={{ color: theme.text }}
 			>
 				{experience.role}
@@ -323,7 +323,7 @@ function EditorialWorkProfile({
 							onFocus={() => onActiveSectionChange(sectionId)}
 							onClick={() => onActiveSectionChange(sectionId)}
 							onKeyDown={(event) => handleSectionKeyDown(event, sectionId)}
-							className="relative flex w-full min-w-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[2px] px-1 pt-1 pb-4 text-[13px] font-medium outline-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none sm:text-[15px]"
+							className="relative flex w-full min-w-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[2px] px-1 pt-1 pb-4 text-[13px] outline-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none sm:text-[15px]"
 							style={{
 								color: active ? theme.text : theme.textSec,
 								outlineColor: theme.accent,
@@ -378,7 +378,7 @@ function EditorialWorkProfile({
 										<div className="grid gap-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8">
 											<div>
 												<p
-													className="font-mono text-[11px] leading-5"
+												className="text-[11px] leading-5"
 													style={{ color: theme.accent }}
 												>
 													{experience.period}
@@ -392,7 +392,7 @@ function EditorialWorkProfile({
 											</div>
 											<div>
 												<h4
-													className="text-lg font-semibold leading-6"
+												className="text-lg font-bold leading-6"
 													style={{ color: theme.text }}
 												>
 													{experience.projectTitle}
@@ -413,7 +413,7 @@ function EditorialWorkProfile({
 													<li>
 														{experience.measurement}
 														<strong
-															className="font-semibold"
+														className="font-bold"
 															style={{ color: theme.text }}
 														>
 															{experience.rmseReduction}
@@ -451,7 +451,7 @@ function EditorialWorkProfile({
 											}}
 										>
 											<p
-												className="text-[11px] font-medium uppercase tracking-[0.08em]"
+											className="text-[11px] uppercase tracking-[0.08em]"
 												style={{ color: theme.accent }}
 											>
 												{category.label}

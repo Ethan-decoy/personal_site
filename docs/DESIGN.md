@@ -25,6 +25,8 @@
 
 笔记阅读页的中文正文与标题使用 HarmonyOS Sans SC。等待字体加载时先用系统字体显示，笔记页脚标明字体并链接许可。[笔记字体样式](../src/index.css) · [字体来源](asset-sources.md#笔记字体)
 
+关于页工作面的简历优先使用 HarmonyOS Sans SC，复用笔记的常规体与粗体。[工作面样式](../src/index.css)
+
 <a name="34-页面留白策略"></a>
 
 ### 页面留白

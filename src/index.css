@@ -601,7 +601,7 @@ body {
 	--tw-prose-td-borders: rgba(216, 222, 229, 0.12);
 }
 
-/* ==================== Markdown document ==================== */
+/* ==================== Shared typeface ==================== */
 @font-face {
 	font-family: "HarmonyOS Sans SC";
 	src: url("/assets/fonts/harmonyos-sans-sc/HarmonyOS_Sans_SC_Regular.ttf") format("truetype");
@@ -616,6 +616,12 @@ body {
 	font-display: swap;
 }
 
+.about-work-profile {
+	font-family: "HarmonyOS Sans SC", var(--font-sans);
+	font-synthesis: none;
+}
+
+/* ==================== Markdown document ==================== */
 /* Typography owns semantic rhythm. Text stays readable; technical blocks may use the full column. */
 .markdown-prose {
 	max-width: none;

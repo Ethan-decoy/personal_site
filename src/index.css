@@ -602,9 +602,25 @@ body {
 }
 
 /* ==================== Markdown document ==================== */
+@font-face {
+	font-family: "HarmonyOS Sans SC";
+	src: url("/assets/fonts/harmonyos-sans-sc/HarmonyOS_Sans_SC_Regular.ttf") format("truetype");
+	font-weight: 400;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "HarmonyOS Sans SC";
+	src: url("/assets/fonts/harmonyos-sans-sc/HarmonyOS_Sans_SC_Bold.ttf") format("truetype");
+	font-weight: 700;
+	font-display: swap;
+}
+
 /* Typography owns semantic rhythm. Text stays readable; technical blocks may use the full column. */
 .markdown-prose {
 	max-width: none;
+	font-family: "Inter", "HarmonyOS Sans SC", -apple-system, "PingFang SC",
+		"Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
 
 .notes-reading-content {

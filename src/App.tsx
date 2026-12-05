@@ -178,7 +178,12 @@ function AppInner() {
 					{pageContent}
 				</Suspense>
 			</main>
-			<Footer theme={theme} onNavigate={navigate} onPrefetch={prefetch} />
+			<Footer
+				theme={theme}
+				section={active}
+				onNavigate={navigate}
+				onPrefetch={prefetch}
+			/>
 		</div>
 	);
 }

@@ -229,10 +229,12 @@ export function ThemeToggle({
 
 export function Footer({
 	theme,
+	section,
 	onNavigate,
 	onPrefetch,
 }: {
 	theme: Theme;
+	section: Section;
 	onNavigate: (s: Section) => void;
 	onPrefetch?: (s: Section) => void;
 }) {
@@ -262,6 +264,18 @@ export function Footer({
 					{t("footer.contact")}
 				</a>
 			</div>
+			{section === "notes" && (
+				<p className="mt-3 text-xs" style={{ color: theme.textSec }}>
+					<a
+						className="underline underline-offset-4"
+						href={`${import.meta.env.BASE_URL}assets/fonts/harmonyos-sans-sc/LICENSE.txt`}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{t("footer.notesFont")}
+					</a>
+				</p>
+			)}
 		</footer>
 	);
 }

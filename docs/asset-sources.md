@@ -1,6 +1,10 @@
 # 素材来源
 
-记录站点使用的原图、引用来源及题图的关键处理。使用这些素材的页面约定见[设计指南](DESIGN.md)。
+记录站点字体、图像的来源与题图的关键处理。使用这些素材的页面约定见[设计指南](DESIGN.md)。
+
+## 笔记字体
+
+笔记随站点分发 HarmonyOS Sans SC 的原版常规体与粗体。字体文件和许可同放在 `public/assets/fonts/harmonyos-sans-sc/`，文件保留原样。© 2021 Huawei Device Co., Ltd. [OpenHarmony 字体来源](https://github.com/openharmony/utils_system_resources/tree/4d96c1c7158103732b687e9ea47f4454f6df3ea4/fonts) · [字体许可](../public/assets/fonts/harmonyos-sans-sc/LICENSE.txt)
 
 ## 笔记题图
 

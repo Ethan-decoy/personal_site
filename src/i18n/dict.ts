@@ -329,4 +329,8 @@ export const dict = {
 
 	// Footer
 	"footer.contact": { zh: "联系", en: "Contact" },
+	"footer.notesFont": {
+		zh: "笔记字体 · HarmonyOS Sans SC",
+		en: "Notes font · HarmonyOS Sans SC",
+	},
 };

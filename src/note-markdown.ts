@@ -18,29 +18,6 @@ export function noteTextContent(node: Child): string {
 	return "";
 }
 
-export interface NoteSectionHeading {
-	id: string;
-	label: string;
-	level: 2 | 3;
-}
-
-export function getNoteHeadings(tree: NoteDocument): NoteSectionHeading[] {
-	const headings: NoteSectionHeading[] = [];
-	for (const node of tree.children) {
-		if (
-			node.type !== "element" ||
-			(node.tagName !== "h2" && node.tagName !== "h3")
-		)
-			continue;
-		const id = node.properties.id;
-		const label = noteTextContent(node).trim();
-		if (typeof id === "string" && id && label) {
-			headings.push({ id, label, level: node.tagName === "h2" ? 2 : 3 });
-		}
-	}
-	return headings;
-}
-
 export function readMarkdownCodeBlock(pre?: Element) {
 	const code = pre?.children.find(
 		(child): child is Element =>

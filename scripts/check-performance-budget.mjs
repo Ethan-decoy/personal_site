@@ -28,7 +28,8 @@ function walk(directory) {
 }
 
 const entryFile = new URL(relativeAssetUrl(entryUrl), distRoot);
-const jsFiles = walk(distRootPath)
+const outputFiles = walk(distRootPath);
+const jsFiles = outputFiles
 	.filter((file) => file.endsWith(".js"))
 	.map((file) => ({
 		file,
@@ -52,6 +53,16 @@ const builtJavascript = jsFiles.map(({ file }) =>
 );
 const privateDraftLeak = privateNotePaths.find((notePath) =>
 	builtJavascript.some((source) => source.includes(notePath)),
+);
+const searchAssets = outputFiles.filter((file) =>
+	/^notes-search-\d+-.*\.json$/.test(path.basename(file)),
+);
+const hasPrivateSearchEntry = searchAssets.some((file) =>
+	JSON.parse(fs.readFileSync(file, "utf8")).some(({ file }) =>
+		file.split("/").slice(1, -1).some((segment) =>
+			segment.startsWith("_") || segment.startsWith(".") || segment === "node_modules",
+		),
+	),
 );
 
 const measurements = {
@@ -81,6 +92,10 @@ const checks = [
 		(largestChunk?.gzipKiB ?? 0) <= 350,
 	],
 	["private underscore directories stay out of JavaScript", !privateDraftLeak],
+	[
+		"published search assets exclude private, hidden and dependency directories",
+		searchAssets.length > 0 && !hasPrivateSearchEntry,
+	],
 ];
 
 let failed = false;

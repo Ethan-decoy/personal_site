@@ -1,15 +1,19 @@
 import { lstat, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { normalizePath, type Plugin, type ViteDevServer } from "vite";
-import { prepareNoteBody, warmNoteHighlighting } from "./notes-highlighting";
+import { noteTextContent } from "../src/note-markdown";
+import {
+	prepareNoteBody,
+	prepareNoteDocument,
+	warmNoteHighlighting,
+} from "./notes-highlighting";
 
 const NOTES_DIRECTORY = "src/notes";
 const NOTES_MANIFEST_ID = "virtual:notes-manifest";
 const NOTES_SEARCH_INDEX_ID = "virtual:notes-search-index";
 const RESOLVED_NOTES_MANIFEST_ID = `\0${NOTES_MANIFEST_ID}`;
 const RESOLVED_NOTES_SEARCH_INDEX_ID = `\0${NOTES_SEARCH_INDEX_ID}`;
-const NOTES_SEARCH_CHUNK_PREFIX = `${NOTES_SEARCH_INDEX_ID}/`;
-const RESOLVED_NOTES_SEARCH_CHUNK_PREFIX = `\0${NOTES_SEARCH_CHUNK_PREFIX}`;
+const SEARCH_ASSET_PATH = "__notes-search/";
 const NOTE_BODY_QUERY = "?note-body";
 const SEARCH_CHUNK_TARGET_BYTES = 256 * 1024;
 
@@ -34,6 +38,43 @@ type SidebarGroup = {
 	directories: string[];
 	groups?: SidebarGroup[];
 };
+
+function sidebarChapterDirectory(href: string, file: string): string {
+	const target = /^(?:\.\/)?([^/]+)\/_index\.md$/.exec(href);
+	if (
+		!target ||
+		target[1] === "." ||
+		target[1] === ".." ||
+		target[1].startsWith("_") ||
+		/[:\\?#]/.test(target[1])
+	) {
+		throw new Error(
+			`Invalid sidebar group link ${href} in ${file}: use a direct child directory index`,
+		);
+	}
+	return path.posix.join(path.posix.dirname(file), target[1]);
+}
+
+export function parseOutlineGroups(body: string, file: string): SidebarGroup[] {
+	const groups: SidebarGroup[] = [];
+	for (const node of prepareNoteDocument(body).children) {
+		if (node.type !== "element") continue;
+		if (node.tagName === "h2") {
+			groups.push({ title: noteTextContent(node), directories: [] });
+		} else if (node.tagName === "h3") {
+			const link = node.children.find(
+				(child) => child.type === "element" && child.tagName === "a",
+			);
+			if (link?.type !== "element") continue;
+			const part = groups.at(-1);
+			if (!part) throw new Error(`Chapter link without a part heading in ${file}`);
+			part.directories.push(
+				sidebarChapterDirectory(String(link.properties.href), file),
+			);
+		}
+	}
+	return groups.filter((part) => part.directories.length > 0);
+}
 
 export function parseSidebarGroups(body: string, file: string): SidebarGroup[] {
 	const groups: SidebarGroup[] = [];
@@ -77,20 +118,12 @@ export function parseSidebarGroups(body: string, file: string): SidebarGroup[] {
 			line,
 		);
 		if (!item) continue;
-		const target = /^(?:\.\/)?([^/]+)\/_index\.md$/.exec(item[2]);
-		if (
-			!currentGroup ||
-			!target ||
-			target[1] === "." ||
-			target[1] === ".." ||
-			target[1].startsWith("_") ||
-			/[:\\?#]/.test(target[1])
-		) {
+		if (!currentGroup) {
 			throw new Error(
-				`Invalid sidebar group link ${item[2]} in ${file}: use a direct child directory index under a level-two or level-three heading`,
+				`Invalid sidebar group link ${item[2]} in ${file}: use a level-two or level-three heading`,
 			);
 		}
-		const directory = path.posix.join(path.posix.dirname(file), target[1]);
+		const directory = sidebarChapterDirectory(item[2], file);
 		if (directories.has(directory)) {
 			throw new Error(
 				`Duplicate sidebar group directory ${directory} in ${file}`,
@@ -140,13 +173,16 @@ function parseNote(
 	const sidebarAfter = fields.sidebarAfter?.trim() || undefined;
 	if (
 		fields.sidebarGroups &&
-		(fields.sidebarGroups !== "headings" || !file.endsWith("/_index.md"))
+		(!["headings", "outline"].includes(fields.sidebarGroups) ||
+			!file.endsWith("/_index.md"))
 	) {
 		throw new Error(
-			`Invalid sidebarGroups in ${file}: use headings on a directory index`,
+			`Invalid sidebarGroups in ${file}: use headings or outline on a directory index`,
 		);
 	}
 
+	const parseGroups =
+		fields.sidebarGroups === "outline" ? parseOutlineGroups : parseSidebarGroups;
 	return {
 		file,
 		title: fields.title || filename,
@@ -154,7 +190,7 @@ function parseNote(
 		order: Number.isNaN(order) ? undefined : order,
 		sidebarAfter,
 		sidebarGroups: fields.sidebarGroups
-			? parseSidebarGroups(match?.[2] ?? "", file)
+			? parseGroups(match?.[2] ?? "", file)
 			: undefined,
 		searchText: normalized.trim(),
 	};
@@ -270,6 +306,7 @@ function createSearchChunks(notes: NoteManifestRecord[]): string[] {
 export function notesManifestPlugin(): Plugin {
 	let notesRoot = "";
 	let isDevServer = false;
+	let searchAssetBase = "";
 	let snapshot:
 		| Promise<{
 				notes: NoteManifestRecord[];
@@ -277,8 +314,6 @@ export function notesManifestPlugin(): Plugin {
 				chunks: string[];
 		  }>
 		| undefined;
-	const loadedChunkIds = new Set<string>();
-
 	function getSnapshot() {
 		snapshot ??= collectNotes(notesRoot)
 			.then(async (notes) => ({
@@ -315,11 +350,7 @@ export function notesManifestPlugin(): Plugin {
 
 	function invalidateIndexes(server: ViteDevServer, file: string) {
 		snapshot = undefined;
-		const affected = [
-			RESOLVED_NOTES_MANIFEST_ID,
-			RESOLVED_NOTES_SEARCH_INDEX_ID,
-			...loadedChunkIds,
-		]
+		const affected = [RESOLVED_NOTES_MANIFEST_ID, RESOLVED_NOTES_SEARCH_INDEX_ID]
 			.map((id) => server.moduleGraph.getModuleById(id))
 			.filter((module) => module !== undefined);
 		if (isDraftPath(file)) {
@@ -337,11 +368,33 @@ export function notesManifestPlugin(): Plugin {
 		configResolved(config) {
 			notesRoot = path.resolve(config.root, NOTES_DIRECTORY);
 			isDevServer = config.command === "serve";
+			searchAssetBase = config.base + SEARCH_ASSET_PATH;
 		},
 		buildStart() {
 			snapshot = undefined;
 		},
 		configureServer(server) {
+			server.middlewares.use((request, response, next) => {
+				const url = request.url?.split("?", 1)[0] ?? "";
+				if (!url.startsWith(searchAssetBase)) return next();
+				const chunkName = /^(\d+)\.json$/.exec(url.slice(searchAssetBase.length));
+				if (request.method !== "GET" || !chunkName) return next();
+
+				void getSnapshot()
+					.then(({ chunks }) => {
+						const chunk = chunks[Number(chunkName[1])];
+						if (chunk === undefined) {
+							response.statusCode = 404;
+							response.end();
+							return;
+						}
+						response.setHeader("Content-Type", "application/json; charset=utf-8");
+						response.setHeader("Cache-Control", "no-store");
+						response.end(chunk);
+					})
+					.catch(next);
+			});
+
 			const refreshStructure = (file: string) => {
 				if (!isPublicNotePath(file) && !isDraftPath(file)) return;
 				invalidateIndexes(server, file);
@@ -353,14 +406,6 @@ export function notesManifestPlugin(): Plugin {
 		resolveId(id) {
 			if (id === NOTES_MANIFEST_ID) return RESOLVED_NOTES_MANIFEST_ID;
 			if (id === NOTES_SEARCH_INDEX_ID) return RESOLVED_NOTES_SEARCH_INDEX_ID;
-			if (
-				id.startsWith(NOTES_SEARCH_CHUNK_PREFIX) &&
-				/^\d+$/.test(id.slice(NOTES_SEARCH_CHUNK_PREFIX.length))
-			) {
-				const resolved = `\0${id}`;
-				loadedChunkIds.add(resolved);
-				return resolved;
-			}
 		},
 		async load(id, options) {
 			if (isDevServer && !options?.ssr && id === RESOLVED_NOTES_MANIFEST_ID) {
@@ -389,11 +434,9 @@ export function notesManifestPlugin(): Plugin {
 				const body = await prepareNoteBody(raw);
 				return `export default ${JSON.stringify(body)};`;
 			}
-			const isSearchChunk = id.startsWith(RESOLVED_NOTES_SEARCH_CHUNK_PREFIX);
 			if (
 				id !== RESOLVED_NOTES_MANIFEST_ID &&
-				id !== RESOLVED_NOTES_SEARCH_INDEX_ID &&
-				!isSearchChunk
+				id !== RESOLVED_NOTES_SEARCH_INDEX_ID
 			) {
 				return;
 			}
@@ -430,23 +473,28 @@ export function notesManifestPlugin(): Plugin {
 					export const noteBodyLoaders = { ${loaders.join(",\n")} };`;
 			}
 
-			if (isSearchChunk) {
-				const index = Number(
-					id.slice(RESOLVED_NOTES_SEARCH_CHUNK_PREFIX.length),
-				);
-				const chunk = chunks[index];
-				if (chunk === undefined)
-					throw new Error(`Unknown notes search chunk: ${id}`);
-				return `export default ${chunk};`;
+			if (options?.ssr) {
+				return `export default async () => [${chunks.join(",")}].flat();`;
 			}
 
-			const imports = chunks.map(
-				(_, index) =>
-					`import(${JSON.stringify(`${NOTES_SEARCH_CHUNK_PREFIX}${index}`)})`,
-			);
+			// Fetch data only when searching so a failed request can be retried.
+			const sources = chunks.map((source, index) => {
+				if (isDevServer) return JSON.stringify(`${searchAssetBase}${index}.json`);
+				const asset = this.emitFile({
+					type: "asset",
+					name: `notes-search-${index}.json`,
+					source,
+				});
+				return `import.meta.ROLLUP_FILE_URL_${asset}`;
+			});
 			return `export default async function loadSearchIndex() {
-				const chunks = await Promise.all([${imports.join(",")}]);
-				return chunks.flatMap((chunk) => chunk.default);
+				const urls = [${sources.join(",")}];
+				const chunks = await Promise.all(urls.map(async (url) => {
+					const response = await fetch(url);
+					if (!response.ok) throw new Error("Unable to load notes search data: " + response.status);
+					return response.json();
+				}));
+				return chunks.flat();
 			}`;
 		},
 		handleHotUpdate({ file, modules, server }) {

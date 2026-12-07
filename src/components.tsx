@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { useI18n } from "./i18n";
 import type { Section, Theme } from "./themes";
 
@@ -57,11 +57,13 @@ export function NavBar({
 	active,
 	onNavigate,
 	onPrefetch,
+	notesSearchRef,
 }: {
 	theme: Theme;
 	active: Section;
 	onNavigate: (s: Section) => void;
 	onPrefetch?: (s: Section) => void;
+	notesSearchRef?: Ref<HTMLDivElement>;
 }) {
 	const { t } = useI18n();
 	const links: { key: Section; label: string }[] = [
@@ -85,6 +87,9 @@ export function NavBar({
 				>
 					ETHAN C.
 				</span>
+				{active === "notes" && (
+					<div className="notes-nav-search-slot" ref={notesSearchRef} />
+				)}
 				<div
 					className="flex gap-1 overflow-x-auto ml-2 mr-24 items-center"
 					style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}

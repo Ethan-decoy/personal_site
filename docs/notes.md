@@ -21,9 +21,7 @@
 设有专题规范的书稿从各自的 `_guidelines/authoring.md` 进入，按任务查阅本书的约定。已刊目录和阅读顺序以各书总纲和下级索引为准。
 
 - [C++](../src/notes/cpp/_guidelines/authoring.md)
-- [Python](../src/notes/python/_guidelines/authoring.md)
 - [深度学习](../src/notes/deep-learning/_guidelines/authoring.md)
-- [高等数学](../src/notes/higher-mathematics/_guidelines/authoring.md)
 
 ## 验证
 

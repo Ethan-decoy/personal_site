@@ -1,22 +1,19 @@
 import {
 	type CSSProperties,
-	type ReactNode,
 	type MemoExoticComponent,
+	type ReactNode,
 	Suspense,
 	lazy,
 	memo,
 	useCallback,
 	useEffect,
+	useId,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
-	useSyncExternalStore,
 } from "react";
-import {
-	CodeReferenceProvider,
-	findCodeReferenceBlock,
-	scrollToCodeReferenceBlock,
-} from "../code-reference";
+import { createPortal } from "react-dom";
 import {
 	type BookOutlinePosition,
 	bookOutlineLabels,
@@ -27,67 +24,63 @@ import {
 	revealOutlineTarget,
 } from "../book-outline";
 import "../book-outline.css";
-import { LoadingIndicator, SectionTitle } from "../components";
+import {
+	CodeReferenceProvider,
+	findCodeReferenceBlock,
+	scrollToCodeReferenceBlock,
+} from "../code-reference";
+import { LoadingIndicator } from "../components";
 import { useI18n } from "../i18n";
 import { hiddenNoteTabPanel, revealNoteTab } from "../markdown-tabs";
-import { getNoteHeadings } from "../note-markdown";
-import { NoteOutline } from "../note-outline";
 import {
 	type NestedTreeNode,
 	type NoteContent,
 	type NoteLinkTarget,
-	type NoteSuggestion,
 	type SearchResult,
 	getInitialExpandedKeys,
-	getNoteNavigation,
 	getSidebarTree,
-	getSuggestions,
 	isDirectoryNode,
-	isNotesEmpty,
 	loadNote,
-	notesIndex,
 	resolveNoteHref as resolveCatalogNoteHref,
 	searchNotes,
 } from "../notes";
+import { type NoteLocation, noteHref } from "../notes/location";
 import {
 	revealFileInExpandedKeys,
 	toggleExpandedKey,
 } from "../notes/sidebar-state";
-import type { Section, Theme, ThemeMode } from "../themes";
+import { getPreferredScrollBehavior } from "../scroll-behavior";
+import type { Theme, ThemeMode } from "../themes";
 import { useNotePeek } from "../use-note-peek";
-import "./notes-reading.css";
+import NotesHome, { NotesSearch } from "./notes-home";
+import NotesSectionTools, { type SectionScroll } from "./notes-section-tools";
 
-const desktopLayoutQuery = "(min-width: 80rem)";
-function subscribeLayout(onChange: () => void) {
-	const media = window.matchMedia(desktopLayoutQuery);
-	media.addEventListener("change", onChange);
-	return () => media.removeEventListener("change", onChange);
-}
-const isDesktopLayout = () => window.matchMedia(desktopLayoutQuery).matches;
-const desktopServerLayout = () => true;
-
-function scrollToPageTop() {
-	window.scrollTo({
-		top: 0,
-		behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-			? "instant"
-			: "smooth",
-	});
-}
-
-/* ---- Reading Progress SliderTrack ---- */
-const NUM_SEGMENTS = 60;
-const SEGMENT_IDS = Array.from(
-	{ length: NUM_SEGMENTS },
-	(_, index) => `progress-segment-${index}`,
-);
 const sidebarTree = getSidebarTree();
+const HOME_TOPICS_STORAGE_KEY = "notes-home-expanded-topics";
 const SIDEBAR_BRANCH_TRANSITION_MS = 180;
 const SIDEBAR_BRANCH_UNMOUNT_BUFFER_MS = 80;
 type NoteRenderer = MemoExoticComponent<
 	typeof import("../notes-renderer").MarkdownPreview
 >;
 let noteRendererPromise: Promise<NoteRenderer> | undefined;
+
+function readExpandedHomeTopics(): Set<string> {
+	if (typeof window === "undefined") return new Set();
+
+	try {
+		const saved: unknown = JSON.parse(
+			window.localStorage.getItem(HOME_TOPICS_STORAGE_KEY) ?? "[]",
+		);
+		if (Array.isArray(saved)) {
+			return new Set(
+				saved.filter((key): key is string => typeof key === "string"),
+			);
+		}
+	} catch {
+		// Fall back to the collapsed state when the preference cannot be read.
+	}
+	return new Set();
+}
 
 function loadMarkdownRenderer(): Promise<NoteRenderer> {
 	noteRendererPromise ??= import("../notes-renderer")
@@ -111,129 +104,6 @@ function preloadNotePeek(file: string): Promise<void> {
 function preloadNoteReader(file: string): Promise<void> {
 	return Promise.all([loadNote(file), loadMarkdownRenderer()]).then(
 		() => undefined,
-	);
-}
-
-function SliderTrack({
-	progress,
-	accent,
-	accentLight,
-}: { progress: number; accent: string; accentLight: string }) {
-	const trackRef = useRef<HTMLDivElement>(null);
-	const [dragging, setDragging] = useState(false);
-
-	const scrollToRatio = useCallback(
-		(ratio: number) => {
-			const docHeight =
-				document.documentElement.scrollHeight - window.innerHeight;
-			window.scrollTo({
-				top: ratio * docHeight,
-				behavior: dragging ? "auto" : "smooth",
-			});
-		},
-		[dragging],
-	);
-
-	const handleStart = useCallback(
-		(clientY: number) => {
-			if (!trackRef.current) return;
-			const rect = trackRef.current.getBoundingClientRect();
-			const ratio = Math.max(
-				0,
-				Math.min((clientY - rect.top) / rect.height, 1),
-			);
-			scrollToRatio(ratio);
-			setDragging(true);
-		},
-		[scrollToRatio],
-	);
-
-	useEffect(() => {
-		if (!dragging) return;
-		const onMove = (e: MouseEvent) => {
-			e.preventDefault();
-			handleStart(e.clientY);
-		};
-		const onUp = () => setDragging(false);
-		window.addEventListener("mousemove", onMove, { passive: false });
-		window.addEventListener("mouseup", onUp);
-		return () => {
-			window.removeEventListener("mousemove", onMove);
-			window.removeEventListener("mouseup", onUp);
-		};
-	}, [dragging, handleStart]);
-
-	const currentIdx = Math.round((progress / 100) * (NUM_SEGMENTS - 1));
-
-	return (
-		<div
-			ref={trackRef}
-			className="flex flex-col items-center gap-[2px] cursor-pointer py-1"
-			onMouseDown={(e) => handleStart(e.clientY)}
-		>
-			{SEGMENT_IDS.map((segmentId, i) => {
-				const dist = Math.abs(i - currentIdx);
-				const isCurrent = i === currentIdx;
-				return (
-					<div
-						key={segmentId}
-						className="rounded-full transition-all duration-150 ease-out"
-						style={{
-							width: "16px",
-							height: "2px",
-							backgroundColor: accent,
-							opacity: isCurrent ? 1 : Math.max(0.08, 1 - dist * 0.18),
-							boxShadow: isCurrent ? `0 0 0 3px ${accentLight}` : "none",
-						}}
-					/>
-				);
-			})}
-		</div>
-	);
-}
-
-function ReadingPosition({
-	theme,
-	showTrack,
-}: { theme: Theme; showTrack: boolean }) {
-	const { t } = useI18n();
-	const [showTop, setShowTop] = useState(false);
-	const [progress, setProgress] = useState(0);
-	useEffect(() => {
-		function update() {
-			setShowTop(window.scrollY > 300);
-			if (showTrack) {
-				const distance =
-					document.documentElement.scrollHeight - window.innerHeight;
-				setProgress(
-					distance > 0 ? Math.min(100, (window.scrollY / distance) * 100) : 0,
-				);
-			}
-		}
-		update();
-		window.addEventListener("scroll", update, { passive: true });
-		window.addEventListener("resize", update);
-		return () => {
-			window.removeEventListener("scroll", update);
-			window.removeEventListener("resize", update);
-		};
-	}, [showTrack]);
-	return (
-		<div className="notes-position" data-show-track={showTrack || undefined}>
-			{showTrack && (
-				<SliderTrack
-					progress={progress}
-					accent={theme.accent}
-					accentLight={theme.accentLight}
-				/>
-			)}
-			{showTop && (
-				<button type="button" onClick={scrollToPageTop}>
-					<span aria-hidden="true">↑ </span>
-					{t("notes.top")}
-				</button>
-			)}
-		</div>
 	);
 }
 
@@ -324,6 +194,7 @@ function CollapsibleBranch({
 /* ---- Recursive Sidebar Node ---- */
 function SidebarNode({
 	node,
+	bookRoot = false,
 	theme,
 	depth,
 	expandedKeys,
@@ -334,6 +205,7 @@ function SidebarNode({
 	onPrefetch,
 }: {
 	node: NestedTreeNode;
+	bookRoot?: boolean;
 	theme: Theme;
 	depth: number;
 	expandedKeys: Set<string>;
@@ -343,8 +215,7 @@ function SidebarNode({
 	onOpen: (file: string) => void;
 	onPrefetch: (file: string) => void;
 }) {
-	const [hoveredFile, setHoveredFile] = useState<string | null>(null);
-	const expanded = expandedKeys.has(node.key);
+	const expanded = bookRoot || expandedKeys.has(node.key);
 	const nodeIndent = depth === 0 ? 0 : node.sidebarAfter === undefined ? 8 : 16;
 
 	const hasChildren = node.children.length > 0;
@@ -352,107 +223,98 @@ function SidebarNode({
 	const selectedIndex =
 		node.indexFile !== null && node.indexFile === highlightedFile;
 	const pendingIndex = pendingFile !== null && node.indexFile === pendingFile;
-	const branchId = `notes-branch-${encodeURIComponent(node.key)
-		.replace(/%/g, "")
-		.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+	const branchId = useId();
 
 	return (
 		<div style={{ marginLeft: nodeIndent }}>
-			<div
-				className="group flex w-full items-center rounded-lg transition-colors duration-150"
-				style={{
-					backgroundColor: selectedIndex ? theme.accentLight : "transparent",
-				}}
-				onMouseEnter={(event) => {
-					if (!selectedIndex) {
-						event.currentTarget.style.backgroundColor = `${theme.accentLight}60`;
-					}
-				}}
-				onMouseLeave={(event) => {
-					if (!selectedIndex)
-						event.currentTarget.style.backgroundColor = "transparent";
-				}}
-			>
-				<button
-					type="button"
-					className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left"
-					aria-expanded={hasChildren ? expanded : undefined}
-					aria-controls={hasChildren ? branchId : undefined}
-					aria-busy={!hasChildren && pendingIndex ? true : undefined}
-					onPointerEnter={() => {
-						if (!hasChildren && node.indexFile) onPrefetch(node.indexFile);
-					}}
-					onFocus={() => {
-						if (!hasChildren && node.indexFile) onPrefetch(node.indexFile);
-					}}
-					onClick={() => {
-						if (hasChildren) onToggle(node.key);
-						else if (node.indexFile) onOpen(node.indexFile);
-					}}
+			{!bookRoot && (
+				<div
+					className="notes-sidebar-row flex w-full items-center"
+					data-active={selectedIndex || undefined}
 				>
-					<svg
-						aria-hidden="true"
-						className="notes-sidebar-chevron h-2.5 w-2.5 shrink-0 transition-transform duration-150 ease-out"
-						style={{
-							transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-							color: theme.accent,
-							opacity: hasChildren ? 1 : 0.15,
-						}}
-						viewBox="0 0 16 16"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.5"
-					>
-						<path d="M6 4l4 4-4 4" />
-					</svg>
-					<span
-						className={`truncate text-xs ${depth === 0 ? "font-semibold" : "font-medium"}`}
-						style={{ color: theme.text }}
-					>
-						{node.title}
-					</span>
-					<span
-						className="ml-auto text-[10px] tabular-nums"
-						style={{ color: theme.textSec, opacity: 0.45 }}
-					>
-						{node.noteCount}
-					</span>
-				</button>
-				{node.indexFile && (
 					<button
 						type="button"
-						aria-label={`打开“${node.title}”分类概览`}
-						title="打开分类概览"
-						aria-busy={pendingIndex || undefined}
-						aria-current={node.indexFile === selectedFile ? "page" : undefined}
-						className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-50 transition-opacity duration-150 hover:opacity-100"
-						style={{
-							color: theme.accent,
-							opacity: selectedIndex ? 1 : undefined,
+						className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left"
+						aria-expanded={hasChildren ? expanded : undefined}
+						aria-controls={hasChildren ? branchId : undefined}
+						aria-busy={!hasChildren && pendingIndex ? true : undefined}
+						onPointerEnter={() => {
+							if (!hasChildren && node.indexFile) onPrefetch(node.indexFile);
 						}}
-						onPointerEnter={() => onPrefetch(node.indexFile as string)}
-						onFocus={() => onPrefetch(node.indexFile as string)}
-						onTouchStart={() => onPrefetch(node.indexFile as string)}
-						onClick={() => onOpen(node.indexFile as string)}
+						onFocus={() => {
+							if (!hasChildren && node.indexFile) onPrefetch(node.indexFile);
+						}}
+						onClick={() => {
+							if (hasChildren) onToggle(node.key);
+							else if (node.indexFile) onOpen(node.indexFile);
+						}}
 					>
 						<svg
 							aria-hidden="true"
-							className="h-3 w-3"
+							className="notes-sidebar-chevron h-2.5 w-2.5 shrink-0 transition-transform duration-150 ease-out"
+							style={{
+								transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
+								color: theme.accent,
+								opacity: hasChildren ? 1 : 0.15,
+							}}
 							viewBox="0 0 16 16"
 							fill="none"
 							stroke="currentColor"
-							strokeWidth="1.25"
+							strokeWidth="1.5"
 						>
-							<rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1.25" />
-							<path d="M5.75 5.5h4.5M5.75 8h4.5M5.75 10.5h2.75" />
+							<path d="M6 4l4 4-4 4" />
 						</svg>
+						<span
+							className={`truncate ${depth === 0 ? "font-semibold" : "font-medium"}`}
+							style={{ color: theme.text }}
+						>
+							{node.title}
+						</span>
+						<span
+							className="ml-auto text-[10px] tabular-nums"
+							style={{ color: theme.textSec, opacity: 0.45 }}
+						>
+							{node.noteCount}
+						</span>
 					</button>
-				)}
-			</div>
+					{node.indexFile && (
+						<button
+							type="button"
+							aria-label={`打开“${node.title}”分类概览`}
+							title="打开分类概览"
+							aria-busy={pendingIndex || undefined}
+							aria-current={
+								node.indexFile === selectedFile ? "page" : undefined
+							}
+							className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-50 transition-opacity duration-150 hover:opacity-100"
+							style={{
+								color: theme.accent,
+								opacity: selectedIndex ? 1 : undefined,
+							}}
+							onPointerEnter={() => onPrefetch(node.indexFile as string)}
+							onFocus={() => onPrefetch(node.indexFile as string)}
+							onTouchStart={() => onPrefetch(node.indexFile as string)}
+							onClick={() => onOpen(node.indexFile as string)}
+						>
+							<svg
+								aria-hidden="true"
+								className="h-3 w-3"
+								viewBox="0 0 16 16"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.25"
+							>
+								<rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1.25" />
+								<path d="M5.75 5.5h4.5M5.75 8h4.5M5.75 10.5h2.75" />
+							</svg>
+						</button>
+					)}
+				</div>
+			)}
 			{hasChildren && (
 				<CollapsibleBranch expanded={expanded} id={branchId}>
 					<div
-						className="ml-2 border-l pl-1"
+						className={bookRoot ? undefined : "ml-2 border-l pl-1"}
 						style={{ borderColor: theme.border }}
 					>
 						{node.children.map((child) =>
@@ -461,7 +323,7 @@ function SidebarNode({
 									key={child.key}
 									node={child}
 									theme={theme}
-									depth={depth + 1}
+									depth={bookRoot ? 0 : depth + 1}
 									expandedKeys={expandedKeys}
 									onToggle={onToggle}
 									selectedFile={selectedFile}
@@ -477,27 +339,12 @@ function SidebarNode({
 									aria-current={
 										selectedFile === child.file ? "page" : undefined
 									}
-									className="w-full rounded-r py-1 pl-3 pr-2 text-left text-xs leading-5 transition-colors duration-150 aria-busy:transition-none"
-									style={{
-										backgroundColor:
-											highlightedFile === child.file
-												? theme.accentLight
-												: hoveredFile === child.file
-													? `${theme.accentLight}60`
-													: "transparent",
-										color:
-											highlightedFile === child.file
-												? theme.text
-												: theme.textSec,
-									}}
+									className="notes-sidebar-row w-full py-1.5 pl-3 pr-2 text-left leading-5"
+									data-active={highlightedFile === child.file || undefined}
 									onClick={() => onOpen(child.file)}
-									onPointerEnter={() => {
-										onPrefetch(child.file);
-										setHoveredFile(child.file);
-									}}
+									onPointerEnter={() => onPrefetch(child.file)}
 									onFocus={() => onPrefetch(child.file)}
 									onTouchStart={() => onPrefetch(child.file)}
-									onMouseLeave={() => setHoveredFile(null)}
 								>
 									{child.title}
 								</button>
@@ -511,163 +358,31 @@ function SidebarNode({
 }
 
 export function SidebarCatalog({
+	book,
 	theme,
-	searchQuery,
-	searchFocused,
-	suggestions,
-	searchResults,
-	searchLoading,
 	expandedKeys,
 	selectedFile,
 	pendingFile = null,
-	onSearchQueryChange,
-	onSearchFocusedChange,
 	onToggle,
 	onOpen,
 	onPrefetch,
 }: {
+	book?: NestedTreeNode;
 	theme: Theme;
-	searchQuery: string;
-	searchFocused: boolean;
-	suggestions: NoteSuggestion[];
-	searchResults: SearchResult[];
-	searchLoading: boolean;
 	expandedKeys: Set<string>;
 	selectedFile: string | null;
 	pendingFile?: string | null;
-	onSearchQueryChange: (query: string) => void;
-	onSearchFocusedChange: (focused: boolean) => void;
 	onToggle: (key: string) => void;
-	onOpen: (file: string, options?: { query?: string }) => void;
+	onOpen: (file: string) => void;
 	onPrefetch: (file: string) => void;
 }) {
-	const mergedSearchItems: (NoteSuggestion & { category?: string })[] = [
-		...searchResults,
-		...suggestions.filter(
-			(suggestion) =>
-				!searchResults.some((result) => result.file === suggestion.file),
-		),
-	];
-	const showSearchResults = searchFocused && Boolean(searchQuery.trim());
-
 	return (
 		<>
-			<div
-				data-notes-search-header="true"
-				className="notes-sidebar-search-header -mx-1 px-1 pb-3 motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-out"
-				style={{ backgroundColor: theme.bg }}
-			>
-				<div
-					className="relative"
-					onFocus={() => onSearchFocusedChange(true)}
-					onBlur={(event) => {
-						if (event.currentTarget.contains(event.relatedTarget)) return;
-						window.setTimeout(() => {
-							if (
-								!document.activeElement?.closest("[data-notes-search-header]")
-							) {
-								onSearchFocusedChange(false);
-							}
-						}, 200);
-					}}
-				>
-					<input
-						type="search"
-						aria-label="搜索笔记"
-						placeholder="搜索笔记..."
-						className="w-full rounded-xl px-3 py-2 text-sm outline-none motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-out"
-						style={{
-							backgroundColor: theme.bgDeep,
-							border: `1px solid ${searchFocused ? theme.accent : theme.border}`,
-							color: theme.text,
-						}}
-						value={searchQuery}
-						onChange={(event) => onSearchQueryChange(event.target.value)}
-					/>
-					{showSearchResults && (
-						<div
-							data-notes-search-results="combined"
-							className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xl"
-							style={{
-								backgroundColor: theme.bgDeep,
-								border: `1px solid ${theme.border}`,
-								boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-							}}
-						>
-							<p
-								className="px-3 pb-1 pt-2 text-[10px] uppercase tracking-wider"
-								style={{ color: theme.textSec, opacity: 0.5 }}
-							>
-								{searchLoading
-									? "搜索中…"
-									: `${mergedSearchItems.length} 条结果`}
-							</p>
-							{mergedSearchItems.length > 0 ? (
-								<ul
-									key={searchQuery}
-									aria-label="搜索结果"
-									className="max-h-[min(24rem,50dvh)] overflow-y-auto overscroll-y-contain"
-								>
-									{mergedSearchItems.map((result, index) => (
-										<li key={result.file}>
-											<button
-												type="button"
-												data-notes-search-result={result.file}
-												className="block w-full px-3 py-2 text-left transition-colors duration-100"
-												style={{
-													backgroundColor:
-														index === 0 ? theme.accentLight : "transparent",
-													color: theme.textSec,
-												}}
-												onPointerEnter={() => onPrefetch(result.file)}
-												onFocus={() => onPrefetch(result.file)}
-												onTouchStart={() => onPrefetch(result.file)}
-												onClick={() =>
-													onOpen(result.file, { query: searchQuery })
-												}
-												onMouseEnter={(event) => {
-													event.currentTarget.style.backgroundColor =
-														theme.accentLight;
-												}}
-												onMouseLeave={(event) => {
-													event.currentTarget.style.backgroundColor =
-														"transparent";
-												}}
-											>
-												<span className="block text-sm">{result.title}</span>
-												{result.category && (
-													<span className="block truncate text-[10px] opacity-50">
-														{result.category}
-													</span>
-												)}
-											</button>
-										</li>
-									))}
-								</ul>
-							) : searchLoading ? (
-								<p
-									className="px-3 pb-3 text-xs"
-									style={{ color: theme.textSec }}
-								>
-									正在准备全文索引
-								</p>
-							) : (
-								<p
-									className="px-3 pb-3 text-xs"
-									style={{ color: theme.textSec }}
-								>
-									没有匹配的笔记
-								</p>
-							)}
-						</div>
-					)}
-				</div>
-			</div>
-
-			{sidebarTree.map((node) => (
+			{(book ? [book] : sidebarTree).map((node) => (
 				<SidebarNode
 					key={node.key}
 					node={node}
+					bookRoot={Boolean(book)}
 					theme={theme}
 					depth={0}
 					expandedKeys={expandedKeys}
@@ -683,51 +398,191 @@ export function SidebarCatalog({
 }
 
 type ReadingPosition = {
-	file: string;
-	scrollY: number;
+	location: NoteLocation;
+	offsetFromReaderTop: number;
 	outline?: BookOutlinePosition;
+	sectionAnchor?: string;
 };
+
+type ReadingDirection = "back" | "forward";
+type ReaderPanel = "notes-book-catalog" | "notes-section-outline";
+const emptyReadingHistory: Record<ReadingDirection, ReadingPosition[]> = {
+	back: [],
+	forward: [],
+};
+
+type OpenNoteOptions = {
+	anchor?: string | null;
+	recordPosition?: boolean;
+	fromSectionOutline?: boolean;
+	codeIndex?: number;
+	query?: string;
+	historyMove?: { direction: ReadingDirection; target: ReadingPosition };
+	focusReader?: boolean;
+};
+
+function requestedSection(location: NoteLocation, options: OpenNoteOptions) {
+	if (options.historyMove) return options.historyMove.target.sectionAnchor ?? null;
+	return options.codeIndex === undefined ? location.anchor : null;
+}
+
+function sectionScrollTop(heading: Element) {
+	const bounds = heading.getBoundingClientRect();
+	const opening = heading.nextElementSibling?.getBoundingClientRect();
+	const openingBottom = opening
+		? Math.max(bounds.bottom, Math.min(opening.bottom, opening.top + 64))
+		: bounds.bottom;
+	const readingTop =
+		Number.parseFloat(getComputedStyle(heading).scrollMarginTop) || 0;
+	const current = window.scrollY;
+	const viewport = window.innerHeight;
+	if (bounds.top >= readingTop - 1 && openingBottom <= viewport) return current;
+	const maxScroll = (document.scrollingElement?.scrollHeight ?? viewport) - viewport;
+	return Math.max(0, Math.min(maxScroll, current + bounds.top - readingTop));
+}
+
+function scrollToNoteSection(
+	heading: Element,
+	content: HTMLElement,
+	selection: SectionScroll,
+	isCurrent: () => boolean,
+) {
+	const start = selection.scrollY;
+	const target = sectionScrollTop(heading);
+	const distance = Math.abs(target - start);
+	const viewport = window.innerHeight;
+	const distant = distance > viewport;
+	const animate = getPreferredScrollBehavior() === "smooth";
+	let frame = 0;
+	let headingArrival: Animation | undefined;
+	let contentArrival: Animation | undefined;
+
+	const move = (top: number) => {
+		window.scrollTo({ top, behavior: "instant" });
+		// The outline follows scroll changes from outside this transition.
+		selection.scrollY = window.scrollY;
+	};
+	const highlightHeading = () => {
+		const style = getComputedStyle(heading);
+		const accent = style.getPropertyValue("--reader-tool-accent");
+		headingArrival = heading.animate(
+			[{ color: accent }, { color: style.color }],
+			{ duration: 320, easing: "ease-out" },
+		);
+	};
+
+	if (animate && distance > 1 && !distant) {
+		const duration = 180 + 60 * (distance / viewport);
+		const started = performance.now();
+		const tick = (now: number) => {
+			if (!isCurrent() || Math.abs(window.scrollY - selection.scrollY) > 1) return;
+			const progress = Math.min(1, Math.max(0, (now - started) / duration));
+			const eased = 1 - (1 - progress) ** 3;
+			move(start + (target - start) * eased);
+			if (progress < 1) frame = requestAnimationFrame(tick);
+			else highlightHeading();
+		};
+		frame = requestAnimationFrame(tick);
+	} else {
+		if (distance > 1) move(target);
+		if (animate) {
+			if (distant) {
+				contentArrival = content.animate([{ opacity: 0.76 }, { opacity: 1 }], {
+					duration: 160,
+					easing: "ease-out",
+				});
+			}
+			highlightHeading();
+		}
+	}
+
+	return () => {
+		cancelAnimationFrame(frame);
+		headingArrival?.cancel();
+		contentArrival?.cancel();
+	};
+}
+
+function findSearchHit(content: HTMLElement, query: string) {
+	const term = query.trim().toLowerCase();
+	if (!term) return null;
+
+	const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+	let hiddenMatch: HTMLElement | null = null;
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		const parent = node.parentElement;
+		if (
+			!parent ||
+			parent.closest('[aria-hidden="true"]') ||
+			!node.textContent?.toLowerCase().includes(term)
+		)
+			continue;
+		if (
+			!hiddenNoteTabPanel(parent) &&
+			!hiddenOutlineContent(parent) &&
+			!parent.closest(".markdown-answer:not([open])")
+		) {
+			return parent;
+		}
+		hiddenMatch ??= parent;
+	}
+	return hiddenMatch;
+}
 
 export default function NotesPage({
 	theme,
 	mode,
-}: { theme: Theme; onNavigate: (s: Section) => void; mode?: ThemeMode }) {
+	location,
+	searchMount,
+	onLocationChange,
+}: {
+	theme: Theme;
+	mode?: ThemeMode;
+	location: NoteLocation | null;
+	searchMount?: HTMLDivElement | null;
+	onLocationChange: (location: NoteLocation | null) => void;
+}) {
 	const { t, locale } = useI18n();
 	const [expandedKeys, setExpandedKeys] = useState<Set<string>>(
 		getInitialExpandedKeys,
 	);
-	const desktop = useSyncExternalStore(
-		subscribeLayout,
-		isDesktopLayout,
-		desktopServerLayout,
+	const [expandedHomeTopics, setExpandedHomeTopics] = useState(
+		readExpandedHomeTopics,
 	);
-	const [catalogCollapsed, setCatalogCollapsed] = useState(false);
-	const [panel, setPanel] = useState<"catalog" | "outline" | null>(null);
-	const toolbarRef = useRef<HTMLDivElement>(null);
-	const contentRef = useRef<HTMLDivElement>(null);
+	const [openReaderPanel, setOpenReaderPanel] = useState<ReaderPanel | null>(
+		null,
+	);
 	const [reading, setReading] = useState<{
 		note: NoteContent;
 		Renderer: NoteRenderer;
-		outline?: BookOutlinePosition;
+		location: NoteLocation;
+		options: OpenNoteOptions;
 	} | null>(null);
 	const selectedNote = reading?.note ?? null;
-	const headings = useMemo(
-		() => (selectedNote ? getNoteHeadings(selectedNote.documentTree) : []),
-		[selectedNote],
+	const selectedNoteFile = selectedNote?.file ?? null;
+	const currentBook = sidebarTree.find((node) =>
+		selectedNoteFile?.startsWith(`./${node.key}/`),
 	);
-	const navigation = useMemo(
-		() => (selectedNote ? getNoteNavigation(selectedNote.file) : null),
-		[selectedNote],
+	const book =
+		currentBook?.indexFile === selectedNoteFile ? currentBook : undefined;
+	const readerRef = useRef<HTMLDivElement>(null);
+	const sectionScroll = useRef<SectionScroll | null>(null);
+	const currentReadingLocation = useRef<NoteLocation | null>(null);
+	const returningToNotesHome = useRef(false);
+	const requestedOpen = useRef<{
+		location: NoteLocation;
+		options: OpenNoteOptions;
+	} | null>(null);
+	const [failedLocation, setFailedLocation] = useState<NoteLocation | null>(
+		null,
 	);
-	const currentNoteFile = useRef<string | null>(null);
-	const noteRequestRef = useRef(0);
-	const [pendingFile, setPendingFile] = useState<string | null>(null);
+	const noteLoadFailed = Boolean(location && location === failedLocation);
+	const pendingFile =
+		location && location !== reading?.location && !noteLoadFailed
+			? location.file
+			: null;
 	const noteLoading = pendingFile !== null;
-
-	useEffect(() => {
-		void loadMarkdownRenderer().catch(() => undefined);
-	}, []);
-	const [readingHistory, setReadingHistory] = useState<ReadingPosition[]>([]);
+	const [readingHistory, setReadingHistory] = useState(emptyReadingHistory);
 	const {
 		peek,
 		openPeek,
@@ -739,53 +594,28 @@ export default function NotesPage({
 		onNoteLinkFocus,
 		onNoteLinkBlur,
 	} = useNotePeek(selectedNote?.file ?? null, preloadNotePeek);
-	const backToSource = readingHistory[readingHistory.length - 1];
-	const backToOutline = Boolean(backToSource?.outline);
-	const returnLabel = backToOutline
-		? t("notes.readingBackToOutline")
-		: "返回原阅读位置";
-
 	useEffect(() => {
-		currentNoteFile.current = selectedNote?.file ?? null;
-	}, [reading, selectedNote]);
+		void loadMarkdownRenderer().catch(() => undefined);
+	}, []);
+
 	const [searchQuery, setSearchQuery] = useState("");
 	const [searchFocused, setSearchFocused] = useState(false);
 	const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
 	const [searchLoading, setSearchLoading] = useState(false);
+	const [searchFailed, setSearchFailed] = useState(false);
+	const [searchAttempt, setSearchAttempt] = useState(0);
+	const retrySearch = () => setSearchAttempt((attempt) => attempt + 1);
 
-	useEffect(() => {
-		if (!panel) return;
-		if (desktop) {
-			setPanel(null);
-			return;
-		}
-		const outside = (event: PointerEvent) => {
-			if (!toolbarRef.current?.contains(event.target as Node)) setPanel(null);
-		};
-		const escape = (event: KeyboardEvent) => {
-			if (event.key !== "Escape") return;
-			setPanel(null);
-			toolbarRef.current
-				?.querySelector<HTMLButtonElement>(`[data-toggle="${panel}"]`)
-				?.focus();
-		};
-		document.addEventListener("pointerdown", outside);
-		document.addEventListener("keydown", escape);
-		return () => {
-			document.removeEventListener("pointerdown", outside);
-			document.removeEventListener("keydown", escape);
-		};
-	}, [panel, desktop]);
-
+	// biome-ignore lint/correctness/useExhaustiveDependencies: retry runs the same full-text query again.
 	useEffect(() => {
 		let cancelled = false;
+		setSearchFailed(false);
+		setSearchResults([]);
 		if (!searchQuery.trim()) {
-			setSearchResults([]);
 			setSearchLoading(false);
 			return;
 		}
 
-		setSearchResults([]);
 		setSearchLoading(true);
 		const timer = window.setTimeout(() => {
 			void searchNotes(searchQuery)
@@ -793,7 +623,7 @@ export default function NotesPage({
 					if (!cancelled) setSearchResults(results);
 				})
 				.catch(() => {
-					if (!cancelled) setSearchResults([]);
+					if (!cancelled) setSearchFailed(true);
 				})
 				.finally(() => {
 					if (!cancelled) setSearchLoading(false);
@@ -804,179 +634,270 @@ export default function NotesPage({
 			cancelled = true;
 			window.clearTimeout(timer);
 		};
-	}, [searchQuery]);
-
-	const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
-	const [pendingCodeIndex, setPendingCodeIndex] = useState<number | null>(null);
+	}, [searchQuery, searchAttempt]);
 
 	useEffect(() => {
-		if (!pendingAnchor) return;
-		const content = document.querySelector("[data-note-content]");
-		const el = Array.from(content?.querySelectorAll("[id]") ?? []).find(
-			(element) => element.id === pendingAnchor,
+		if (!openReaderPanel) return;
+		const panel = document.getElementById(openReaderPanel);
+		const trigger = document.querySelector<HTMLButtonElement>(
+			`button[aria-controls="${openReaderPanel}"]`,
 		);
-		if (el) {
-			revealOutlineTarget(el);
-			revealNoteTab(el, () =>
-				el.scrollIntoView({ behavior: "instant", block: "start" }),
-			);
-			setPendingAnchor(null);
-			return;
-		}
-		// pendingAnchor is a search query — find text in rendered content
-		const timer = setTimeout(() => {
-			const content = document.querySelector("[data-note-content]");
-			if (!content) {
-				setPendingAnchor(null);
+		const dismissOutside = ({ target }: Event) => {
+			if (
+				target instanceof Node &&
+				!panel?.contains(target) &&
+				!trigger?.contains(target)
+			)
+				setOpenReaderPanel(null);
+		};
+		const dismissOnEscape = (event: KeyboardEvent) => {
+			if (event.key !== "Escape" || event.isComposing || event.defaultPrevented)
 				return;
-			}
-			const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
-			const query = pendingAnchor.toLowerCase();
-			let match: HTMLElement | null = null;
-			let node = walker.nextNode();
-			while (node) {
-				const parent = node.parentElement;
-				if (
-					parent &&
-					!parent.closest('[aria-hidden="true"]') &&
-					node.textContent?.toLowerCase().includes(query)
-				) {
-					match ??= parent;
-					if (!hiddenNoteTabPanel(parent) && !hiddenOutlineContent(parent)) {
-						match = parent;
-						break;
-					}
-				}
-				node = walker.nextNode();
-			}
-			if (match) {
-				const target = match;
-				revealOutlineTarget(target);
-				revealNoteTab(target, () =>
-					target.scrollIntoView({ behavior: "smooth", block: "center" }),
-				);
-			}
-			setPendingAnchor(null);
-		}, 100);
-		return () => clearTimeout(timer);
-	}, [pendingAnchor]);
-
-	useEffect(() => {
-		if (pendingCodeIndex === null || !selectedNote) return;
-		const element = findCodeReferenceBlock(selectedNote.file, pendingCodeIndex);
-		if (!element) return;
-		scrollToCodeReferenceBlock(element, "instant");
-		setPendingCodeIndex(null);
-	}, [pendingCodeIndex, selectedNote]);
+			setOpenReaderPanel(null);
+			trigger?.focus({ preventScroll: true });
+		};
+		document.addEventListener("pointerdown", dismissOutside);
+		document.addEventListener("focusin", dismissOutside);
+		document.addEventListener("keydown", dismissOnEscape);
+		return () => {
+			document.removeEventListener("pointerdown", dismissOutside);
+			document.removeEventListener("focusin", dismissOutside);
+			document.removeEventListener("keydown", dismissOnEscape);
+		};
+	}, [openReaderPanel]);
 
 	const toggleKey = useCallback((key: string) => {
 		setExpandedKeys((previous) => toggleExpandedKey(previous, key));
 	}, []);
 
-	const openNote = useCallback(
-		(
-			file: string,
-			options: {
-				anchor?: string | null;
-				codeIndex?: number;
-				query?: string;
-				rememberSource?: boolean;
-				restoreScrollY?: number;
-				restoreOutline?: BookOutlinePosition;
-				syncSidebar?: boolean;
-				focusReading?: boolean;
-			} = {},
-		) => {
-			const requestId = ++noteRequestRef.current;
-			const sourceFile = currentNoteFile.current;
-			const sourceScrollY = window.scrollY;
-			const sourceOutline = options.rememberSource
-				? outlinePosition(contentRef.current)
-				: undefined;
-			setPendingFile(file);
-			setSearchFocused(false);
-			closePeek();
-			setPendingAnchor(null);
-			setPendingCodeIndex(null);
+	const toggleHomeTopic = (key: string) => {
+		const next = toggleExpandedKey(expandedHomeTopics, key);
+		setExpandedHomeTopics(next);
+		try {
+			window.localStorage.setItem(
+				HOME_TOPICS_STORAGE_KEY,
+				JSON.stringify([...next]),
+			);
+		} catch {
+			// Keep the in-memory selection when storage is unavailable.
+		}
+	};
 
-			void Promise.all([loadNote(file), loadMarkdownRenderer()])
-				.then(([note, Renderer]) => {
-					if (requestId !== noteRequestRef.current || !note) return;
+	useEffect(() => {
+		setFailedLocation(null);
+		closePeek();
+		setSearchFocused(false);
 
-					if (options.restoreScrollY !== undefined) {
-						setReadingHistory((previous) => previous.slice(0, -1));
-					} else if (options.rememberSource && sourceFile) {
-						setReadingHistory((previous) => [
+		if (!location) {
+			if (currentReadingLocation.current) setSearchQuery("");
+			currentReadingLocation.current = null;
+			sectionScroll.current = null;
+			setReading(null);
+			setReadingHistory(emptyReadingHistory);
+			setOpenReaderPanel(null);
+			return;
+		}
+
+		const requested =
+			requestedOpen.current?.location === location
+				? requestedOpen.current
+				: null;
+		const options = requested?.options ?? {};
+		const sourceLocation = currentReadingLocation.current;
+		const sourceReader = readerRef.current;
+		const source = sourceLocation &&
+			sourceReader && {
+				location: sourceLocation,
+				offsetFromReaderTop: -sourceReader.getBoundingClientRect().top,
+				outline: outlinePosition(sourceReader),
+				sectionAnchor: sectionScroll.current?.location === sourceLocation
+					? sectionScroll.current.anchor
+					: undefined,
+			};
+		let cancelled = false;
+		const isCurrent = () =>
+			!cancelled && (!requested || requestedOpen.current === requested);
+
+		void Promise.all([loadNote(location.file), loadMarkdownRenderer()])
+			.then(([note, Renderer]) => {
+				if (!isCurrent()) return;
+				if (!note) {
+					onLocationChange(null);
+					return;
+				}
+
+				if (source) {
+					const { historyMove } = options;
+					if (historyMove) {
+						const { direction } = historyMove;
+						const opposite = direction === "back" ? "forward" : "back";
+						setReadingHistory((previous) => ({
 							...previous,
-							{
-								file: sourceFile,
-								scrollY: sourceScrollY,
-								outline: sourceOutline,
-							},
-						]);
-					} else {
-						setReadingHistory([]);
+							[direction]: previous[direction].slice(0, -1),
+							[opposite]: [...previous[opposite], source],
+						}));
+					} else if (
+						source.location.file !== location.file ||
+						source.location.anchor !== location.anchor ||
+						options.recordPosition ||
+						options.codeIndex !== undefined ||
+						options.query
+					) {
+						setReadingHistory((previous) => ({
+							back: [...previous.back, source],
+							forward: [],
+						}));
 					}
+				}
 
-					setReading({
-						note,
-						Renderer,
-						outline: options.restoreOutline,
-					});
-					setPanel(null);
-					setSearchQuery("");
-					if (options.focusReading) {
-						requestAnimationFrame(() => {
-							if (requestId === noteRequestRef.current)
-								contentRef.current?.focus({ preventScroll: true });
-						});
-					}
-					if (file !== "./wiki.md" && options.syncSidebar !== false) {
-						setExpandedKeys((previous) =>
-							revealFileInExpandedKeys(previous, file),
-						);
-					}
+				currentReadingLocation.current = location;
+				setReading({ note, Renderer, location, options });
+				setOpenReaderPanel(null);
+				setSearchQuery("");
+				setExpandedKeys((previous) =>
+					revealFileInExpandedKeys(previous, note.file),
+				);
+			})
+			.catch(() => {
+				if (isCurrent()) setFailedLocation(location);
+			});
 
-					if (options.codeIndex !== undefined) {
-						setPendingCodeIndex(options.codeIndex);
-						return;
-					}
+		return () => {
+			cancelled = true;
+		};
+	}, [location, closePeek, onLocationChange]);
 
-					const pendingTarget = options.anchor || options.query || null;
-					if (pendingTarget) {
-						setPendingAnchor(pendingTarget);
-						return;
-					}
+	useLayoutEffect(() => {
+		const content = readerRef.current;
+		if (!reading || !content) return;
+		const { note, location, options } = reading;
+		const sectionAnchor = requestedSection(location, options);
+		sectionScroll.current = null;
+		const rememberSectionScroll = () => {
+			if (!sectionAnchor) return null;
+			const selection = {
+				location,
+				anchor: sectionAnchor,
+				scrollY: window.scrollY,
+			};
+			sectionScroll.current = selection;
+			return selection;
+		};
 
-					if (options.restoreScrollY !== undefined) {
-						requestAnimationFrame(() => {
-							if (contentRef.current) {
-								restoreOutlinePosition(
-									contentRef.current,
-									options.restoreOutline,
-								);
-							}
-							window.scrollTo({
-								top: options.restoreScrollY,
-								behavior: "instant",
-							});
-						});
-						return;
-					}
+		if (options.focusReader) content.focus({ preventScroll: true });
+		const restore = options.historyMove?.target;
+		if (restore) {
+			restoreOutlinePosition(content, restore.outline);
+			const readerTop = window.scrollY + content.getBoundingClientRect().top;
+			window.scrollTo({
+				top: readerTop + restore.offsetFromReaderTop,
+				behavior: "instant",
+			});
+			rememberSectionScroll();
+			return;
+		}
+		if (options.codeIndex !== undefined) {
+			const block = findCodeReferenceBlock(note.file, options.codeIndex);
+			if (block) {
+				scrollToCodeReferenceBlock(block, "instant");
+				return;
+			}
+		}
 
-					window.scrollTo({ top: 0, behavior: "instant" });
-				})
-				.catch(() => undefined)
-				.finally(() => {
-					if (requestId === noteRequestRef.current) setPendingFile(null);
-				});
+		const target = location.anchor
+			? Array.from(content.querySelectorAll("[id]")).find(
+					(element) => element.id === location.anchor,
+				)
+			: options.query && findSearchHit(content, options.query);
+		if (!target) {
+			window.scrollTo({ top: 0, behavior: "instant" });
+			return;
+		}
+
+		revealOutlineTarget(target);
+		const openedAnswers: HTMLDetailsElement[] = [];
+		let answer = target.closest<HTMLDetailsElement>(".markdown-answer");
+		while (answer) {
+			if (!answer.open) {
+				answer.setAttribute("data-note-revealing", "");
+				answer.open = true;
+				openedAnswers.push(answer);
+			}
+			answer = answer.parentElement?.closest(".markdown-answer") ?? null;
+		}
+
+		let cancelled = false;
+		let stopSectionMotion: (() => void) | undefined;
+		revealNoteTab(target, () => {
+			if (cancelled) return;
+			const selection = options.fromSectionOutline
+				? rememberSectionScroll()
+				: null;
+			if (selection) {
+				stopSectionMotion = scrollToNoteSection(target, content, selection, () =>
+					sectionScroll.current === selection &&
+					requestedOpen.current?.location === location,
+				);
+				return;
+			}
+			target.scrollIntoView({
+				behavior: location.anchor ? "instant" : getPreferredScrollBehavior(),
+				block: location.anchor ? "start" : "center",
+			});
+			rememberSectionScroll();
+		});
+		const clearReveal = () => {
+			for (const answer of openedAnswers)
+				answer.removeAttribute("data-note-revealing");
+		};
+		const frame = requestAnimationFrame(clearReveal);
+		return () => {
+			cancelled = true;
+			stopSectionMotion?.();
+			cancelAnimationFrame(frame);
+			clearReveal();
+		};
+	}, [reading]);
+
+	const openNote = useCallback(
+		(file: string, options: OpenNoteOptions = {}) => {
+			const target = { file, anchor: options.anchor ?? null };
+			requestedOpen.current = { location: target, options };
+			onLocationChange(target);
 		},
-		[closePeek],
+		[onLocationChange],
 	);
+
+	const openFromCatalog = (file: string, options?: { query?: string }) => {
+		openNote(file, { ...options, focusReader: true });
+	};
+
+	const jumpToSection = (anchor: string) => {
+		if (!selectedNoteFile) return;
+		const heading = document.getElementById(anchor);
+		openNote(selectedNoteFile, {
+			anchor,
+			focusReader: true,
+			recordPosition: Boolean(
+				heading && readerRef.current?.contains(heading) &&
+				Math.abs(sectionScrollTop(heading) - window.scrollY) > 1,
+			),
+			fromSectionOutline: true,
+		});
+	};
+
+	const retryNote = () => {
+		if (!location) return;
+		const requested = requestedOpen.current;
+		openNote(location.file, {
+			...(requested?.location === location ? requested.options : {}),
+			anchor: location.anchor,
+		});
+	};
 
 	const openCodeSource = useCallback(
 		(file: string, blockIndex: number) => {
-			openNote(file, { codeIndex: blockIndex, rememberSource: true });
+			openNote(file, { codeIndex: blockIndex });
 		},
 		[openNote],
 	);
@@ -985,15 +906,12 @@ export default function NotesPage({
 		void preloadNoteReader(file).catch(() => undefined);
 	}, []);
 
-	const selectedNoteFile = selectedNote?.file ?? null;
 	const resolveMarkdownNoteHref = useCallback(
 		(href: string) =>
 			selectedNoteFile ? resolveCatalogNoteHref(href, selectedNoteFile) : null,
 		[selectedNoteFile],
 	);
-
-	const book = sidebarTree.find((node) => node.indexFile === selectedNoteFile);
-	const selectedPart = reading?.outline?.part;
+	const selectedPart = reading?.options.historyMove?.target.outline?.part;
 	const bookDocument = useMemo(() => {
 		if (!book || !selectedNote) return;
 		return buildBookOutline(
@@ -1006,25 +924,40 @@ export default function NotesPage({
 		);
 	}, [book, selectedNote, resolveMarkdownNoteHref, selectedPart, locale]);
 
-	const returnToSource = useCallback(() => {
-		if (!backToSource) return;
-		openNote(backToSource.file, {
-			restoreScrollY: backToSource.scrollY,
-			restoreOutline: backToSource.outline,
+	const moveReadingHistory = (direction: ReadingDirection) => {
+		const history = readingHistory[direction];
+		const target = history[history.length - 1];
+		if (!target || noteLoading) return;
+		openNote(target.location.file, {
+			anchor: target.location.anchor,
+			historyMove: { direction, target },
+			focusReader: true,
 		});
-	}, [backToSource, openNote]);
+	};
+
+	const returnToNotesHome = () => {
+		returningToNotesHome.current = true;
+		requestedOpen.current = null;
+		onLocationChange(null);
+		window.scrollTo({ top: 0, behavior: "instant" });
+	};
+
+	const focusHomeHeading = useCallback((heading: HTMLHeadingElement | null) => {
+		if (!heading || !returningToNotesHome.current) return;
+		returningToNotesHome.current = false;
+		heading.focus({ preventScroll: true });
+	}, []);
 
 	const openMarkdownNote = useCallback(
 		(target: NoteLinkTarget, trigger: HTMLAnchorElement) => {
 			if (target.file === selectedNoteFile) {
-				if (target.anchor) setPendingAnchor(target.anchor);
+				if (target.anchor) openNote(target.file, { anchor: target.anchor });
 				return;
 			}
 			if (selectedNoteFile?.endsWith("/_index.md")) {
 				openNote(target.file, {
 					anchor: target.anchor,
-					rememberSource: true,
-					focusReading: true,
+					focusReader: true,
 				});
 				return;
 			}
@@ -1035,84 +968,83 @@ export default function NotesPage({
 
 	const openFullReference = useCallback(
 		(target: NoteLinkTarget) => {
-			openNote(target.file, {
-				anchor: target.anchor,
-				rememberSource: true,
-			});
+			openNote(target.file, { anchor: target.anchor });
 		},
 		[openNote],
 	);
 
-	const suggestions =
-		searchFocused && searchQuery ? getSuggestions(searchQuery) : [];
-
-	const catalog = (
-		<SidebarCatalog
-			theme={theme}
-			searchQuery={searchQuery}
-			searchFocused={searchFocused}
-			suggestions={suggestions}
-			searchResults={searchResults}
-			searchLoading={searchLoading}
-			expandedKeys={expandedKeys}
-			selectedFile={selectedNoteFile}
-			pendingFile={pendingFile}
-			onSearchQueryChange={setSearchQuery}
-			onSearchFocusedChange={setSearchFocused}
-			onToggle={toggleKey}
-			onOpen={(file, options) =>
-				openNote(file, { ...options, focusReading: !desktop })
-			}
-			onPrefetch={prefetchNote}
-		/>
-	);
-	const jumpToHeading = (id: string) => {
-		const heading = document.getElementById(id);
-		if (!heading || !contentRef.current?.contains(heading)) return;
-		setPanel(null);
-		heading.tabIndex = -1;
-		heading.focus({ preventScroll: true });
-		heading.scrollIntoView({ block: "start", behavior: "instant" });
-	};
-	const outline = headings.length > 0 && (
-		<NoteOutline
-			key={selectedNoteFile}
-			headings={headings}
-			contentRef={contentRef}
-			onJump={jumpToHeading}
-		/>
-	);
-	const openPage = (file: string) => openNote(file, { focusReading: true });
-	const openLibrary = () => {
-		noteRequestRef.current++;
-		closePeek();
-		setPendingFile(null);
-		setPendingAnchor(null);
-		setPendingCodeIndex(null);
-		setReading(null);
-		setReadingHistory([]);
-		setSearchQuery("");
-		setPanel(null);
-		window.scrollTo({ top: 0, behavior: "instant" });
+	const sidebarProps = {
+		theme,
+		expandedKeys,
+		selectedFile: selectedNoteFile,
+		pendingFile,
+		onToggle: toggleKey,
+		onPrefetch: prefetchNote,
 	};
 
-	return (
+	const backPosition = readingHistory.back[readingHistory.back.length - 1];
+	const backToOutline = Boolean(backPosition?.outline);
+	const readingActions = [
+		{
+			label: t("notes.readingHome"),
+			path: "m3.5 10.5 8.5-7 8.5 7M5.5 9v11h13V9M10 20v-6h4v6",
+			onClick: returnToNotesHome,
+		},
+		{
+			label: t(
+				backToOutline ? "notes.readingBackToOutline" : "notes.readingBack",
+			),
+			path: backToOutline
+				? "m7 8-4 4 4 4M3 12h8m3-6h7m-7 6h7m-7 6h7"
+				: "m11 6-6 6 6 6M5 12h14",
+			disabled: noteLoading || !backPosition,
+			onClick: () => moveReadingHistory("back"),
+		},
+		{
+			label: t("notes.readingForward"),
+			path: "m13 6 6 6-6 6M19 12H5",
+			disabled: noteLoading || readingHistory.forward.length === 0,
+			onClick: () => moveReadingHistory("forward"),
+		},
+	];
+
+	const reader = location && reading && (
 		<div
-			className="notes-page"
+			className="notes-reader"
+			data-book-outline={Boolean(book)}
 			style={
 				{
-					"--notes-paper": theme.bg,
-					"--notes-ink": theme.text,
-					"--notes-secondary": theme.textSec,
-					"--notes-accent": theme.accent,
-					"--notes-tint": theme.accentLight,
-					"--notes-rule": theme.border,
+					"--reader-paper": theme.bg,
+					"--reader-ink": theme.text,
+					"--reader-tool-surface": theme.bgDeep,
+					"--reader-tool-rule": theme.border,
+					"--reader-tool-ink": theme.textSec,
+					"--reader-tool-accent": theme.accent,
+					"--reader-tool-wash": theme.accentLight,
 				} as CSSProperties
 			}
 		>
-			{noteLoading && selectedNote && (
+			{noteLoading && (
 				<div className="notes-loading-notice">
 					<LoadingIndicator theme={theme} label={t("notes.loading")} compact />
+				</div>
+			)}
+			{noteLoadFailed && (
+				<div className="notes-loading-notice">
+					<div
+						className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 text-sm"
+						style={{ backgroundColor: theme.bg, borderColor: theme.border }}
+					>
+						<span role="alert">{t("notes.loadFailed")}</span>
+						<button
+							type="button"
+							className="underline underline-offset-2"
+							style={{ color: theme.accent }}
+							onClick={retryNote}
+						>
+							{t("notes.retry")}
+						</button>
+					</div>
 				</div>
 			)}
 			{peek && (
@@ -1131,292 +1063,210 @@ export default function NotesPage({
 					/>
 				</Suspense>
 			)}
-			{backToSource && (
-				<button
-					type="button"
-					className="note-reading-return"
-					aria-label={returnLabel}
-					title={returnLabel}
-					disabled={noteLoading}
-					onClick={returnToSource}
-					style={{
-						backgroundColor: theme.bg,
-						color: theme.accent,
-						borderColor: theme.border,
-					}}
-				>
-					<svg
-						aria-hidden="true"
-						width="20"
-						height="20"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.65"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-					>
-						<path
-							d={
-								backToOutline
-									? "m7 8-4 4 4 4M3 12h8m3-6h7m-7 6h7m-7 6h7"
-									: "m11 6-6 6 6 6M5 12h14"
-							}
-						/>
-					</svg>
-				</button>
-			)}
 			<div
-				className="notes-layout"
-				data-catalog-collapsed={(desktop && catalogCollapsed) || undefined}
+				className={
+					book
+						? "section-page-frame notes-book-outline-frame"
+						: "notes-reader-frame"
+				}
 			>
-				{desktop && (
-					<aside className="notes-catalog-rail" aria-label={t("notes.catalog")}>
-						<div className="notes-catalog-heading">
-							{!catalogCollapsed && (
-								<p className="notes-rail-label">{t("notes.catalog")}</p>
-							)}
+				<div className={book ? "notes-book-outline-tools" : "notes-reader-start"}>
+					<nav
+						className="notes-reading-navigation"
+						aria-label={t("notes.readingNavigation")}
+					>
+						{readingActions.map(({ label, path, disabled, onClick }) => (
 							<button
+								key={label}
 								type="button"
-								aria-label={t(
-									catalogCollapsed
-										? "notes.expandCatalog"
-										: "notes.collapseCatalog",
-								)}
-								title={t(
-									catalogCollapsed
-										? "notes.expandCatalog"
-										: "notes.collapseCatalog",
-								)}
-								aria-expanded={!catalogCollapsed}
-								aria-controls="notes-desktop-catalog"
-								onClick={() => setCatalogCollapsed((open) => !open)}
+								aria-label={label}
+								title={label}
+								disabled={disabled}
+								onClick={onClick}
 							>
-								<span className="notes-chevron" aria-hidden="true" />
-							</button>
-						</div>
-						<div id="notes-desktop-catalog" hidden={catalogCollapsed}>
-							{!catalogCollapsed && catalog}
-						</div>
-					</aside>
-				)}
-				<div className="notes-reading-area">
-					{!desktop && !isNotesEmpty() && (
-						<div
-							className="notes-compact-nav"
-							ref={toolbarRef}
-							onBlur={(event) => {
-								if (
-									event.relatedTarget &&
-									!event.currentTarget.contains(event.relatedTarget)
-								)
-									setPanel(null);
-							}}
-						>
-							<div className="notes-compact-bar">
-								{(["catalog", "outline"] as const).map(
-									(name) =>
-										(name === "catalog" || headings.length > 0) && (
-											<button
-												key={name}
-												data-toggle={name}
-												type="button"
-												aria-controls={
-													panel === name ? "notes-compact-panel" : undefined
-												}
-												aria-expanded={panel === name}
-												onClick={() =>
-													setPanel((open) => (open === name ? null : name))
-												}
-											>
-												{t(
-													name === "catalog"
-														? "notes.catalog"
-														: "notes.outline",
-												)}
-												<span className="notes-chevron" aria-hidden="true" />
-											</button>
-										),
-								)}
-							</div>
-							{panel && (
-								<div
-									className="notes-compact-panel"
-									id="notes-compact-panel"
-									data-panel={panel}
+								<svg
+									aria-hidden="true"
+									width="20"
+									height="20"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.65"
+									strokeLinecap="round"
+									strokeLinejoin="round"
 								>
-									{panel === "catalog" ? catalog : outline}
+									<path d={path} />
+								</svg>
+							</button>
+						))}
+					</nav>
+					{currentBook && !book && currentBook.children.length > 0 && (
+						<button
+							type="button"
+							className="notes-reader-trigger notes-catalog-trigger"
+							aria-label={t("notes.catalog")}
+							title={t("notes.catalog")}
+							aria-expanded={openReaderPanel === "notes-book-catalog"}
+							aria-controls="notes-book-catalog"
+							onClick={() =>
+								setOpenReaderPanel((open) =>
+									open === "notes-book-catalog" ? null : "notes-book-catalog",
+								)
+							}
+						>
+							<svg
+								aria-hidden="true"
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="1.5"
+								strokeLinecap="round"
+							>
+								<rect x="4.5" y="4.5" width="15" height="15" rx="2" />
+								<path d="M9 4.5v15M12 8.5h4M12 12h4M12 15.5h2.5" />
+							</svg>
+						</button>
+					)}
+					{currentBook && !book && (
+						<nav
+							id="notes-book-catalog"
+							className="notes-book-catalog notes-reader-panel"
+							aria-label={t("notes.catalog")}
+							data-open={openReaderPanel === "notes-book-catalog"}
+						>
+							{currentBook.indexFile ? (
+								<a
+									className="notes-reader-book-name"
+									href={noteHref({ file: currentBook.indexFile, anchor: null })}
+									onClick={(event) => {
+										if (
+											event.metaKey ||
+											event.ctrlKey ||
+											event.shiftKey ||
+											event.altKey
+										)
+											return;
+										event.preventDefault();
+										if (currentBook.indexFile)
+											openFromCatalog(currentBook.indexFile);
+									}}
+								>
+									{currentBook.title}
+								</a>
+							) : (
+								<span className="notes-reader-book-name">
+									{currentBook.title}
+								</span>
+							)}
+							{currentBook.children.length > 0 && (
+								<div className="notes-book-catalog-list">
+									<SidebarCatalog
+										{...sidebarProps}
+										book={currentBook}
+										onOpen={openFromCatalog}
+									/>
 								</div>
 							)}
-						</div>
+						</nav>
 					)}
+				</div>
+				<div
+					className={`${book ? "" : "notes-reader-article "}motion-safe:[animation:fade-up_250ms_ease-out_both]`}
+				>
 					<CodeReferenceProvider
 						theme={theme}
 						isDark={mode === "dark"}
 						note={selectedNote}
 						onOpenSource={openCodeSource}
 					>
-						{reading && navigation ? (
-							<>
-								<div className="notes-article-meta">
-									<nav
-										aria-label={t("notes.path")}
-										className="notes-breadcrumbs"
-									>
-										<ol>
-											<li>
-												<button type="button" onClick={openLibrary}>
-													{t("nav.notes")}
-												</button>
-											</li>
-											{navigation.trail.map(({ key, title, file }) => (
-												<li key={key}>
-													{file ? (
-														<button
-															type="button"
-															onClick={() => openPage(file)}
-														>
-															{title}
-														</button>
-													) : (
-														<span>{title}</span>
-													)}
-												</li>
-											))}
-										</ol>
-									</nav>
-									{reading.note.date && (
-										<time dateTime={reading.note.date}>
-											{reading.note.date}
-										</time>
-									)}
-								</div>
-								<div
-									key={reading.note.file}
-									ref={contentRef}
-									tabIndex={-1}
-									data-note-content
-									data-note-file={reading.note.file}
-									aria-busy={noteLoading}
-									className="notes-reading-content"
-								>
-									{!book &&
-										!reading.note.documentTree.children.some(
-											(node) =>
-												node.type === "element" && node.tagName === "h1",
-										) && (
-											<h1 className="notes-fallback-title">
-												{reading.note.title}
-											</h1>
-										)}
-									<reading.Renderer
-										documentTree={bookDocument ?? reading.note.documentTree}
-										codeHighlights={reading.note.codeHighlights}
-										theme={theme}
-										isDark={mode === "dark"}
-										resolveNoteHref={resolveMarkdownNoteHref}
-										onNoteOpen={openMarkdownNote}
-										onNoteLinkPointerEnter={
-											book ? undefined : onNoteLinkPointerEnter
-										}
-										onNoteLinkPointerLeave={onNoteLinkPointerLeave}
-										onNoteLinkFocus={book ? undefined : onNoteLinkFocus}
-										onNoteLinkBlur={onNoteLinkBlur}
-									/>
-								</div>
-								{(navigation.previous || navigation.next) && (
-									<nav
-										className="notes-pagination"
-										aria-label={t("notes.adjacent")}
-									>
-										{(["previous", "next"] as const).map((direction) => {
-											const page = navigation[direction];
-											return (
-												page && (
-													<button
-														key={direction}
-														type="button"
-														data-direction={direction}
-														onPointerEnter={() => prefetchNote(page.file)}
-														onFocus={() => prefetchNote(page.file)}
-														onClick={() => openPage(page.file)}
-													>
-														<small>
-															{t(
-																direction === "previous"
-																	? "notes.previous"
-																	: "notes.next",
-															)}
-														</small>
-														<span>
-															{direction === "previous" && (
-																<span aria-hidden="true">← </span>
-															)}
-															{page.title}
-															{direction === "next" && (
-																<span aria-hidden="true"> →</span>
-															)}
-														</span>
-													</button>
-												)
-											);
-										})}
-									</nav>
-								)}
-							</>
-						) : (
-							<>
-								<SectionTitle theme={theme}>{t("nav.notes")}</SectionTitle>
-								{isNotesEmpty() ? (
-									<p className="notes-empty">还没有笔记。</p>
-								) : noteLoading ? (
-									<LoadingIndicator theme={theme} label={t("notes.loading")} />
-								) : (
-									<ul
-										className="notes-subjects"
-										aria-label={t("notes.catalog")}
-									>
-										{sidebarTree.map((subject) => {
-											const first = notesIndex.readingOrder[subject.key]?.[0];
-											return (
-												first && (
-													<li key={subject.key}>
-														<button
-															type="button"
-															onClick={() => openPage(first)}
-														>
-															<span>{subject.title}</span>
-															<span className="notes-subject-count">
-																{subject.noteCount}
-																<span aria-hidden="true"> →</span>
-															</span>
-														</button>
-													</li>
-												)
-											);
-										})}
-									</ul>
-								)}
-							</>
-						)}
+						<div
+							key={reading.note.file}
+							ref={readerRef}
+							tabIndex={-1}
+							data-note-content
+							data-note-file={reading.note.file}
+							aria-busy={noteLoading}
+							className="notes-reading-content"
+						>
+							<reading.Renderer
+								documentTree={bookDocument ?? reading.note.documentTree}
+								codeHighlights={reading.note.codeHighlights}
+								theme={theme}
+								isDark={mode === "dark"}
+								resolveNoteHref={resolveMarkdownNoteHref}
+								onNoteOpen={openMarkdownNote}
+								onNoteLinkPointerEnter={
+									book ? undefined : onNoteLinkPointerEnter
+								}
+								onNoteLinkPointerLeave={onNoteLinkPointerLeave}
+								onNoteLinkFocus={book ? undefined : onNoteLinkFocus}
+								onNoteLinkBlur={onNoteLinkBlur}
+							/>
+						</div>
 					</CodeReferenceProvider>
 				</div>
-				{desktop && reading && (
-					<aside className="notes-section-rail">
-						{outline && (
-							<>
-								<p className="notes-rail-label">{t("notes.outline")}</p>
-								{outline}
-							</>
-						)}
-						<ReadingPosition
-							key={reading.note.file}
-							theme={theme}
-							showTrack={!outline}
-						/>
-					</aside>
+				{!book && (
+					<NotesSectionTools
+						key={reading.note.file}
+						location={reading.location}
+						requestedAnchor={requestedSection(reading.location, reading.options)}
+						sectionScroll={sectionScroll}
+						contentRef={readerRef}
+						outlineOpen={openReaderPanel === "notes-section-outline"}
+						onToggleOutline={() =>
+							setOpenReaderPanel((open) =>
+								open === "notes-section-outline"
+									? null
+									: "notes-section-outline",
+							)
+						}
+						onJump={jumpToSection}
+					/>
 				)}
 			</div>
+		</div>
+	);
+
+	const bookActions = {
+		theme,
+		books: sidebarTree,
+		pendingFile,
+		onOpen: openFromCatalog,
+		onPrefetch: prefetchNote,
+	};
+	return (
+		<div className="notes-workspace">
+			{searchMount &&
+				createPortal(
+					<NotesSearch
+						{...bookActions}
+						mount={searchMount}
+						query={searchQuery}
+						onQueryChange={(query) => {
+							if (location && !reading) onLocationChange(null);
+							setSearchQuery(query);
+						}}
+						searchFocused={searchFocused}
+						onSearchFocusedChange={setSearchFocused}
+						results={searchResults}
+						searchLoading={searchLoading}
+						searchFailed={searchFailed}
+						onRetry={retrySearch}
+					/>,
+					searchMount,
+				)}
+			{reader ?? (
+				<NotesHome
+					{...bookActions}
+					headingRef={focusHomeHeading}
+					expandedTopics={expandedHomeTopics}
+					onToggleTopic={toggleHomeTopic}
+					noteLoadFailed={noteLoadFailed}
+					onRetryNote={retryNote}
+				/>
+			)}
 		</div>
 	);
 }

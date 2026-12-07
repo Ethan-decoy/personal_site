@@ -2,9 +2,10 @@ import noteManifest, {
 	noteBodyLoaders,
 	noteDraftPreviews,
 } from "virtual:notes-manifest";
+import loadSearchIndex from "virtual:notes-search-index";
 import type { NoteBody } from "../note-markdown";
+import type { NoteLocation } from "./location";
 
-const WIKI_FILE = "./wiki.md";
 const INDEX_FILE_SUFFIX = "/_index.md";
 const DIRECTORY_LABELS: Record<string, string> = {
 	books: "书籍",
@@ -57,11 +58,7 @@ export interface NoteSuggestion {
 	file: string;
 }
 
-export interface NoteLinkTarget {
-	file: string;
-	anchor: string | null;
-	isWiki: boolean;
-}
+export type NoteLinkTarget = NoteLocation;
 
 interface DirectoryBuilder {
 	key: string;
@@ -75,8 +72,8 @@ interface NotesIndex {
 	notesByFile: Record<string, NoteMetadata>;
 	directoryTitles: Record<string, string>;
 	ancestorKeysByFile: Record<string, string[]>;
-	readingOrder: Record<string, string[]>;
 	visibleFiles: string[];
+	searchableFiles: string[];
 	isEmpty: boolean;
 }
 
@@ -260,6 +257,7 @@ function buildNotesIndex(): NotesIndex {
 	const directoryIndexes: Record<string, string> = {};
 	const directoryTitles: Record<string, string> = {};
 	const visibleFiles: string[] = [];
+	const searchableFiles: string[] = [];
 	const root: DirectoryBuilder = { key: "", title: "", dirs: {}, files: [] };
 
 	for (const manifestRecord of noteManifest) {
@@ -274,7 +272,7 @@ function buildNotesIndex(): NotesIndex {
 			sidebarGroups: manifestRecord.sidebarGroups,
 		};
 
-		if (file === WIKI_FILE) continue;
+		searchableFiles.push(file);
 
 		const parts = file.replace(/^\.\//, "").split("/");
 		let current = root;
@@ -348,19 +346,14 @@ function buildNotesIndex(): NotesIndex {
 		.sort(compareDirectories);
 
 	const ancestorKeysByFile: Record<string, string[]> = {};
-	const readingOrder: Record<string, string[]> = {};
-	function indexPage(file: string, keys: string[]) {
-		ancestorKeysByFile[file] = keys;
-		(readingOrder[keys[0]] ??= []).push(file);
-	}
 	function indexSidebarPaths(nodes: NestedTreeNode[], ancestors: string[]) {
 		for (const node of nodes) {
 			const keys = [...ancestors, node.key];
 			directoryTitles[node.key] = node.title;
-			if (node.indexFile) indexPage(node.indexFile, keys);
+			if (node.indexFile) ancestorKeysByFile[node.indexFile] = keys;
 			for (const child of node.children) {
 				if (isDirectoryNode(child)) indexSidebarPaths([child], keys);
-				else indexPage(child.file, keys);
+				else ancestorKeysByFile[child.file] = keys;
 			}
 		}
 	}
@@ -371,8 +364,8 @@ function buildNotesIndex(): NotesIndex {
 		notesByFile,
 		directoryTitles,
 		ancestorKeysByFile,
-		readingOrder,
 		visibleFiles,
+		searchableFiles,
 		isEmpty: visibleFiles.length === 0 && sidebarTree.length === 0,
 	};
 }
@@ -381,25 +374,6 @@ export const notesIndex = buildNotesIndex();
 
 export function getSidebarTree(): NestedTreeNode[] {
 	return notesIndex.sidebarTree;
-}
-
-export function getNoteNavigation(file: string) {
-	const keys = notesIndex.ancestorKeysByFile[file] ?? [];
-	const order = notesIndex.readingOrder[keys[0]] ?? [];
-	const position = order.indexOf(file);
-	const trail = keys.flatMap((key) => {
-		const index = notesIndex.notesByFile[`./${key}/_index.md`];
-		return index?.file === file
-			? []
-			: [{ key, title: notesIndex.directoryTitles[key], file: index?.file }];
-	});
-	return {
-		trail,
-		previous:
-			position > 0 ? notesIndex.notesByFile[order[position - 1]] : undefined,
-		next:
-			position >= 0 ? notesIndex.notesByFile[order[position + 1]] : undefined,
-	};
 }
 
 export function isNotesEmpty(): boolean {
@@ -460,8 +434,7 @@ export function isDirectoryNode(
 let searchBodyIndexPromise: Promise<Map<string, string>> | null = null;
 
 function loadSearchBodyIndex(): Promise<Map<string, string>> {
-	searchBodyIndexPromise ??= import("virtual:notes-search-index")
-		.then(({ default: loadIndex }) => loadIndex())
+	searchBodyIndexPromise ??= loadSearchIndex()
 		.then(
 			(entries) =>
 				new Map(
@@ -481,7 +454,7 @@ export async function searchNotes(query: string): Promise<SearchResult[]> {
 	const results: SearchResult[] = [];
 	const searchBodyIndex = await loadSearchBodyIndex();
 
-	for (const file of notesIndex.visibleFiles) {
+	for (const file of notesIndex.searchableFiles) {
 		const note = notesIndex.notesByFile[file];
 		const titleMatch = note.title.toLowerCase().includes(q);
 		const bodyMatch = searchBodyIndex.get(file)?.includes(q) ?? false;
@@ -516,7 +489,7 @@ export function getSuggestions(query: string): NoteSuggestion[] {
 	const q = query.toLowerCase().trim();
 	const suggestions: NoteSuggestion[] = [];
 
-	for (const file of notesIndex.visibleFiles) {
+	for (const file of notesIndex.searchableFiles) {
 		const note = notesIndex.notesByFile[file];
 		const title = note.title.toLowerCase();
 		let qi = 0;
@@ -611,9 +584,5 @@ export function resolveNoteHref(
 
 	if (!file || !noteMetadata(file)) return null;
 
-	return {
-		file,
-		anchor,
-		isWiki: file === WIKI_FILE,
-	};
+	return { file, anchor };
 }

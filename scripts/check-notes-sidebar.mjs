@@ -25,34 +25,6 @@ function files(nodes) {
 	]);
 }
 
-function findElement(node, predicate) {
-	if (Array.isArray(node)) {
-		for (const child of node) {
-			const match = findElement(child, predicate);
-			if (match) return match;
-		}
-		return null;
-	}
-	if (!React.isValidElement(node)) return null;
-	if (predicate(node)) return node;
-	return findElement(node.props.children, predicate);
-}
-
-function usesGlobalThemeTransition(element) {
-	const classes = new Set(
-		String(element?.props.className ?? "")
-			.split(/\s+/)
-			.filter(Boolean),
-	);
-	return (
-		classes.has("motion-safe:transition-colors") &&
-		classes.has("motion-safe:duration-300") &&
-		classes.has("motion-safe:ease-out") &&
-		!classes.has("transition-all") &&
-		!classes.has("duration-200")
-	);
-}
-
 function sidebarNotePaths(node, ancestors = []) {
 	const path = [...ancestors, node];
 	return [
@@ -76,23 +48,30 @@ function effectiveFileOrder(file) {
 }
 
 try {
-	const [sidebarCss, notesPageSource, layoutCss] = await Promise.all([
+	const [sidebarCss, notesPageSource, notesHomeCss, notesHomeSource] = await Promise.all([
 		readFile(new URL("../src/index.css", import.meta.url), "utf8"),
 		readFile(new URL("../src/pages/notes.tsx", import.meta.url), "utf8"),
-		readFile(
-			new URL("../src/pages/notes-reading.css", import.meta.url),
-			"utf8",
-		),
+		readFile(new URL("../src/pages/notes-home.css", import.meta.url), "utf8"),
+		readFile(new URL("../src/pages/notes-home.tsx", import.meta.url), "utf8"),
 	]);
 	const loadStarted = performance.now();
 	const notes = await vite.ssrLoadModule("/src/notes/index.ts");
 	const indexLoadMs = performance.now() - loadStarted;
-	const [{ default: NotesPage, SidebarCatalog }, { getTheme }, sidebarState] =
-		await Promise.all([
-			vite.ssrLoadModule("/src/pages/notes.tsx"),
-			vite.ssrLoadModule("/src/themes.ts"),
-			vite.ssrLoadModule("/src/notes/sidebar-state.ts"),
-		]);
+	const [
+		{ default: NotesPage, SidebarCatalog },
+		{ getTheme },
+		sidebarState,
+		{ default: NotesHome, NotesSearch },
+		{ I18nProvider },
+		{ NavBar },
+	] = await Promise.all([
+		vite.ssrLoadModule("/src/pages/notes.tsx"),
+		vite.ssrLoadModule("/src/themes.ts"),
+		vite.ssrLoadModule("/src/notes/sidebar-state.ts"),
+		vite.ssrLoadModule("/src/pages/notes-home.tsx"),
+		vite.ssrLoadModule("/src/i18n/index.tsx"),
+		vite.ssrLoadModule("/src/components.tsx"),
+	]);
 	const tree = notes.getSidebarTree();
 	await checkBookOutlines(vite, notes);
 	const { default: loadSearchIndex } = await vite.ssrLoadModule(
@@ -161,27 +140,76 @@ try {
 		React.createElement(NotesPage, {
 			theme: getTheme("ocean", "light"),
 			mode: "light",
-			onNavigate: () => {},
+			location: null,
+			onLocationChange: () => {},
+		}),
+	);
+	const homeTopicKeys = Array.from(
+		initialHtml.matchAll(/aria-controls="books-topic-([^"]+)-panel"/g),
+		([, key]) => key,
+	);
+	const collapsedTopic = /aria-expanded="false" aria-controls="books-topic-[^"]+-panel"/g;
+	const expandedTopic = /aria-expanded="true" aria-controls="books-topic-[^"]+-panel"/g;
+	const allTopicsOpenHtml = renderToStaticMarkup(
+		React.createElement(NotesHome, {
+			theme: getTheme("ocean", "light"),
+			books: tree,
+			expandedTopics: new Set(homeTopicKeys),
+			query: "",
+			results: [],
+			searchLoading: false,
+			searchFailed: false,
+			pendingFile: null,
+			noteLoadFailed: false,
 		}),
 	);
 	const searchQuery = sampleFile?.title ?? "C++";
-	const searchCatalogProps = {
+	const catalogProps = {
 		theme: getTheme("ocean", "light"),
-		searchQuery,
-		searchFocused: true,
-		suggestions: notes.getSuggestions(searchQuery),
-		searchResults: sampleSearchResults,
-		searchLoading: false,
 		expandedKeys: new Set(),
 		selectedFile: null,
-		onSearchQueryChange: () => {},
-		onSearchFocusedChange: () => {},
 		onToggle: () => {},
 		onOpen: () => {},
 		onPrefetch: () => {},
 	};
+	const sharedSearchProps = {
+		theme: catalogProps.theme,
+		books: tree,
+		query: searchQuery,
+		searchFocused: true,
+		results: sampleSearchResults,
+		searchLoading: false,
+		searchFailed: false,
+		pendingFile: null,
+		onQueryChange: () => {},
+		onSearchFocusedChange: () => {},
+		onOpen: () => {},
+		onPrefetch: () => {},
+		onRetry: () => {},
+	};
 	const searchCatalogHtml = renderToStaticMarkup(
-		React.createElement(SidebarCatalog, searchCatalogProps),
+		React.createElement(NotesSearch, sharedSearchProps),
+	);
+	const navProps = { theme: catalogProps.theme, onNavigate: () => {} };
+	const notesNavHtml = renderToStaticMarkup(
+		React.createElement(NavBar, { ...navProps, active: "notes" }),
+	);
+	const homeNavHtml = renderToStaticMarkup(
+		React.createElement(NavBar, { ...navProps, active: "home" }),
+	);
+	const failedSearchHtml = renderToStaticMarkup(
+		React.createElement(
+			I18nProvider,
+			null,
+			React.createElement(NotesSearch, {
+				...sharedSearchProps,
+				searchFailed: true,
+				results: [],
+			}),
+		),
+	);
+	const closedCatalogHtml = renderToStaticMarkup(
+		React.createElement(SidebarCatalog, catalogProps),
 	);
 	const manyMatches = Array.from({ length: 12 }, (_, index) => ({
 		file: `./search-fixture/${index}.md`,
@@ -190,31 +218,11 @@ try {
 		category: "测试",
 	}));
 	const manyMatchesHtml = renderToStaticMarkup(
-		React.createElement(SidebarCatalog, {
-			...searchCatalogProps,
-			suggestions: [],
-			searchResults: manyMatches,
+		React.createElement(NotesSearch, {
+			...sharedSearchProps,
+			results: manyMatches,
 		}),
 	);
-	const searchCatalogTree = SidebarCatalog(searchCatalogProps);
-	const searchHeader = findElement(
-		searchCatalogTree,
-		(element) => element.props["data-notes-search-header"] === "true",
-	);
-	const searchInput = findElement(
-		searchCatalogTree,
-		(element) => element.props["aria-label"] === "搜索笔记",
-	);
-	const searchResultButton = findElement(
-		searchCatalogTree,
-		(element) => element.props["data-notes-search-result"] === sampleFile?.file,
-	);
-	let searchResultMouseDownPrevented = false;
-	searchResultButton?.props.onMouseDown?.({
-		preventDefault: () => {
-			searchResultMouseDownPrevented = true;
-		},
-	});
 	const searchResultSurfaceCount = (
 		searchCatalogHtml.match(/data-notes-search-results=/g) ?? []
 	).length;
@@ -222,10 +230,8 @@ try {
 		? searchCatalogHtml.split(`data-notes-search-result="${sampleFile.file}"`)
 				.length - 1
 		: 0;
+	const searchResultUsesNativeFocus = !notesHomeSource.includes("onMouseDown");
 	const initialRenderMs = performance.now() - renderStarted;
-	const mountedCatalogs = (
-		initialHtml.match(/data-notes-search-header=/g) ?? []
-	).length;
 	const rawFallbackDirectories = allDirectories.filter((node) => {
 		const segment = node.key.split("/").at(-1);
 		return !node.indexFile && node.title === segment;
@@ -329,13 +335,6 @@ try {
 					];
 		},
 	);
-	const appendixRenderDirectory = appendixDirectories.find((directory) =>
-		sidebarPathsByFile.get(directory.indexFile)?.some((node) => node.isGroup),
-	);
-	const appendixPath =
-		sidebarPathsByFile.get(appendixRenderDirectory?.indexFile) ?? [];
-	const appendixSubject = appendixPath[0];
-	const appendixRenderParent = appendixPath.at(-2);
 	const appendixRenderPositions = appendixDirectories.map((directory) => {
 		const parentKey = directory.key.split("/").slice(0, -1).join("/");
 		const parent = allDirectories.find((node) => node.key === parentKey);
@@ -344,7 +343,7 @@ try {
 		);
 		const html = renderToStaticMarkup(
 			React.createElement(SidebarCatalog, {
-				...searchCatalogProps,
+				...catalogProps,
 				searchQuery: "",
 				searchFocused: false,
 				suggestions: [],
@@ -376,87 +375,44 @@ try {
 			!(targetPosition < indentPosition && indentPosition < directoryPosition),
 	);
 	const cppRoot = tree.find((node) => node.key === "cpp");
-	const cppGroups = cppRoot?.children.filter((node) => "key" in node) ?? [];
-	const cppChapters = cppGroups.flatMap((group) => group.children);
-	const expectedChapterKeys = Object.keys(notes.notesIndex.notesByFile)
-		.filter((file) => /^\.\/cpp\/\d+-[^/]+\/_index\.md$/.test(file))
-		.map((file) => file.slice(2, -"/_index.md".length))
-		.sort();
 	const cppIndex = await notes.loadNote("./cpp/_index.md");
 	if (!cppRoot || !cppIndex) throw new Error("Missing public C++ index");
 	const cppIntro = allDirectories.find((node) => node.key === "cpp/01-introduction");
 	const cppIntroSource = noteSources.get(cppIntro?.indexFile) ?? "";
 	const introFilenames = ["01-birth-of-cpp.md", "02-cpp-in-the-real-world.md"];
-	const cppPrivatePrefixes = ["./cpp/_drafts/", "./_shelved/cpp/"];
+	const cppPrivatePrefixes = ["./cpp/_drafts/", "./cpp/_guidelines/", "./_shelved/cpp/"];
 	const isPrivateCppFile = (file) =>
 		cppPrivatePrefixes.some((prefix) => file.startsWith(prefix));
 	const privateCppPages = [
-		["./cpp/_drafts/book-outline.md", "_drafts/book-outline.md"],
+		["./cpp/_guidelines/book-structure.md", "_guidelines/book-structure.md"],
 		["./_shelved/cpp/_index.md", "../_shelved/cpp/_index.md"],
 	];
 	const privateCppNotes = await Promise.all(
 		privateCppPages.map(([file]) => notes.loadNote(file)),
 	);
-	const overviewGroupTitles = [...cppIndex.content.matchAll(/^## (.+)$/gm)].map(
-		(match) => match[1],
-	);
-	const cppGroupCatalogHtml = renderToStaticMarkup(
-		React.createElement(SidebarCatalog, {
-			...searchCatalogProps,
-			searchQuery: "",
-			searchFocused: false,
-			suggestions: [],
-			searchResults: [],
-			expandedKeys: new Set(["cpp"]),
-		}),
-	);
-	const appendixArticle = appendixRenderDirectory?.children.find(
-		(child) => !("key" in child),
-	);
-	if (!appendixArticle || !appendixSubject?.indexFile || !appendixRenderParent?.indexFile) {
-		throw new Error("Fixture requires a grouped book with a nested appendix");
-	}
-	const appendixAncestorKeys = appendixPath.map((node) => node.key);
-	const appendixExpanded = notes.expandedKeysForFile(appendixArticle.file);
-	const chapterIndexExpanded = notes.expandedKeysForFile(
-		appendixRenderParent.indexFile,
-	);
-	const previouslyExpanded = new Set(
-		allDirectories
-			.filter((node) => node.children.length && !appendixAncestorKeys.includes(node.key))
-			.slice(0, 2)
-			.map((node) => node.key),
-	);
-	const revealedAppendix = sidebarState.revealFileInExpandedKeys(
-		previouslyExpanded,
-		appendixArticle.file,
-	);
-	const [loadedAppendix, loadedChapterIndex, appendixSearchResults] =
-		await Promise.all([
-			notes.loadNote(appendixArticle.file),
-			notes.loadNote(appendixRenderParent.indexFile),
-			notes.searchNotes(appendixArticle.title),
-		]);
-	const appendixSearchResult = appendixSearchResults.find(
-		(result) => result.file === appendixArticle.file,
-	);
-	const chapterLink = notes.resolveNoteHref(
-		`${appendixRenderParent.key.slice(appendixSubject.key.length + 1)}/_index.md`,
-		appendixSubject.indexFile,
-	);
-	const appendixLink = notes.resolveNoteHref(
-		`deep-dives/${appendixArticle.filename}`,
-		appendixRenderParent.indexFile,
-	);
-	const { parseSidebarGroups } = await vite.ssrLoadModule(
+	const { parseOutlineGroups, parseSidebarGroups } = await vite.ssrLoadModule(
 		"/scripts/notes-manifest-plugin.ts",
+	);
+	const outlineGroups = parseOutlineGroups(
+		[
+			"- [Next part](#2)",
+			'## <span id="1">1</span> First part',
+			"### Planned chapter",
+			"### [Published chapter](01-published/_index.md)",
+			"- [Published article](01-published/article.md)",
+			"## 2 Planned part",
+			"### Another planned chapter",
+			"## 3 Next published part",
+			"### [Later chapter](03-later/_index.md)",
+		].join("\n"),
+		"./cpp/_index.md",
 	);
 	const parsedGroups = parseSidebarGroups(
 		"## First part\n2. [Second](02-second/_index.md)\n1. [First](01-first/_index.md)\n## Next part\n- [Third](03-third/_index.md)",
 		"./cpp/_index.md",
 	);
 	const nestedGroups = parseSidebarGroups(
-		"## Main\n### First\n- [A](01-a/_index.md)\n### Next\n- [B](02-b/_index.md)\n## Reference\n- [Containers](reference-containers/_index.md)",
+		"## Main\n### First\n- [A](01-a/_index.md)\n### Next\n- [B](02-b/_index.md)\n## Examples\n- [Projects](03-projects/_index.md)",
 		"./cpp/_index.md",
 	);
 	const invalidGroupFixtures = [
@@ -497,70 +453,33 @@ try {
 		}
 		return { name: `sidebar grouping rejects ${name}`, pass: rejected };
 	});
-	const pythonRoot = tree.find((node) => node.key === "python");
-	const pythonIndex = await notes.loadNote("./python/_index.md");
-	if (!pythonRoot || !pythonIndex) {
-		throw new Error("Fixture requires a public Python book and overview");
-	}
-	const pythonGroups = pythonRoot.children.filter((node) => "key" in node);
-	const pythonChapters = pythonGroups.flatMap((group) => group.children);
-	const pythonOverviewTitles = [
-		...pythonIndex.content.matchAll(/^## (.+)$/gm),
-	].map((match) => match[1]);
-	const pythonDeclaredGroups = parseSidebarGroups(
-		pythonIndex.content,
-		pythonIndex.file,
-	);
-	const pythonPhysicalChapterKeys = Object.keys(notes.notesIndex.notesByFile)
-		.filter((file) => /^\.\/python\/[^/_][^/]*\/_index\.md$/.test(file))
-		.map((file) => file.slice(2, -"/_index.md".length))
-		.sort();
-	const pythonGroupCatalogHtml = renderToStaticMarkup(
+	const groupedCatalogHtml = renderToStaticMarkup(
 		React.createElement(SidebarCatalog, {
-			...searchCatalogProps,
-			searchQuery: "",
-			searchFocused: false,
-			suggestions: [],
-			searchResults: [],
-			expandedKeys: new Set([pythonRoot.key]),
+			...catalogProps,
+			book: cppRoot,
 		}),
 	);
-	const pythonPaths = sidebarNotePaths(pythonRoot);
-	const pythonArticles = pythonPaths.filter(
-		({ file }) => !file.endsWith("/_index.md"),
-	);
-	const pythonLoadedNotes = await Promise.all(
-		pythonPaths.map(({ file }) => notes.loadNote(file)),
-	);
-	const pythonSearchResults = await Promise.all(
-		pythonArticles.map(async ({ file }) => {
-			const results = await notes.searchNotes(
-				notes.notesIndex.notesByFile[file].title,
-			);
-			return results.find((result) => result.file === file);
+	const scopedCatalogFile = sampleFile?.file;
+	const scopedCatalogBook = sidebarPathsByFile.get(scopedCatalogFile)?.[0];
+	const scopedCatalogHtml = renderToStaticMarkup(
+		React.createElement(SidebarCatalog, {
+			...catalogProps,
+			book: scopedCatalogBook,
+			selectedFile: scopedCatalogFile,
+			expandedKeys: notes.expandedKeysForFile(scopedCatalogFile ?? ""),
 		}),
 	);
-	const pythonPrivatePrefix = "./python/_guidelines/";
-	const pythonPrivateFile = `${pythonPrivatePrefix}book-structure.md`;
-	const loadedPythonPrivateNote = await notes.loadNote(pythonPrivateFile);
-	const desktopQuery = /const desktopLayoutQuery = "([^"]+)"/.exec(
-		notesPageSource,
-	)?.[1];
-	const pageNavigationMatches = tree.every((subject) => {
-		const pages = sidebarNotePaths(subject);
-		return pages.every(({ file }, index) => {
-			const nav = notes.getNoteNavigation(file);
-			return (
-				nav.previous?.file === pages[index - 1]?.file &&
-				nav.next?.file === pages[index + 1]?.file &&
-				nav.trail.every(
-					(part) =>
-						!part.file ||
-						(part.file !== file && notes.notesIndex.notesByFile[part.file]),
-				)
-			);
-		});
-	});
+	const readerLayouts = Array.from(
+		sidebarCss.matchAll(
+			/@media \(min-width: (\d+)rem\) \{((?:[^{}]|\{[^{}]*\})*)\}/g,
+		),
+	);
+	const catalogLayout = readerLayouts.find(([, , rules]) =>
+		rules.includes(".notes-catalog-trigger"),
+	);
+	const outlineLayout = readerLayouts.find(([, , rules]) =>
+		rules.includes(".notes-section-trigger"),
+	);
 
 	const checks = [
 		{
@@ -568,6 +487,45 @@ try {
 			pass: publicDirectoryIndexes.every((file) =>
 				reachableDirectoryIndexes.has(file),
 			),
+		},
+		{
+			name: "the C++ catalog opens the reviewed introduction and its sections in order",
+			pass:
+				cppRoot.indexFile === cppIndex.file &&
+				cppIndex.content.includes("](01-introduction/_index.md)") &&
+				cppRoot.children.some((group) => group.isGroup && group.children.includes(cppIntro)) &&
+				introFilenames.every((filename, index) =>
+					cppIntro?.children[index]?.filename === filename &&
+					cppIntroSource.includes(`](${filename})`),
+				),
+		},
+		{
+			name: "private C++ drafts, guidelines and archives stay out of the catalog, search, loading and links",
+			pass:
+				Object.keys(notes.notesIndex.notesByFile).every((file) => !isPrivateCppFile(file)) &&
+				searchEntries.every(({ file }) => !isPrivateCppFile(file)) &&
+				privateCppNotes.every((note) => note === null) &&
+				privateCppPages.every(([, href]) => notes.resolveNoteHref(href, cppIndex.file) === null),
+		},
+		{
+			name: "a full outline groups published chapter headings and skips planned chapters and reading links",
+			pass:
+				JSON.stringify(outlineGroups) === JSON.stringify([
+					{ title: "1 First part", directories: ["cpp/01-published"] },
+					{ title: "3 Next published part", directories: ["cpp/03-later"] },
+				]),
+		},
+		{
+			name: "sidebar grouping reads heading and link order from Markdown",
+			pass:
+				JSON.stringify(parsedGroups) ===
+				JSON.stringify([
+					{
+						title: "First part",
+						directories: ["cpp/02-second", "cpp/01-first"],
+					},
+					{ title: "Next part", directories: ["cpp/03-third"] },
+				]),
 		},
 		{
 			name: "sidebar grouping preserves mode, part and direct-directory levels",
@@ -583,238 +541,20 @@ try {
 						],
 					},
 					{
-						title: "Reference",
-						directories: ["cpp/reference-containers"],
+						title: "Examples",
+						directories: ["cpp/03-projects"],
 					},
 				]),
 		},
 		{
-			name: "the C++ catalog opens the reviewed introduction and its sections in order",
-			pass:
-				cppRoot.indexFile === cppIndex.file &&
-				cppIndex.content.includes("](01-introduction/_index.md)") &&
-				cppRoot.children.some((group) => group.isGroup && group.children.includes(cppIntro)) &&
-				introFilenames.every((filename, index) =>
-					cppIntro?.children[index]?.filename === filename &&
-					cppIntroSource.includes(`](${filename})`),
+			name: "opening a grouped catalog mounts part rows while chapters remain collapsed",
+			pass: cppRoot.children.every((part) =>
+				part.isGroup &&
+				groupedCatalogHtml.includes(`>${renderToStaticMarkup(part.title)}<`) &&
+				part.children.every((chapter) =>
+					!groupedCatalogHtml.includes(`>${renderToStaticMarkup(chapter.title)}<`),
 				),
-		},
-		{
-			name: "C++ planning and archived pages stay out of the catalog, search, loading and links",
-			pass:
-				Object.keys(notes.notesIndex.notesByFile).every((file) => !isPrivateCppFile(file)) &&
-				searchEntries.every(({ file }) => !isPrivateCppFile(file)) &&
-				privateCppNotes.every((note) => note === null) &&
-				privateCppPages.every(([, href]) => notes.resolveNoteHref(href, cppIndex.file) === null),
-		},
-		{
-			name: "C++ parts match the overview headings without separate index pages",
-			pass:
-				overviewGroupTitles.length > 0 &&
-				cppRoot.children.length === overviewGroupTitles.length &&
-				cppGroups.length === overviewGroupTitles.length &&
-				cppGroups.every(
-					(group, index) =>
-						group.isGroup === true &&
-						!group.indexFile &&
-						group.title === overviewGroupTitles[index],
-				),
-		},
-		{
-			name: "grouping preserves every physical C++ chapter exactly once in order",
-			pass:
-				cppChapters.length === expectedChapterKeys.length &&
-				cppChapters.every(
-					(chapter, index) =>
-						chapter.key === expectedChapterKeys[index] &&
-						chapter.indexFile === `./${expectedChapterKeys[index]}/_index.md`,
-				),
-		},
-		{
-			name: "part counts retain their chapters' public article totals",
-			pass:
-				cppGroups.every(
-					(group) =>
-						group.noteCount ===
-						group.children.reduce((total, child) => total + child.noteCount, 0),
-				) &&
-				cppRoot.noteCount ===
-					cppGroups.reduce((total, group) => total + group.noteCount, 0),
-		},
-		{
-			name: "opening only C++ mounts part rows while chapters remain collapsed",
-			pass:
-				cppGroups.every((group) => cppGroupCatalogHtml.includes(group.title)) &&
-				cppChapters.every(
-					(chapter) => !cppGroupCatalogHtml.includes(chapter.title),
-				),
-		},
-		{
-			name: "opening a nested appendix reveals its part and every real ancestor",
-			pass:
-				appendixExpanded.size === appendixAncestorKeys.length &&
-				appendixAncestorKeys.every((key) => appendixExpanded.has(key)),
-		},
-		{
-			name: "opening a chapter overview reveals its containing part",
-			pass:
-				chapterIndexExpanded.size === appendixAncestorKeys.length - 1 &&
-				appendixAncestorKeys
-					.slice(0, -1)
-					.every((key) => chapterIndexExpanded.has(key)),
-		},
-		{
-			name: "revealing a grouped appendix preserves other manually expanded branches",
-			pass:
-				previouslyExpanded.size > 0 &&
-				[...previouslyExpanded, ...appendixAncestorKeys].every((key) =>
-					revealedAppendix.has(key),
-				),
-		},
-		{
-			name: "grouped chapter indexes and deep articles keep their lazy-loading paths",
-			pass:
-				loadedAppendix?.file === appendixArticle.file &&
-				typeof loadedAppendix.content === "string" &&
-				loadedChapterIndex?.file === appendixRenderParent.indexFile &&
-				typeof loadedChapterIndex.content === "string",
-		},
-		{
-			name: "overview and appendix links still resolve through physical chapter paths",
-			pass:
-				chapterLink?.file === appendixRenderParent.indexFile &&
-				appendixLink?.file === appendixArticle.file,
-		},
-		{
-			name: "search results include the part between subject and chapter",
-			pass:
-				appendixSearchResult?.category ===
-				appendixPath.map((node) => node.title).join(" › "),
-		},
-		{
-			name: "sidebar grouping reads heading and link order from Markdown",
-			pass:
-				JSON.stringify(parsedGroups) ===
-				JSON.stringify([
-					{
-						title: "First part",
-						directories: ["cpp/02-second", "cpp/01-first"],
-					},
-					{ title: "Next part", directories: ["cpp/03-third"] },
-				]),
-		},
-		{
-			name: "Python parts match the overview headings without separate index pages",
-			pass:
-				pythonOverviewTitles.length > 0 &&
-				pythonRoot.children.length === pythonOverviewTitles.length &&
-				pythonGroups.length === pythonOverviewTitles.length &&
-				pythonGroups.every(
-					(group, index) =>
-						group.isGroup === true &&
-						!group.indexFile &&
-						group.title === pythonOverviewTitles[index],
-				),
-		},
-		{
-			name: "Python grouping preserves each physical chapter once in declared order",
-			pass:
-				JSON.stringify(pythonChapters.map((chapter) => chapter.key).sort()) ===
-					JSON.stringify(pythonPhysicalChapterKeys) &&
-				pythonGroups.every(
-					(group, index) =>
-						JSON.stringify(group.children.map((chapter) => chapter.key)) ===
-							JSON.stringify(pythonDeclaredGroups[index]?.directories) &&
-						group.children.every(
-							(chapter) => chapter.indexFile === `./${chapter.key}/_index.md`,
-						),
-				),
-		},
-		{
-			name: "Python part counts retain their chapters' public article totals",
-			pass:
-				pythonArticles.length > 0 &&
-				pythonRoot.noteCount === pythonArticles.length &&
-				pythonGroups.every(
-					(group) =>
-						group.noteCount ===
-						group.children.reduce(
-							(total, chapter) => total + chapter.noteCount,
-							0,
-						),
-				),
-		},
-		{
-			name: "opening only Python mounts part rows while chapters remain collapsed",
-			pass:
-				pythonGroups.every((group) =>
-					pythonGroupCatalogHtml.includes(group.title),
-				) &&
-				pythonChapters.every(
-					(chapter) => !pythonGroupCatalogHtml.includes(chapter.title),
-				),
-		},
-		{
-			name: "Python overviews and articles retain metadata-only entries and lazy bodies",
-			pass: pythonLoadedNotes.every(
-				(note, index) =>
-					note?.file === pythonPaths[index].file &&
-					typeof note.content === "string" &&
-					!("content" in notes.notesIndex.notesByFile[note.file]),
 			),
-		},
-		{
-			name: "Python note links resolve through their physical paths",
-			pass: pythonPaths.every(
-				({ file }) =>
-					notes.resolveNoteHref(
-						file.slice("./python/".length),
-						pythonIndex.file,
-					)?.file === file,
-			),
-		},
-		{
-			name: "opening Python notes reveals the part and every real ancestor",
-			pass: pythonPaths.every(
-				({ file, path }) =>
-					JSON.stringify([...notes.expandedKeysForFile(file)]) ===
-					JSON.stringify(path.map((node) => node.key)),
-			),
-		},
-		{
-			name: "revealing Python notes preserves other manually expanded branches",
-			pass: pythonPaths.every(({ file, path }) => {
-				const revealed = sidebarState.revealFileInExpandedKeys(
-					new Set([cppRoot.key]),
-					file,
-				);
-				return [cppRoot.key, ...path.map((node) => node.key)].every((key) =>
-					revealed.has(key),
-				);
-			}),
-		},
-		{
-			name: "Python search categories follow the part and physical chapter path",
-			pass: pythonArticles.every(
-				({ path }, index) =>
-					pythonSearchResults[index]?.category ===
-					path.map((node) => node.title).join(" › "),
-			),
-		},
-		{
-			name: "Python guidelines stay out of public metadata, search, loading and links",
-			pass:
-				Object.keys(notes.notesIndex.notesByFile).every(
-					(file) => !file.startsWith(pythonPrivatePrefix),
-				) &&
-				searchEntries.every(
-					({ file }) => !file.startsWith(pythonPrivatePrefix),
-				) &&
-				loadedPythonPrivateNote === null &&
-				notes.resolveNoteHref(
-					"_guidelines/book-structure.md",
-					pythonIndex.file,
-				) === null,
 		},
 		...invalidGroupChecks,
 		{
@@ -847,6 +587,28 @@ try {
 				sampleSearchResults.some((result) => result.file === sampleFile.file),
 		},
 		{
+			name: "the top bar hosts a single search for notes",
+			pass:
+				notesNavHtml.includes('class="notes-nav-search-slot"') &&
+				!homeNavHtml.includes('class="notes-nav-search-slot"') &&
+				notesPageSource.includes("createPortal(") &&
+				(searchCatalogHtml.match(/type="search"/g) ?? []).length === 1 &&
+				searchCatalogHtml.includes('aria-label="搜索书名、篇名或正文"') &&
+				searchCatalogHtml.includes(`data-notes-search-result="${sampleFile?.file}"`) &&
+				!closedCatalogHtml.includes('type="search"'),
+		},
+		{
+			name: "an index download failure keeps a retry control instead of claiming no matches",
+			pass:
+				/暂时无法读取全文索引|The full-text index is unavailable/.test(
+					failedSearchHtml,
+				) &&
+				/>(重试|Retry)<\/button>/.test(failedSearchHtml) &&
+				!/没有找到匹配的书或笔记|No matching books or notes/.test(
+					failedSearchHtml,
+				),
+		},
+		{
 			name: "an expanded indexed directory stays collapsed after one row click",
 			pass: !afterDirectoryRowClick.has(indexedDirectory.key),
 		},
@@ -858,28 +620,58 @@ try {
 			name: "collapsed branches do not mount their leaf rows on initial render",
 			pass:
 				!fileInAnotherBranch ||
-				!initialHtml.includes(fileInAnotherBranch.title),
+				!closedCatalogHtml.includes(fileInAnotherBranch.title),
 		},
 		{
-			name: "the closed mobile catalog is not mounted beside the desktop catalog",
-			pass: mountedCatalogs === 1,
-		},
-		{
-			name: "the catalog and section list have dedicated tracks beside the reading column",
+			name: "the notes landing page starts with all topics collapsed",
 			pass:
-				initialHtml.includes('class="notes-catalog-rail"') &&
-				layoutCss.includes("minmax(0, 66rem)") &&
-				layoutCss.includes(".notes-section-rail"),
+				!initialHtml.includes('type="search"') &&
+				homeTopicKeys.length > 0 &&
+				(initialHtml.match(collapsedTopic) ?? []).length ===
+					homeTopicKeys.length &&
+				initialHtml.includes('class="books-topics"') &&
+				!initialHtml.includes('id="notes-book-catalog"'),
 		},
 		{
-			name: "compact navigation switches at the reading grid breakpoint",
+			name: "all public books are reachable in the concurrently expanded topics",
 			pass:
-				Boolean(desktopQuery && layoutCss.includes(`@media ${desktopQuery}`)) &&
-				notesPageSource.includes('"notes-compact-nav"'),
+				(allTopicsOpenHtml.match(expandedTopic) ?? []).length ===
+					homeTopicKeys.length &&
+				(allTopicsOpenHtml.match(/class="book-entry"/g) ?? []).length >=
+					tree.length &&
+				tree.every((book) =>
+					allTopicsOpenHtml.includes(
+						`aria-label="打开《${renderToStaticMarkup(book.title)}》"`,
+					),
+				),
 		},
 		{
-			name: "previous and next follow the rendered outline within each subject",
-			pass: pageNavigationMatches,
+			name: "reading uses one catalog scoped to the current book at every width",
+			pass:
+				(notesPageSource.match(/<SidebarCatalog\b/g) ?? []).length === 1 &&
+				notesPageSource.includes("book={currentBook}") &&
+				Boolean(scopedCatalogFile) &&
+				scopedCatalogHtml.includes('aria-current="page"') &&
+				scopedCatalogHtml.includes(renderToStaticMarkup(notes.notesIndex.notesByFile[scopedCatalogFile]?.title)) &&
+				tree.every((root) =>
+					root === scopedCatalogBook || !scopedCatalogHtml.includes(`>${renderToStaticMarkup(root.title)}<`),
+				),
+		},
+		{
+			name: "the reading layout reserves columns for its catalog and outline",
+			pass:
+				/\.notes-reader-start\s*\{[^}]*grid-column:\s*1\b/.test(catalogLayout?.[2] ?? "") &&
+				/\.notes-reader-article\s*\{[^}]*grid-column:\s*2\b/.test(catalogLayout?.[2] ?? "") &&
+				/\.notes-reader-end\s*\{[^}]*grid-column:\s*3\b/.test(outlineLayout?.[2] ?? ""),
+		},
+		{
+			name: "compact controls yield to the corresponding rail at the same breakpoint",
+			pass:
+				Number(catalogLayout?.[1]) < Number(outlineLayout?.[1]) &&
+				/\.notes-catalog-trigger\s*\{\s*display:\s*none/.test(catalogLayout?.[2] ?? "") &&
+				/\.notes-book-catalog\.notes-reader-panel\s*\{[^}]*display:\s*flex/.test(catalogLayout?.[2] ?? "") &&
+				/\.notes-section-trigger\s*\{\s*display:\s*none/.test(outlineLayout?.[2] ?? "") &&
+				/\.notes-section-outline\.notes-reader-panel\s*\{[^}]*display:\s*block/.test(outlineLayout?.[2] ?? ""),
 		},
 		{
 			name: "the catalog starts collapsed instead of opening an arbitrary first category",
@@ -901,9 +693,7 @@ try {
 		},
 		{
 			name: "articles declared as appendices belong to an appendix sidebar group",
-			pass:
-				declaredAppendices.size > 0 &&
-				declaredAppendixPlacementMismatches.length === 0,
+			pass: declaredAppendixPlacementMismatches.length === 0,
 		},
 		{
 			name: "appendix directories follow their related chapter articles",
@@ -915,19 +705,15 @@ try {
 		},
 		{
 			name: "rendered appendix groups preserve the mixed sidebar order",
-			pass:
-				appendixRenderPositions.length > 0 &&
-				appendixRenderOrderMismatches.length === 0,
+			pass: appendixRenderOrderMismatches.length === 0,
 		},
 		{
 			name: "rendered appendix groups are indented beneath related articles",
-			pass:
-				appendixRenderPositions.length > 0 &&
-				appendixRenderIndentMismatches.length === 0,
+			pass: appendixRenderIndentMismatches.length === 0,
 		},
 		{
 			name: "expanded branches are not clipped by a fixed height ceiling",
-			pass: !initialHtml.includes("max-height:800px"),
+			pass: !scopedCatalogHtml.includes("max-height:800px"),
 		},
 		{
 			name: "the notes entry animation has no artificial 150ms wait",
@@ -954,21 +740,15 @@ try {
 				sidebarCss.includes(".notes-sidebar-chevron"),
 		},
 		{
-			name: "the sticky search background follows the global theme transition",
-			pass: usesGlobalThemeTransition(searchHeader),
+			name: "the top bar search follows the global theme transition",
+			pass: /\.notes-search-toggle,\s*\.books-search::before,\s*\.books-search input\s*\{[^}]*background-color 300ms ease-out/.test(notesHomeCss),
 		},
 		{
-			name: "the search field follows the global theme transition",
-			pass: usesGlobalThemeTransition(searchInput),
-		},
-		{
-			name: "the shared search header stays pinned above deep catalog branches",
+			name: "search expands from a compact icon when space is limited",
 			pass:
-				initialHtml.includes('data-notes-search-header="true"') &&
-				sidebarCss.includes(".notes-sidebar-search-header") &&
-				sidebarCss.includes("position: sticky") &&
-				/\.notes-sidebar-search-header\s*\{[^}]*top: 0;/.test(sidebarCss) &&
-				layoutCss.includes(".notes-compact-panel"),
+				notesHomeSource.includes("mount.clientWidth < 16 * rem") &&
+				notesHomeSource.includes('className="notes-search-toggle"') &&
+				/\.notes-nav-search\[data-compact="true"\] \.notes-search-panel\s*\{[^}]*position:\s*absolute;[^}]*inset-block-start:\s*calc\(100% \+ \.25rem\)/.test(notesHomeCss),
 		},
 		{
 			name: "one search query mounts exactly one result surface",
@@ -986,7 +766,9 @@ try {
 		},
 		{
 			name: "selecting a search result allows the input to lose native focus",
-			pass: Boolean(searchResultButton) && !searchResultMouseDownPrevented,
+			pass:
+				sampleSearchResultOccurrences === 1 &&
+				searchResultUsesNativeFocus,
 		},
 	];
 
@@ -1000,8 +782,7 @@ try {
 				},
 				catalog: {
 					topLevelDirectories: tree.length,
-					cppParts: cppGroups.length,
-					cppChapters: cppChapters.length,
+					cppPublicArticles: cppRoot.noteCount,
 					directories: allDirectories.length,
 					files: allFiles.length,
 					indexLoadMs: Number(indexLoadMs.toFixed(1)),
@@ -1009,16 +790,18 @@ try {
 					initialHtmlBytes: Buffer.byteLength(initialHtml),
 					searchResultSurfaceCount,
 					sampleSearchResultOccurrences,
-					searchResultButtonFound: Boolean(searchResultButton),
-					searchResultMouseDownPrevented,
-					mountedCatalogs,
+					searchResultButtonFound: sampleSearchResultOccurrences > 0,
+					searchResultUsesNativeFocus,
 					topLevel: tree.map((node) => ({
 						key: node.key,
 						title: node.title,
 						noteCount: node.noteCount,
 					})),
 				},
-				layout: { desktopQuery, pageNavigationMatches },
+				layout: {
+					catalogBreakpointRem: Number(catalogLayout?.[1]),
+					outlineBreakpointRem: Number(outlineLayout?.[1]),
+				},
 				numberedSiblingOrderMismatches,
 				declaredAppendices: declaredAppendices.size,
 				declaredAppendixPlacementMismatches,

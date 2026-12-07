@@ -14,9 +14,9 @@ C++ 和 Python 的题图采用各自语言标志的原始轮廓。C++ 的字母�
 
 《计算机视觉》的题图取自 Stanford University Computer Graphics Laboratory 发布的兔子原始距离扫描 `bunny/data/bun000.ply`。以第一个测点为起点，按三维欧氏距离做最远点采样，从 40,256 个实测坐标中选取 850 个，沿扫描坐标系的 Z 轴正交投影。墨点的深浅反映深度和由相邻测点估计的表面朝向。[斯坦福原始数据与署名说明](https://graphics.stanford.edu/data/3Dscanrep/)
 
-《高等数学》的题图是一段居中的正弦曲线，画出一个完整周期。两层阴影共用左端点，标出宽度分别为 $h$ 和 $h/2$ 的积分区间。短箭头表示右端点向左端点靠近。[积分基本定理与积分法](../src/notes/higher-mathematics/05-definite-integrals/02-fundamental-theorem-and-integration/_index.md)
+《高等数学》的题图是一段居中的正弦曲线，画出一个完整周期。两层阴影共用左端点，标出宽度分别为 $h$ 和 $h/2$ 的积分区间。短箭头表示右端点向左端点靠近。[高等数学题图](../public/assets/notes/bookplates/higher-mathematics.webp)
 
-《深度学习》的题图用两层卷积表现局部线索的逐层组合。两层都使用 `3 × 3` 卷积核，步幅为 1，无填充。左侧加深的九格对应中间特征图的中心一格，中间九格再共同产生右侧的一个输出。这个输出在原输入上的感受野是 `5 × 5`。[旧稿《引言》中的表示学习](../src/notes/deep-learning/_shelved/zh-v2/01-introduction/01-introduction.md#特点)
+《深度学习》的题图取意于旧稿《引言》对表示学习的说明，用两层卷积表现局部线索的逐层组合。两层都使用 `3 × 3` 卷积核，步幅为 1，无填充。左侧加深的九格对应中间特征图的中心一格，中间九格再共同产生右侧的一个输出。这个输出在原输入上的感受野是 `5 × 5`。[深度学习题图](../public/assets/notes/bookplates/deep-learning.webp)
 
 《随笔》的题图是一页略微倾斜的手稿。题字「留心各样的事情，多看看」在逗号后换行，沿用页面底色与主题墨色。[鲁迅《答北斗杂志社问》原文](https://zh.wikisource.org/zh-hans/答北斗雜誌社問)
 

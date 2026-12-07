@@ -15,8 +15,8 @@ import {
 	SectionTitle,
 	ThemeToggle,
 } from "./components";
-import { useI18n } from "./i18n";
-import { I18nProvider } from "./i18n/index";
+import { I18nProvider, useI18n } from "./i18n";
+import { type NoteLocation, noteHref, readNoteLocation } from "./notes/location";
 import {
 	AboutPage,
 	ContactPage,
@@ -35,32 +35,33 @@ import { ThemeModeProvider, useThemeMode } from "./theme-mode";
 import { type Section, type ThemeKey, getAboutTheme, getTheme } from "./themes";
 
 type AboutView = "personal" | "work";
-
-const sections: readonly Section[] = [
-	"home",
-	"about",
-	"projects",
-	"notes",
-	"contact",
-];
-
-function isSection(value: string): value is Section {
-	return sections.includes(value as Section);
-}
+type Route =
+	| { section: "about"; view: AboutView }
+	| { section: "notes"; note: NoteLocation | null }
+	| { section: Exclude<Section, "about" | "notes"> };
 
 function isAboutView(value: string | undefined): value is AboutView {
 	return value === "work" || value === "personal";
 }
 
-function readRoute(): { section: Section; aboutView: AboutView } {
-	const [rawSection, rawAboutView] = window.location.hash
-		.replace(/^#/, "")
-		.split("/");
+function readRoute(): Route {
+	const [section, ...rest] = window.location.hash.slice(1).split("/");
+	if (section === "about") {
+		const view = rest[0];
+		return { section, view: isAboutView(view) ? view : "work" };
+	}
+	if (section === "notes") {
+		return { section, note: readNoteLocation(rest.join("/")) };
+	}
 	return {
-		section: isSection(rawSection) ? rawSection : "home",
-		aboutView:
-			rawSection === "about" && isAboutView(rawAboutView) ? rawAboutView : "work",
+		section: section === "projects" || section === "contact" ? section : "home",
 	};
+}
+
+function routeHref(route: Route): string {
+	if (route.section === "about") return `#about/${route.view}`;
+	if (route.section === "notes" && route.note) return noteHref(route.note);
+	return `#${route.section}`;
 }
 
 class PageErrorBoundary extends Component<
@@ -81,7 +82,6 @@ class PageErrorBoundary extends Component<
 const sectionMap = {
 	home: HomePage,
 	projects: ProjectsPage,
-	notes: NotesPage,
 	contact: ContactPage,
 };
 
@@ -96,9 +96,14 @@ const sectionTheme: Record<Section, ThemeKey> = {
 function AppInner() {
 	const { locale, setLocale, t } = useI18n();
 	const { mode, setMode } = useThemeMode();
-	const [initialRoute] = useState(readRoute);
-	const [active, setActive] = useState<Section>(initialRoute.section);
-	const [aboutView, setAboutView] = useState<AboutView>(initialRoute.aboutView);
+	const [route, setRoute] = useState(readRoute);
+	const active = route.section;
+	const [notesSearchMount, setNotesSearchMount] = useState<HTMLDivElement | null>(
+		null,
+	);
+	const [aboutView, setAboutView] = useState<AboutView>(
+		route.section === "about" ? route.view : "work",
+	);
 	const [workSection, setWorkSection] = useState<WorkSectionId>("experience");
 	const [personalSection, setPersonalSection] =
 		useState<PersonalSectionId>("beliefs");
@@ -112,17 +117,28 @@ function AppInner() {
 
 	useEffect(() => scheduleCommonPagePreload(), []);
 
+	const showRoute = useCallback((next: Route) => {
+		setRoute(next);
+		if (next.section === "about") setAboutView(next.view);
+	}, []);
+
 	useEffect(() => {
 		const onHashChange = () => {
 			navigationRequestRef.current++;
-			const route = readRoute();
-			setActive(route.section);
-			if (route.section === "about") setAboutView(route.aboutView);
+			showRoute(readRoute());
 			window.scrollTo({ top: 0, behavior: "instant" });
 		};
 		window.addEventListener("hashchange", onHashChange);
 		return () => window.removeEventListener("hashchange", onHashChange);
-	}, []);
+	}, [showRoute]);
+
+	const replaceRoute = useCallback(
+		(next: Route) => {
+			window.history.replaceState(null, "", routeHref(next));
+			showRoute(next);
+		},
+		[showRoute],
+	);
 
 	const prefetch = useCallback((section: Section) => {
 		void preloadSection(section).catch(() => undefined);
@@ -131,16 +147,15 @@ function AppInner() {
 	const navigate = useCallback(
 		(section: Section, sub?: AboutView) => {
 			const requestId = ++navigationRequestRef.current;
+			const next: Route =
+				section === "about"
+					? { section, view: sub ?? aboutView }
+					: section === "notes"
+						? { section, note: null }
+						: { section };
 			const commitNavigation = () => {
 				if (requestId !== navigationRequestRef.current) return;
-				setActive(section);
-				const nextView = sub ?? aboutView;
-				if (section === "about") setAboutView(nextView);
-				window.history.replaceState(
-					null,
-					"",
-					section === "about" ? `#about/${nextView}` : `#${section}`,
-				);
+				replaceRoute(next);
 				window.scrollTo({ top: 0, behavior: "instant" });
 			};
 
@@ -151,11 +166,19 @@ function AppInner() {
 
 			void preloadSection(section).then(commitNavigation, commitNavigation);
 		},
-		[aboutView],
+		[aboutView, replaceRoute],
+	);
+
+	const navigateToNote = useCallback(
+		(note: NoteLocation | null) => {
+			navigationRequestRef.current++;
+			replaceRoute({ section: "notes", note });
+		},
+		[replaceRoute],
 	);
 
 	let pageContent: ReactNode;
-	if (active === "about") {
+	if (route.section === "about") {
 		pageContent = (
 			<AboutPage
 				theme={theme}
@@ -169,8 +192,18 @@ function AppInner() {
 				onEntertainmentSectionChange={setEntertainmentSection}
 			/>
 		);
+	} else if (route.section === "notes") {
+		pageContent = (
+			<NotesPage
+				theme={theme}
+				mode={mode}
+				location={route.note}
+				searchMount={notesSearchMount}
+				onLocationChange={navigateToNote}
+			/>
+		);
 	} else {
-		const Page = sectionMap[active];
+		const Page = sectionMap[route.section];
 		pageContent = <Page theme={theme} onNavigate={navigate} mode={mode} />;
 	}
 
@@ -182,8 +215,15 @@ function AppInner() {
 			<NavBar
 				theme={theme}
 				active={active}
-				onNavigate={navigate}
+				onNavigate={(section) => {
+					if (active === "notes" && section === "notes") {
+						navigationRequestRef.current++;
+						return;
+					}
+					navigate(section);
+				}}
 				onPrefetch={prefetch}
+				notesSearchRef={setNotesSearchMount}
 			/>
 			<div className="fixed top-[18px] right-5 z-50 flex items-center gap-2">
 				<ThemeToggle mode={mode} setMode={setMode} theme={theme} />

@@ -17,6 +17,7 @@ import {
 	type CodeReferenceSource,
 } from "./code-reference-context";
 import { revealNoteTab } from "./markdown-tabs";
+import { getPreferredScrollBehavior } from "./scroll-behavior";
 import type { Theme } from "./themes";
 
 export type {
@@ -36,7 +37,7 @@ export function findCodeReferenceBlock(file: string, blockIndex: number) {
 
 export function scrollToCodeReferenceBlock(
 	element: HTMLElement,
-	behavior: ScrollBehavior,
+	behavior: ScrollBehavior = getPreferredScrollBehavior(),
 ) {
 	revealNoteTab(element, () => {
 		element.scrollIntoView({ block: "center", behavior });
@@ -155,7 +156,7 @@ export function CodeReferenceProvider({
 		if (!current) return;
 		const element = findCodeReferenceBlock(current.file, current.blockIndex);
 		setSource(null);
-		if (element) scrollToCodeReferenceBlock(element, "smooth");
+		if (element) scrollToCodeReferenceBlock(element);
 		else onOpenSource(current.file, current.blockIndex);
 	}, [onOpenSource]);
 	const context = useMemo(

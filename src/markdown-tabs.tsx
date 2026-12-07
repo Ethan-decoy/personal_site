@@ -1,5 +1,6 @@
 import {
 	Children,
+	type ComponentPropsWithoutRef,
 	type KeyboardEvent,
 	type ReactNode,
 	createContext,
@@ -11,6 +12,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { attachBookOutlineFeedback } from "./book-outline-feedback";
 
 type TabSelection = {
 	selected: ReadonlyMap<string, string>;
@@ -18,6 +20,26 @@ type TabSelection = {
 };
 
 const TabContext = createContext<TabSelection | null>(null);
+const BookPartVisibility = createContext(false);
+
+export function useBookPartVisible() {
+	return useContext(BookPartVisibility);
+}
+
+export function BookSectionBrowser(props: ComponentPropsWithoutRef<"div">) {
+	const root = useRef<HTMLDivElement>(null);
+	const initialized = useRef(false);
+	const visible = useBookPartVisible();
+	useLayoutEffect(() => {
+		const browser = root.current;
+		if (!browser || !visible || initialized.current) return;
+		initialized.current = true;
+		if (browser.querySelector(".book-section-choice[open]")) return;
+		const first = browser.querySelector<HTMLDetailsElement>(".book-section-choice");
+		if (first) first.open = true;
+	}, [visible]);
+	return <div {...props} ref={root} />;
+}
 
 export function MarkdownTabsProvider({ children }: { children: ReactNode }) {
 	const [selected, setSelected] = useState<ReadonlyMap<string, string>>(
@@ -56,9 +78,7 @@ export function MarkdownTabsProvider({ children }: { children: ReactNode }) {
 			.closest(".book-part-browser")
 			?.querySelector<HTMLElement>(".book-part-panel:not([hidden])");
 		if (!part) return;
-		const start = Number.parseFloat(
-			getComputedStyle(part).scrollMarginBlockStart,
-		);
+		const start = Number.parseFloat(getComputedStyle(part).scrollMarginBlockStart);
 		if (part.getBoundingClientRect().top < start) {
 			part.scrollIntoView({
 				block: "start",
@@ -97,26 +117,35 @@ export function MarkdownTabs({
 	defaultTab,
 	syncGroup,
 	partPicker,
+	bookLayout = "chapters",
 	children,
 }: {
 	label: string;
 	defaultTab?: string;
 	syncGroup?: string;
 	partPicker?: string;
+	bookLayout?: "chapters" | "list";
 	children: ReactNode;
 }) {
 	const selection = useContext(TabContext);
 	const panels = useMemo(() => tabPanels(children), [children]);
 	const tabList = useRef<HTMLDivElement>(null);
+	const [enteringPart, setEnteringPart] = useState<string | null>(null);
 	const id = useId();
 
-	if (!selection || panels.length < 2) return <div>{children}</div>;
 	const group = syncGroup ? `sync:${syncGroup}` : `local:${id}`;
-	const selectedLabel = selection.selected.get(group);
+	const selectedLabel = selection?.selected.get(group);
 	const active =
 		panels.find((panel) => panel.label === selectedLabel)?.label ??
 		panels.find((panel) => panel.label === defaultTab)?.label ??
-		panels[0].label;
+		panels[0]?.label;
+
+	if (!selection || !panels.length || (!partPicker && panels.length < 2))
+		return <div>{children}</div>;
+	const singlePart = Boolean(
+		partPicker && bookLayout === "chapters" && panels.length === 1,
+	);
+	const staticLayout = Boolean(partPicker && (bookLayout === "list" || singlePart));
 	const parts = partPicker
 		? panels.map(({ label }) => {
 				const numbered = /^(\d+)\s+(?:·\s*)?(.+)$/.exec(label);
@@ -126,8 +155,9 @@ export function MarkdownTabs({
 			})
 		: [];
 
-	const select = (label: string, user: boolean) => {
-		selection.select(group, label, user ? tabList.current : null);
+	const select = (label: string, trigger: HTMLElement | null) => {
+		if (partPicker && label !== active) setEnteringPart(trigger ? label : null);
+		selection.select(group, label, trigger);
 	};
 
 	const handleKeyDown = (
@@ -166,7 +196,7 @@ export function MarkdownTabs({
 			inline: "nearest",
 			behavior: "instant",
 		});
-		select(panels[next].label, true);
+		select(panels[next].label, list);
 	};
 
 	const list = (
@@ -193,7 +223,9 @@ export function MarkdownTabs({
 						aria-label={partPicker ? label : undefined}
 						aria-controls={`${id}-panel-${index}`}
 						tabIndex={label === active ? 0 : -1}
-						onClick={(event) => select(label, event.isTrusted)}
+						onClick={(event) =>
+							select(label, event.isTrusted ? tabList.current : null)
+						}
 						onKeyDown={(event) => handleKeyDown(event, index)}
 					>
 						{part?.number && (
@@ -209,25 +241,35 @@ export function MarkdownTabs({
 		<div
 			key={label}
 			id={`${id}-panel-${index}`}
-			role="tabpanel"
+			role={staticLayout ? "region" : "tabpanel"}
 			className={
 				partPicker ? "markdown-tab-panel book-part-panel" : "markdown-tab-panel"
 			}
 			data-note-tab-panel={label}
-			aria-labelledby={`${id}-tab-${index}`}
-			tabIndex={0}
+			data-book-part-entering={
+				label === active && label === enteringPart ? "" : undefined
+			}
+			aria-labelledby={staticLayout ? undefined : `${id}-tab-${index}`}
+			aria-label={staticLayout ? label : undefined}
+			tabIndex={staticLayout ? undefined : 0}
 			hidden={label !== active}
 		>
-			{content}
+			{partPicker ? (
+				<BookPartVisibility.Provider value={label === active}>
+					{content}
+				</BookPartVisibility.Provider>
+			) : content}
 		</div>
 	));
 	return (
 		<div
+			ref={partPicker ? attachBookOutlineFeedback : undefined}
 			className={
 				partPicker ? "markdown-tabs book-part-browser" : "markdown-tabs"
 			}
+			data-book-part-layout={partPicker ? (singlePart ? "single" : bookLayout) : undefined}
 		>
-			{partPicker ? (
+			{staticLayout ? null : partPicker ? (
 				<div className="book-part-sidebar">
 					<div className="book-part-label" id={`${id}-part-label`}>
 						{label}
@@ -237,13 +279,15 @@ export function MarkdownTabs({
 			) : (
 				list
 			)}
-			{partPicker && (
+			{partPicker && !staticLayout && (
 				<label className="book-part-select">
 					{partPicker}
 					<select
 						aria-label={partPicker}
 						value={active}
-						onChange={(event) => select(event.currentTarget.value, true)}
+						onChange={(event) =>
+							select(event.currentTarget.value, event.currentTarget)
+						}
 					>
 						{panels.map(({ label }, index) => {
 							const part = parts[index];
@@ -257,6 +301,7 @@ export function MarkdownTabs({
 				</label>
 			)}
 			{partPicker ? <div>{contents}</div> : contents}
+			{partPicker && <span className="book-part-hover-frame" aria-hidden="true" />}
 		</div>
 	);
 }

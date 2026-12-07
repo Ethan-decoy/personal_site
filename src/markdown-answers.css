@@ -91,7 +91,8 @@
 		--answer-duration: 200ms;
 	}
 
-	.markdown-prose .markdown-answer:has(> summary:focus-visible) {
+	.markdown-prose .markdown-answer:has(> summary:focus-visible),
+	.markdown-prose .markdown-answer[data-note-revealing] {
 		--answer-duration: 0ms;
 	}
 

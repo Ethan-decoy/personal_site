@@ -1,6 +1,7 @@
 import {
 	type ComponentPropsWithoutRef,
 	type CSSProperties,
+	type MouseEvent,
 	type ReactNode,
 	useCallback,
 	useEffect,
@@ -11,19 +12,17 @@ import {
 } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import "katex/dist/katex.min.css";
-import {
-	bookOutlineLabels,
-	buildBookDirectory,
-	revealOutlineTarget,
-} from "./book-outline";
+import { bookOutlineLabels, buildBookDirectory, revealOutlineTarget } from "./book-outline";
 import { CodeReferencePin } from "./code-reference";
 import { useI18n } from "./i18n";
 import "./markdown-answers.css";
 import "./markdown-tabs.css";
 import {
+	BookSectionBrowser,
 	MarkdownTabs,
 	MarkdownTabsProvider,
 	revealNoteTab,
+	useBookPartVisible,
 } from "./markdown-tabs";
 import {
 	type NoteExcerptOptions,
@@ -42,6 +41,7 @@ import {
 	loadNote,
 	resolveNoteHref as resolveDirectoryHref,
 } from "./notes";
+import { noteHref } from "./notes/location";
 
 // Notes supplies the frame. The code surface uses the stock Shiki themes.
 const CODE_FRAME_THEMES = {
@@ -607,6 +607,98 @@ interface NoteLinkAdapter {
 	excerptIdPrefix?: string;
 }
 
+type BookDirectoryProps = {
+	file: string;
+	theme: ThemeColors;
+	dark: boolean;
+	onNoteOpen: NoteLinkAdapter["onNoteOpen"];
+};
+
+function useBookDirectory(file: string) {
+	const [directory, setDirectory] = useState<NoteContent | false | undefined>(
+		() => getLoadedNote(file),
+	);
+	const loading = useRef(false);
+	const openDirectory = useCallback(() => {
+		if (loading.current) return;
+		const cached = getLoadedNote(file);
+		if (cached) {
+			setDirectory(cached);
+			return;
+		}
+		loading.current = true;
+		setDirectory(undefined);
+		void loadNote(file)
+			.then((note) => setDirectory(note ?? false))
+			.catch(() => setDirectory(false))
+			.finally(() => { loading.current = false; });
+	}, [file]);
+	return { directory, openDirectory };
+}
+
+function BookDirectoryContents({
+	file,
+	theme,
+	dark,
+	onNoteOpen,
+	hasReference,
+	sectionGroup,
+	compact,
+	directory,
+	openDirectory,
+}: BookDirectoryProps & ReturnType<typeof useBookDirectory> & {
+	hasReference?: boolean;
+	sectionGroup?: string;
+	compact?: boolean;
+}) {
+	const { t, locale } = useI18n();
+	const { extension, guide, loadFailed, retry } = bookOutlineLabels[locale];
+	const idPrefix = `book-${useId().replace(/[^a-z0-9_-]/gi, "")}-`;
+	const resolveHref = useCallback(
+		(href: string) => resolveDirectoryHref(href, file),
+		[file],
+	);
+	const documentTree = useMemo(
+		() => directory ? buildBookDirectory(
+			directory.documentTree,
+			file,
+			resolveHref,
+			extension,
+			compact ? { guide, sectionGroup } : undefined,
+		) : undefined,
+		[directory, file, resolveHref, extension, compact, guide, sectionGroup],
+	);
+	if (directory && documentTree) {
+		return (
+			<div className={sectionGroup ? "book-part-directory" : "book-directory-content"}>
+				<MarkdownPreview
+					documentTree={documentTree}
+					codeHighlights={directory.codeHighlights}
+					theme={theme}
+					isDark={dark}
+					resolveNoteHref={resolveHref}
+					onNoteOpen={onNoteOpen}
+					inlineIdPrefix={idPrefix}
+				/>
+			</div>
+		);
+	}
+	if (directory === false) {
+		return (
+			<div className="book-directory-status" role="status">
+				{loadFailed}
+				<button type="button" onClick={openDirectory}>{retry}</button>
+			</div>
+		);
+	}
+	return hasReference ? null : (
+		<output className="book-directory-status">
+			<span className="book-directory-spinner" aria-hidden="true" />
+			<span className="sr-only">{t("notes.loading")}</span>
+		</output>
+	);
+}
+
 function BookDirectoryFold({
 	file,
 	theme,
@@ -615,82 +707,51 @@ function BookDirectoryFold({
 	hasReference,
 	children,
 	...props
-}: ComponentPropsWithoutRef<"details"> & {
-	file: string;
-	theme: ThemeColors;
-	dark: boolean;
-	onNoteOpen: NoteLinkAdapter["onNoteOpen"];
+}: ComponentPropsWithoutRef<"details"> & BookDirectoryProps & {
 	hasReference: boolean;
 }) {
-	const { t, locale } = useI18n();
-	const { loadFailed, retry } = bookOutlineLabels[locale];
-	const idPrefix = `book-${useId().replace(/[^a-z0-9_-]/gi, "")}-`;
-	const [directory, setDirectory] = useState<NoteContent | false | undefined>(
-		() => getLoadedNote(file),
-	);
-	const loading = useRef(false);
-	const resolveHref = useCallback(
-		(href: string) => resolveDirectoryHref(href, file),
-		[file],
-	);
-	const documentTree = useMemo(
-		() =>
-			directory
-				? buildBookDirectory(directory.documentTree, file, resolveHref)
-				: undefined,
-		[directory, file, resolveHref],
-	);
-
-	const openDirectory = () => {
-		if (directory || loading.current) return;
-		loading.current = true;
-		setDirectory(undefined);
-		void loadNote(file)
-			.then((note) => setDirectory(note ?? false))
-			.catch(() => setDirectory(false))
-			.finally(() => {
-				loading.current = false;
-			});
-	};
-
+	const state = useBookDirectory(file);
 	return (
 		<details
 			{...props}
-			data-book-directory-loaded={directory ? "" : undefined}
+			data-book-directory-loaded={state.directory ? "" : undefined}
 			onToggle={(event) => {
 				if (event.target === event.currentTarget && event.currentTarget.open)
-					openDirectory();
+					state.openDirectory();
 			}}
 		>
 			{children}
-			{directory && documentTree ? (
-				<div className="book-directory-content">
-					<MarkdownPreview
-						documentTree={documentTree}
-						codeHighlights={directory.codeHighlights}
-						theme={theme}
-						isDark={dark}
-						resolveNoteHref={resolveHref}
-						onNoteOpen={onNoteOpen}
-						inlineIdPrefix={idPrefix}
-					/>
-				</div>
-			) : directory === false ? (
-				<div className="book-directory-status" role="status">
-					{loadFailed}
-					<button type="button" onClick={openDirectory}>
-						{retry}
-					</button>
-				</div>
-			) : (
-				!hasReference && (
-					<output className="book-directory-status">
-						<span className="book-directory-spinner" aria-hidden="true" />
-						<span className="sr-only">{t("notes.loading")}</span>
-					</output>
-				)
-			)}
+			<BookDirectoryContents
+				{...state}
+				file={file}
+				theme={theme}
+				dark={dark}
+				onNoteOpen={onNoteOpen}
+				hasReference={hasReference}
+				compact={props.className?.includes("book-section-choice")}
+			/>
 		</details>
+	);
+}
+
+function BookPartDirectory(props: BookDirectoryProps & { sectionGroup: string }) {
+	const state = useBookDirectory(props.file);
+	const visible = useBookPartVisible();
+	useEffect(() => {
+		if (visible) state.openDirectory();
+	}, [visible, state.openDirectory]);
+	return <BookDirectoryContents {...state} {...props} compact />;
+}
+
+function isPlainLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+	return (
+		!event.defaultPrevented &&
+		event.button === 0 &&
+		!event.altKey &&
+		!event.ctrlKey &&
+		!event.metaKey &&
+		!event.shiftKey &&
+		(!event.currentTarget.target || event.currentTarget.target === "_self")
 	);
 }
 
@@ -718,11 +779,14 @@ function makeComponents(
 				noteLinks.excerptIdPrefix &&
 				href.startsWith(`#${noteLinks.excerptIdPrefix}`)
 			) {
+				const originalHref = `#${href.slice(1 + noteLinks.excerptIdPrefix.length)}`;
+				const targetInNote = noteLinks.resolveNoteHref?.(originalHref);
 				return (
 					<a
 						{...props}
-						href={href}
+						href={targetInNote ? noteHref(targetInNote) : href}
 						onClick={(event) => {
+							if (!isPlainLinkClick(event)) return;
 							event.preventDefault();
 							const article = event.currentTarget.closest("article");
 							const target = Array.from(
@@ -761,7 +825,7 @@ function makeComponents(
 				return (
 					<a
 						{...props}
-						href={href}
+						href={noteHref(noteTarget)}
 						onPointerEnter={(event) => {
 							if (
 								event.pointerType === "mouse" &&
@@ -789,32 +853,13 @@ function makeComponents(
 							)
 						}
 						onClick={(e) => {
+							if (!isPlainLinkClick(e)) return;
 							e.preventDefault();
 							noteLinks.onNoteOpen?.(noteTarget, e.currentTarget);
 						}}
-						className={`inline-flex items-center gap-0.5 ${noteTarget.isWiki ? "font-medium" : ""}`}
-						style={noteTarget.isWiki ? { color: theme.accent } : undefined}
+						className="inline-flex items-center gap-0.5"
 					>
 						{children}
-						{noteTarget.isWiki && (
-							<svg
-								aria-hidden="true"
-								className="inline-block flex-shrink-0"
-								width="11"
-								height="11"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="2.5"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-								style={{ opacity: 0.5 }}
-							>
-								<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-								<polyline points="15 3 21 3 21 9" />
-								<line x1="10" y1="14" x2="21" y2="3" />
-							</svg>
-						)}
 					</a>
 				);
 			}
@@ -838,6 +883,23 @@ function makeComponents(
 			/>
 		),
 		div: ({ node, children, ...props }) => {
+			const file = node?.properties.dataBookPartDirectory;
+			const sectionGroup = node?.properties.dataBookSectionGroup;
+			if (typeof file === "string" && typeof sectionGroup === "string") {
+				return (
+					<BookPartDirectory
+						key={file}
+						file={file}
+						sectionGroup={sectionGroup}
+						theme={theme}
+						dark={dark}
+						onNoteOpen={noteLinks.onNoteOpen}
+					/>
+				);
+			}
+			if (props.className === "book-section-browser") {
+				return <BookSectionBrowser {...props}>{children}</BookSectionBrowser>;
+			}
 			const label = node?.properties.dataNoteTabs;
 			if (typeof label === "string" && label.trim()) {
 				const defaultTab = node?.properties.dataNoteTabsDefault;
@@ -847,6 +909,7 @@ function makeComponents(
 					<MarkdownTabs
 						label={label.trim()}
 						partPicker={typeof partPicker === "string" ? partPicker : undefined}
+						bookLayout={node?.properties.dataBookPartLayout === "list" ? "list" : "chapters"}
 						defaultTab={
 							typeof defaultTab === "string" ? defaultTab.trim() : undefined
 						}
@@ -874,9 +937,7 @@ function makeComponents(
 				>
 					{children}
 				</BookDirectoryFold>
-			) : (
-				<details {...props}>{children}</details>
-			);
+			) : <details {...props}>{children}</details>;
 		},
 		table: ({ node: _node, children, ...props }) => (
 			<div className="markdown-table-scroll">
@@ -923,7 +984,7 @@ export function markdownThemeVariables(
 	const syntax = dark ? CODE_FRAME_THEMES.dark : CODE_FRAME_THEMES.light;
 	return {
 		"--markdown-accent": theme.accent,
-		"--markdown-inline-border": `${theme.accent}${dark ? "26" : "1F"}`,
+		"--markdown-inline-border": `color-mix(in srgb, ${theme.accent} 44%, transparent)`,
 		"--markdown-inline-bg": `${theme.accent}${dark ? "1A" : "14"}`,
 		"--markdown-term-border": `${theme.accent}${dark ? "40" : "33"}`,
 		"--markdown-term-bg": `${theme.accent}${dark ? "1A" : "0F"}`,
@@ -1007,11 +1068,7 @@ export function MarkdownPreview({
 						}),
 				]
 			: inlineIdPrefix
-				? [
-						loadDocument,
-						() => (tree: NoteBody["documentTree"]) =>
-							namespaceNoteIds(tree, inlineIdPrefix),
-					]
+				? [loadDocument, () => (tree: NoteBody["documentTree"]) => namespaceNoteIds(tree, inlineIdPrefix)]
 				: [loadDocument];
 	}, [documentTree, excerptAnchor, excerptIdPrefix, inlineIdPrefix]);
 

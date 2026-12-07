@@ -9,13 +9,8 @@ export const dict = {
 	"nav.projects": { zh: "项目", en: "Projects" },
 	"nav.notes": { zh: "笔记", en: "Notes" },
 	"nav.contact": { zh: "联系", en: "Contact" },
-
-	// Page loading
 	"page.loading": { zh: "正在加载页面", en: "Loading page" },
-	"page.loadFailed": {
-		zh: "这个页面暂时无法打开",
-		en: "This page couldn’t be opened",
-	},
+	"page.loadFailed": { zh: "这个页面暂时无法打开", en: "This page couldn’t be opened" },
 	"page.reload": { zh: "重新加载页面", en: "Reload page" },
 
 	// Home
@@ -302,17 +297,22 @@ export const dict = {
 	},
 
 	// Notes
+	"notes.catalog": { zh: "本书目录", en: "Chapters in this book" },
+	"notes.sectionOutline": { zh: "本节提纲", en: "Section outline" },
+	"notes.sectionTools": { zh: "本节导航", en: "Section navigation" },
+	"notes.readingTop": { zh: "回到节首", en: "Back to section start" },
+	"notes.readingNavigation": { zh: "阅读导航", en: "Reading navigation" },
+	"notes.readingHome": { zh: "返回笔记首页", en: "Back to notes home" },
+	"notes.readingBack": { zh: "回撤", en: "Go back" },
 	"notes.readingBackToOutline": { zh: "返回总纲", en: "Back to book outline" },
+	"notes.readingForward": { zh: "前进", en: "Go forward" },
 	"notes.loading": { zh: "正在加载笔记", en: "Loading notes" },
-	"notes.catalog": { zh: "笔记目录", en: "Notebook" },
-	"notes.expandCatalog": { zh: "展开笔记目录", en: "Expand notebook" },
-	"notes.collapseCatalog": { zh: "收起笔记目录", en: "Collapse notebook" },
-	"notes.outline": { zh: "本文目录", en: "On this page" },
-	"notes.path": { zh: "笔记所在位置", en: "Note location" },
-	"notes.adjacent": { zh: "相邻笔记", en: "Adjacent notes" },
-	"notes.previous": { zh: "上一篇", en: "Previous" },
-	"notes.next": { zh: "下一篇", en: "Next" },
-	"notes.top": { zh: "返回顶部", en: "Back to top" },
+	"notes.loadFailed": { zh: "这篇笔记暂时无法打开", en: "Couldn’t open this note" },
+	"notes.searchFailed": {
+		zh: "暂时无法读取全文索引",
+		en: "The full-text index is unavailable",
+	},
+	"notes.retry": { zh: "重试", en: "Retry" },
 
 	// Contact
 	"contact.title": { zh: "联系", en: "Contact" },

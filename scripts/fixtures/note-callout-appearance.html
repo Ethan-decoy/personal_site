@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>提示框配色样本</title>
+		<style>
+			body { margin: 0 auto; max-width: 88rem; padding: 1.5rem; }
+			h1 { margin-bottom: .25rem; }
+			#callout-status { display: block; margin-bottom: 1rem; }
+			#callout-fixtures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+			[data-fixture-theme] { min-width: 0; padding: 1.15rem; border-radius: .625rem; --markdown-text-width: 100%; }
+			@media (width < 48rem) { #callout-fixtures { grid-template-columns: minmax(0, 1fr); } }
+		</style>
+	</head>
+	<body>
+		<h1>提示框配色样本</h1>
+		<output id="callout-status">正在检查样式</output>
+		<main id="callout-fixtures"></main>
+		<script id="callout-appearance-result" type="application/json"></script>
+		<script type="module">
+			import "/src/index.css";
+			import { createElement } from "react";
+			import { flushSync } from "react-dom";
+			import { createRoot } from "react-dom/client";
+			import { prepareNoteDocument } from "/scripts/notes-highlighting.ts";
+			import { MarkdownPreview } from "/src/notes-renderer.tsx";
+			import { getTheme } from "/src/themes.ts";
+
+			const types = {
+				NOTE: "说明", TIP: "提示", PRACTICE: "工程实践",
+				IMPORTANT: "核心", WARNING: "易错", CAUTION: "注意",
+			};
+			const modes = { light: "亮色", dark: "深色" };
+			const fixture = Object.entries(types).map(([type, label]) => [
+				"> [!" + type + "] " + label + "里的 \x60value\x60",
+				"> 先核对 \x60value\x60 的实际结果，再看[取值说明](#callout-fixtures)和[\x60len\x60 的用法](#callout-fixtures)。",
+				">",
+				"> > 先记录输入和输出，再对照它们的形状。",
+				">",
+				"> <figure class=\"markdown-illustration\">",
+				"> <figcaption>图注说明样本中各列数值的来源。</figcaption>",
+				"> </figure>",
+				">",
+				"> 1. 读取样本。",
+				"> 2. 核对结果。",
+			].join("\n")).join("\n\n");
+			const documentTree = prepareNoteDocument(fixture);
+			const mount = document.getElementById("callout-fixtures");
+			const root = createRoot(mount);
+
+			flushSync(() => root.render(Object.entries(modes).map(([mode, label]) => {
+				const theme = getTheme("ocean", mode);
+				return createElement(
+					"section",
+					{ key: mode, className: "notes-reading-content", "data-fixture-theme": mode,
+						style: { backgroundColor: theme.bg, color: theme.text } },
+					createElement("h2", null, label),
+					createElement(MarkdownPreview, { documentTree, theme, isDark: mode === "dark" }),
+				);
+			})));
+
+			const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+			function pixel(...layers) {
+				context.clearRect(0, 0, 1, 1);
+				for (const layer of layers) {
+					context.fillStyle = layer;
+					context.fillRect(0, 0, 1, 1);
+				}
+				return context.getImageData(0, 0, 1, 1).data.slice(0, 3);
+			}
+			function luminance(rgb) {
+				const [r, g, b] = Array.from(rgb, (byte) => {
+					const channel = byte / 255;
+					return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			}
+			function contrast(ink, layers) {
+				const background = luminance(pixel(...layers));
+				const foreground = luminance(pixel(...layers, ink));
+				return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+			}
+
+			const targets = [
+				["标题", ".markdown-callout-title"],
+				["正文", ".markdown-callout-body > p"],
+				["引用", "blockquote > p"],
+				["图注", "figcaption"],
+				["有序列表编号", "ol > li", "::marker"],
+				["标题内代码", ".markdown-callout-title code"],
+				["正文内代码", ".markdown-callout-body > p > code"],
+				["链接内代码", ".markdown-callout-body a code"],
+				["普通链接", ".markdown-callout-body a:first-of-type"],
+			];
+			const failures = [];
+			const minimumByTheme = {};
+			const coreFillByTheme = {};
+			for (const [mode, label] of Object.entries(modes)) {
+				const section = mount.querySelector('[data-fixture-theme="' + mode + '"]');
+				const surface = getComputedStyle(section).backgroundColor;
+				let minimum = Infinity;
+				for (const type of Object.keys(types)) {
+					const hint = label + " " + type;
+					const box = section.querySelector('.markdown-callout[data-callout="' + type.toLowerCase() + '"]');
+					if (!box) {
+						failures.push(hint + " 缺少提示框");
+						continue;
+					}
+					const boxStyle = getComputedStyle(box);
+					const widths = [boxStyle.borderTopWidth, boxStyle.borderRightWidth, boxStyle.borderBottomWidth, boxStyle.borderLeftWidth];
+					if (widths.some((width) => width !== "2px")) failures.push(hint + " 的闭合边线应为 2 px");
+					if (type === "IMPORTANT") {
+						coreFillByTheme[mode] = contrast(boxStyle.backgroundColor, [surface]).toFixed(2);
+					}
+					for (const [name, selector, pseudo] of targets) {
+						const element = box.querySelector(selector);
+						if (!element) {
+							failures.push(hint + " 缺少" + name);
+							continue;
+						}
+						const style = getComputedStyle(element);
+						const ink = pseudo ? getComputedStyle(element, pseudo).color : style.color;
+						const value = contrast(ink, [surface, boxStyle.backgroundColor, style.backgroundColor]);
+						minimum = Math.min(minimum, value);
+						if (value < 4.5) failures.push(hint + " " + name + " " + value.toFixed(2) + "∶1");
+					}
+				}
+				minimumByTheme[mode] = Number.isFinite(minimum) ? minimum.toFixed(2) : null;
+			}
+			document.getElementById("callout-appearance-result").textContent = JSON.stringify({ failures, minimumByTheme, coreFillByTheme });
+			const status = document.getElementById("callout-status");
+			status.textContent = failures.length ? failures.join(" / ") :
+				"亮色最低 " + minimumByTheme.light + "∶1 · 深色最低 " + minimumByTheme.dark + "∶1";
+		</script>
+	</body>
+</html>

@@ -40,6 +40,11 @@ const first = {
 	title: "已有笔记",
 	body: "Existing article body.",
 };
+const overview = {
+	file: "./existing/_index.md",
+	title: "已有笔记分类",
+	body: "Reference terms for the directory overview.",
+};
 const second = {
 	file: "./new-category/新 笔记.md",
 	title: "新增笔记",
@@ -68,18 +73,17 @@ function markdownBody({ title, body, code }) {
 }
 
 async function writeNote(note) {
-	const { file, title } = note;
+	const { file, title, fields = [] } = note;
 	const absolutePath = path.join(notesRoot, file);
 	await mkdir(path.dirname(absolutePath), { recursive: true });
-	await writeFile(
-		absolutePath,
-		`---\ntitle: ${title}\ndate: 2026-11-13\n---\n\n${markdownBody(note)}\n`,
-	);
+	const frontmatter = ["---", `title: ${title}`, "date: 2026-11-13", ...fields, "---"].join("\n");
+	await writeFile(absolutePath, `${frontmatter}\n\n${markdownBody(note)}\n`);
 	return absolutePath;
 }
 
 try {
 	await writeNote(first);
+	await writeNote(overview);
 	await writeNote(draft);
 	await writeNote(hidden);
 	await copyFile(
@@ -112,7 +116,9 @@ try {
 		const files = expected.map(({ file }) => file).sort();
 		const catalog = notes
 			.getSidebarTree()
-			.flatMap(({ children }) => children.map(({ file }) => file));
+			.flatMap(({ indexFile, children }) =>
+				[indexFile, ...children.map(({ file }) => file)].filter(Boolean),
+			);
 		assert.deepEqual(catalog.sort(), files, "The sidebar lists the expected notes");
 
 		const { default: loadSearchIndex } = await server.ssrLoadModule(
@@ -139,7 +145,9 @@ try {
 	}
 
 	const initial = await readNotes();
-	await assertPublicNotes(initial, [first]);
+	await assertPublicNotes(initial, [first, overview]);
+	assert((await initial.searchNotes(overview.title)).some(({ file }) => file === overview.file));
+	console.log("PASS directory overviews are searchable by title and full text");
 	assert.equal(await initial.loadNote(draft.file), null);
 	assert.equal(await initial.loadNote(hidden.file), null);
 	console.log("PASS private and hidden notes stay out of the catalog, loader, and search");
@@ -154,7 +162,7 @@ try {
 	const addedPath = await writeNote(second);
 	server.watcher.emit("add", addedPath);
 	assert(reloadedNotes, "Adding a note reloads the client");
-	await assertPublicNotes(await reloadedNotes, [first, second]);
+	await assertPublicNotes(await reloadedNotes, [first, overview, second]);
 	console.log("PASS adding a note updates the catalog, body, and search before reload");
 
 	const revised = {
@@ -170,7 +178,7 @@ try {
 	server.watcher.emit("change", addedPath);
 	await updated;
 	const changed = await readNotes();
-	await assertPublicNotes(changed, [first, revised]);
+	await assertPublicNotes(changed, [first, overview, revised]);
 	assert.deepEqual(await changed.searchNotes(second.body), []);
 	console.log("PASS editing a note updates its title, body, highlighting, and search");
 
@@ -179,7 +187,7 @@ try {
 	server.watcher.emit("unlink", addedPath);
 	assert(reloadedNotes, "Removing a note reloads the client");
 	const removed = await reloadedNotes;
-	await assertPublicNotes(removed, [first]);
+	await assertPublicNotes(removed, [first, overview]);
 	assert.equal(await removed.loadNote(second.file), null);
 	assert.deepEqual(await removed.searchNotes(revised.body), []);
 	console.log("PASS deleting a note removes it from the catalog, loader, and search");
@@ -230,6 +238,59 @@ try {
 	assert(restoredOutline.content.includes(outlineLine));
 	assert.equal(await withoutPreview.loadNote(preview.file), null);
 	console.log("PASS development outline opens an opted-in draft while the public catalog and search exclude it");
+
+	const groupedIndex = "./grouped/_index.md";
+	const chapter = "./grouped/02-second";
+	const appendixIndex = `${chapter}/deep-dives/_index.md`;
+	const appendixArticle = `${chapter}/deep-dives/example.md`;
+	const [groupedIndexPath] = await Promise.all([
+		{
+			file: groupedIndex,
+			title: "分组书稿",
+			fields: ["sidebarGroups: headings"],
+			body: "## 示例篇\n\n- [第二章](02-second/_index.md)\n- [第一章](01-first/_index.md)",
+		},
+		{ file: "./grouped/01-first/_index.md", title: "第一章", body: "First chapter." },
+		{ file: `${chapter}/_index.md`, title: "第二章", body: "Second chapter." },
+		{ file: `${chapter}/01-first.md`, title: "第一节", body: "First section." },
+		{ file: `${chapter}/02-second.md`, title: "第二节", body: "Second section." },
+		{
+			file: appendixIndex,
+			title: "附章",
+			fields: ["sidebarAfter: ../01-first.md"],
+			body: "Appendix overview.",
+		},
+		{ file: appendixArticle, title: "附章：示例", body: "Grouped appendix example." },
+	].map(writeNote));
+	reloadedNotes = undefined;
+	server.watcher.emit("add", groupedIndexPath);
+	const groupedNotes = await reloadedNotes;
+	const groupedBook = groupedNotes.getSidebarTree().find((book) => book.key === "grouped");
+	assert.equal(groupedBook.indexFile, groupedIndex);
+	assert.equal(groupedBook.children.length, 1);
+	const [part] = groupedBook.children;
+	assert.equal(part.title, "示例篇");
+	assert.equal(part.isGroup, true);
+	assert.equal(part.indexFile, undefined);
+	assert.equal(part.noteCount, 3);
+	assert.equal(groupedBook.noteCount, part.noteCount);
+	assert.deepEqual(part.children.map(({ key }) => key), ["grouped/02-second", "grouped/01-first"]);
+	const [secondChapter] = part.children;
+	assert.deepEqual(
+		secondChapter.children.map((node) => node.file ?? node.indexFile),
+		[`${chapter}/01-first.md`, appendixIndex, `${chapter}/02-second.md`],
+	);
+	assert.deepEqual([...groupedNotes.expandedKeysForFile(appendixArticle)], [
+		groupedBook.key, part.key, secondChapter.key, `${secondChapter.key}/deep-dives`,
+	]);
+	assert.equal(groupedNotes.resolveNoteHref("02-second/_index.md", groupedIndex)?.file, secondChapter.indexFile);
+	assert.equal(groupedNotes.resolveNoteHref("deep-dives/example.md", secondChapter.indexFile)?.file, appendixArticle);
+	assert.equal((await groupedNotes.loadNote(appendixArticle))?.file, appendixArticle);
+	assert.equal("content" in groupedNotes.notesIndex.notesByFile[appendixArticle], false);
+	const appendixMatch = (await groupedNotes.searchNotes("Grouped appendix example."))[0];
+	assert.equal(appendixMatch?.file, appendixArticle);
+	assert.equal(appendixMatch?.category, "分组书稿 › 示例篇 › 第二章 › 附章");
+	console.log("PASS grouped outlines keep chapter order, appendix position, lazy loading and search paths");
 } finally {
 	await server?.close();
 	const resolvedFixture = await realpath(fixture);

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="236" viewBox="0 0 780 236" role="img" aria-labelledby="title description">
+  <title id="title">从房屋成交 CSV 到两个张量</title>
+  <desc id="description">用 pd.read_csv 读取表格并分出售价。特征列先填补、编码和标准化。特征和售价分别用 to_numpy 转成 float32 数组，再用 torch.tensor 得到特征张量 X 和目标张量 y。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --connection: #3f5360;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --object: #192a34;
+        --border: #5a717e;
+        --connection: #a2b6c1;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text {
+      fill: var(--ink);
+      font: 17px "HarmonyOS Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .detail { fill: var(--connection); font-size: 15px; }
+    .code { font-family: Consolas, Menlo, monospace; }
+    .operation { font-size: 15px; }
+    .tensor { font-size: 19px; font-weight: 700; }
+    .node { fill: var(--object); stroke: var(--border); stroke-width: 1.5; }
+    .output { fill: var(--accent-surface); stroke: var(--accent); stroke-width: 1.5; }
+    .connection { fill: none; stroke: var(--connection); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .arrowhead { fill: var(--connection); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 8 4 0 8Z" class="arrowhead"/>
+    </marker>
+  </defs>
+
+  <g class="connection">
+    <path d="M133 35H243" marker-end="url(#arrowhead)"/>
+    <path d="M324 56V78H29V194"/>
+    <path d="M29 120H58" marker-end="url(#arrowhead)"/>
+    <path d="M29 194H58" marker-end="url(#arrowhead)"/>
+    <path d="M268 120H365" marker-end="url(#arrowhead)"/>
+    <path d="M268 194H365" marker-end="url(#arrowhead)"/>
+    <path d="M509 120H647" marker-end="url(#arrowhead)"/>
+    <path d="M509 194H647" marker-end="url(#arrowhead)"/>
+  </g>
+
+  <rect x="18" y="14" width="108" height="42" rx="6" class="node"/>
+  <text x="72" y="35">CSV 文件</text>
+  <text x="188" y="24" class="code operation">pd.read_csv</text>
+  <rect x="249" y="14" width="150" height="42" rx="6" class="node"/>
+  <text x="324" y="35" class="code">DataFrame</text>
+  <text x="188" y="67" class="detail">分出售价</text>
+
+  <rect x="64" y="93" width="197" height="54" rx="6" class="node"/>
+  <text x="162.5" y="111">特征列</text>
+  <text x="162.5" y="131" class="detail">填补、编码、标准化</text>
+  <text x="316" y="109" class="code operation">to_numpy</text>
+  <rect x="371" y="93" width="131" height="54" rx="6" class="node"/>
+  <text x="436.5" y="111">NumPy 数组</text>
+  <text x="436.5" y="131" class="code detail">float32</text>
+  <text x="578" y="109" class="code operation">torch.tensor</text>
+  <rect x="653" y="93" width="108" height="54" rx="6" class="output"/>
+  <text x="707" y="110" class="code tensor">X</text>
+  <text x="707" y="131" class="detail">特征张量</text>
+
+  <rect x="64" y="167" width="197" height="54" rx="6" class="node"/>
+  <text x="162.5" y="185">售价列</text>
+  <text x="162.5" y="205" class="code detail">Price</text>
+  <text x="316" y="183" class="code operation">to_numpy</text>
+  <rect x="371" y="167" width="131" height="54" rx="6" class="node"/>
+  <text x="436.5" y="185">NumPy 数组</text>
+  <text x="436.5" y="205" class="code detail">float32</text>
+  <text x="578" y="183" class="code operation">torch.tensor</text>
+  <rect x="653" y="167" width="108" height="54" rx="6" class="output"/>
+  <text x="707" y="184" class="code tensor">y</text>
+  <text x="707" y="205" class="detail">目标张量</text>
+</svg>

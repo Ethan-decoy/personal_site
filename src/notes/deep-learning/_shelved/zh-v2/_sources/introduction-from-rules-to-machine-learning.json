@@ -1,0 +1,29 @@
+{
+  "title": "从规则编程到机器学习的解释与配图修订",
+  "adaptedOn": "2026-11-28",
+  "checkedOn": "2026-11-28",
+  "sourceSnapshotRecord": "introduction.json",
+  "note": "01-introduction/01-from-rules-to-machine-learning.md",
+  "original": {
+    "url": "https://zh.d2l.ai/chapter_introduction/index.html",
+    "version": "在线中文版 2.0.0",
+    "sections": ["引言开篇", "1.1 日常生活中的机器学习", "1.2.3 目标函数"],
+    "supports": "购物车与唤醒词的例子、用标注数据学习参数，以及训练数据和评估数据的分工。"
+  },
+  "relatedRecords": ["introduction-2026.json", "introduction-figures.json", "introduction-classification-and-multiple-labels.json"],
+  "changes": [
+    "将规则编程和机器学习中数据的作用提前说明。以「打开地图」的示意录音串起标签、误判和批量参数更新，再用未参与调参的录音检查训练效果。",
+    "猫狗分类用于说明输入和标签怎样随任务变化。带符号分数及零边界的解释移到 01-introduction/05-classification-and-multiple-labels.md 的「类别概率与预测类别」。"
+  ],
+  "figure": {
+    "number": "图 1.1.2",
+    "anchor": "fig-ml-loop",
+    "asset": "/assets/notes/deep-learning/introduction/training-and-inference.svg",
+    "change": "将图面重排为 400 × 320，训练与使用沿同一组列对齐。比较节点移到模型正下方，更新参数的说明放在向上的反馈虚线旁。标题、节点文字和辅助说明分别使用 20、18 和 17 px。"
+  },
+  "verification": {
+    "example": "在设定的 44.1 kHz 单声道示例中，每秒有 44,100 个采样点。录音标签与指定目标词一致，误判用于说明训练步骤。",
+    "links": "深度学习公开笔记链接检查通过，锚点按站点渲染结果核对。",
+    "display": "Edge 中从章目录打开本节，核对 320、390、600 和 1728 px 宽度下的浅色与深色显示，并让系统偏好与页面主题相反。各处文字未重叠，图和页面均无横向溢出。320 px 宽度下节点文字约 13.0 CSS px，辅助说明约 12.2 CSS px。"
+  }
+}

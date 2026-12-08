@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="482" viewBox="0 0 460 482" role="img" aria-labelledby="title description">
+  <title id="title">按坐标取数、按掩码筛选与在原位置取值</title>
+  <desc id="description">上方按三对坐标得到向量 [3, 4, 10]。下方共用掩码 (X &gt; 2) &amp; (X &lt; 8)，分别得到向量 [3, 4, 5, 6, 7] 和一个三行四列的矩阵，其余位置为 0。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --divider: #dbe4e5;
+      --connection: #3f5360;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --object: #192a34;
+        --border: #5a717e;
+        --divider: #324650;
+        --connection: #a2b6c1;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text {
+      fill: var(--ink);
+      font: 22px Consolas, Menlo, monospace;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .shape, .operation, .selected-value { font-weight: 700; }
+    .where-call { font-size: 20px; }
+    .input-label { text-anchor: end; }
+    .cell { fill: var(--object); stroke: var(--border); stroke-width: 1.5; }
+    .selected-cell { fill: var(--accent-surface); stroke: var(--accent); stroke-width: 2.5; }
+    .divider { stroke: var(--divider); }
+    .arrow { fill: none; stroke: var(--connection); stroke-width: 2; stroke-linejoin: round; }
+    .arrowhead { fill: var(--connection); }
+  </style>
+  <defs>
+    <rect id="cell" width="34" height="26" rx="4"/>
+    <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 9 4.5 0 9Z" class="arrowhead"/>
+    </marker>
+  </defs>
+
+  <text x="113" y="26" class="shape">X · (3, 4)</text>
+  <g transform="translate(42 45)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="36" class="cell"/>
+    <use href="#cell" x="72" class="cell"/>
+    <use href="#cell" x="108" class="selected-cell"/>
+    <text x="17" y="13">0</text>
+    <text x="53" y="13">1</text>
+    <text x="89" y="13">2</text>
+    <text x="125" y="13" class="selected-value">3</text>
+  </g>
+  <g transform="translate(42 74)">
+    <use href="#cell" class="selected-cell"/>
+    <use href="#cell" x="36" class="cell"/>
+    <use href="#cell" x="72" class="cell"/>
+    <use href="#cell" x="108" class="cell"/>
+    <text x="17" y="13" class="selected-value">4</text>
+    <text x="53" y="13">5</text>
+    <text x="89" y="13">6</text>
+    <text x="125" y="13">7</text>
+  </g>
+  <g transform="translate(42 103)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="36" class="cell"/>
+    <use href="#cell" x="72" class="selected-cell"/>
+    <use href="#cell" x="108" class="cell"/>
+    <text x="17" y="13">8</text>
+    <text x="53" y="13">9</text>
+    <text x="89" y="13" class="selected-value">10</text>
+    <text x="125" y="13">11</text>
+  </g>
+
+  <path d="M196 83H269" class="arrow" marker-end="url(#arrowhead)"/>
+  <text x="339" y="48" class="operation">X[rows, cols]</text>
+  <g transform="translate(286 70)">
+    <use href="#cell" class="selected-cell"/>
+    <use href="#cell" x="36" class="selected-cell"/>
+    <use href="#cell" x="72" class="selected-cell"/>
+    <text x="17" y="13" class="selected-value">3</text>
+    <text x="53" y="13" class="selected-value">4</text>
+    <text x="89" y="13" class="selected-value">10</text>
+  </g>
+  <text x="339" y="117" class="shape">(3,)</text>
+
+  <path d="M24 151H436" class="divider"/>
+
+  <text x="230" y="176" class="operation">mask = (X &gt; 2) &amp; (X &lt; 8)</text>
+  <text x="145" y="241" class="shape input-label">X</text>
+  <g transform="translate(159 199)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="36" class="cell"/>
+    <use href="#cell" x="72" class="cell"/>
+    <use href="#cell" x="108" class="selected-cell"/>
+    <text x="17" y="13">0</text>
+    <text x="53" y="13">1</text>
+    <text x="89" y="13">2</text>
+    <text x="125" y="13" class="selected-value">3</text>
+  </g>
+  <g transform="translate(159 228)">
+    <use href="#cell" class="selected-cell"/>
+    <use href="#cell" x="36" class="selected-cell"/>
+    <use href="#cell" x="72" class="selected-cell"/>
+    <use href="#cell" x="108" class="selected-cell"/>
+    <text x="17" y="13" class="selected-value">4</text>
+    <text x="53" y="13" class="selected-value">5</text>
+    <text x="89" y="13" class="selected-value">6</text>
+    <text x="125" y="13" class="selected-value">7</text>
+  </g>
+  <g transform="translate(159 257)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="36" class="cell"/>
+    <use href="#cell" x="72" class="cell"/>
+    <use href="#cell" x="108" class="cell"/>
+    <text x="17" y="13">8</text>
+    <text x="53" y="13">9</text>
+    <text x="89" y="13">10</text>
+    <text x="125" y="13">11</text>
+  </g>
+
+  <path d="M230 290V302" class="arrow"/>
+  <path d="M230 302H115V319" class="arrow" marker-end="url(#arrowhead)"/>
+  <path d="M230 302H345V319" class="arrow" marker-end="url(#arrowhead)"/>
+
+  <text x="115" y="338" class="operation">X[mask]</text>
+  <text x="115" y="364" class="shape">(5,)</text>
+  <g transform="translate(26 382)">
+    <use href="#cell" class="selected-cell"/>
+    <use href="#cell" x="36" class="selected-cell"/>
+    <use href="#cell" x="72" class="selected-cell"/>
+    <use href="#cell" x="108" class="selected-cell"/>
+    <use href="#cell" x="144" class="selected-cell"/>
+    <text x="17" y="13" class="selected-value">3</text>
+    <text x="53" y="13" class="selected-value">4</text>
+    <text x="89" y="13" class="selected-value">5</text>
+    <text x="125" y="13" class="selected-value">6</text>
+    <text x="161" y="13" class="selected-value">7</text>
+  </g>
+
+  <text x="345" y="338" class="operation where-call">where(mask, X, 0)</text>
+  <text x="345" y="364" class="shape">(3, 4)</text>
+  <g transform="translate(274 382)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="36" class="cell"/>
+    <use href="#cell" x="72" class="cell"/>
+    <use href="#cell" x="108" class="selected-cell"/>
+    <text x="17" y="13">0</text>
+    <text x="53" y="13">0</text>
+    <text x="89" y="13">0</text>
+    <text x="125" y="13" class="selected-value">3</text>
+  </g>
+  <g transform="translate(274 411)">
+    <use href="#cell" class="selected-cell"/>
+    <use href="#cell" x="36" class="selected-cell"/>
+    <use href="#cell" x="72" class="selected-cell"/>
+    <use href="#cell" x="108" class="selected-cell"/>
+    <text x="17" y="13" class="selected-value">4</text>
+    <text x="53" y="13" class="selected-value">5</text>
+    <text x="89" y="13" class="selected-value">6</text>
+    <text x="125" y="13" class="selected-value">7</text>
+  </g>
+  <g transform="translate(274 440)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="36" class="cell"/>
+    <use href="#cell" x="72" class="cell"/>
+    <use href="#cell" x="108" class="cell"/>
+    <text x="17" y="13">0</text>
+    <text x="53" y="13">0</text>
+    <text x="89" y="13">0</text>
+    <text x="125" y="13">0</text>
+  </g>
+</svg>

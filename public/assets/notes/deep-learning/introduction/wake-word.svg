@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="148" viewBox="0 0 360 148" xml:lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">一段录音，两种判断</title>
+  <desc id="desc">目标词是 Alexa。对只说“打开地图”的同一段录音，人标为“否”。示意模型给出 0.8 分，达到 0.5 的判定阈值，预测为“是”。</desc>
+  <style>
+    :root {
+      --ink: #243b49;
+      --muted: #506875;
+      --edge: #3f5360;
+      --border: #98a7ae;
+      --surface: #ffffff;
+      --accent: #137e77;
+      --tint: #edf7f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #d3dfe5;
+        --muted: #aabcc5;
+        --edge: #a2b6c1;
+        --border: #5a717e;
+        --surface: #192a34;
+        --accent: #7cc6b8;
+        --tint: #203e39;
+      }
+    }
+    text { font-family: Inter, "Microsoft YaHei", "Noto Sans SC", sans-serif; text-anchor: middle; fill: var(--ink); }
+    .label { font-size: 18px; }
+    .detail { font-size: 17px; fill: var(--muted); }
+    .answer { font-size: 21px; font-weight: 600; }
+    .node { fill: var(--surface); stroke: var(--border); stroke-width: 1.3; }
+    .prediction { fill: var(--tint); stroke: var(--accent); }
+    .flow { fill: none; stroke: var(--edge); stroke-width: 1.6; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="var(--edge)"/>
+    </marker>
+  </defs>
+
+  <path class="flow" d="M180 45V61"/>
+  <path class="flow" d="M180 61H90Q85 61 85 66V83" marker-end="url(#arrow)"/>
+  <path class="flow" d="M180 61H270Q275 61 275 66V83" marker-end="url(#arrow)"/>
+
+  <rect class="node" x="74" y="4" width="212" height="41" rx="5"/>
+  <text class="label" x="180" y="31">录音“打开地图”</text>
+
+  <rect class="node" x="4" y="83" width="162" height="61" rx="5"/>
+  <text class="detail" x="85" y="107">人工标注</text>
+  <text class="answer" x="85" y="133">标签为“否”</text>
+
+  <rect class="node prediction" x="194" y="83" width="162" height="61" rx="5"/>
+  <text class="detail" x="275" y="107">模型得分 0.8</text>
+  <text class="answer" x="275" y="133">预测为“是”</text>
+</svg>

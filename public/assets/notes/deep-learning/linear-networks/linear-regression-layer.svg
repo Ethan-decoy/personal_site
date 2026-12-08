@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 174" width="420" height="174" role="img" aria-labelledby="linreg-layer-title linreg-layer-desc">
+  <title id="linreg-layer-title">两个特征和一个偏置如何得到房价预测</title>
+  <desc id="linreg-layer-desc">面积四十乘一得到四十，房龄八乘负一得到负八，再加偏置十六，合起来预测四十八万元。</desc>
+  <style>
+svg {
+  --paper: #ffffff; --panel: #f4f8fa; --ink: #243b49; --muted: #526b78;
+  --line: #66818e; --grid: #dbe4e5; --model: #137e77; --model-face: #edf7f5;
+  --observed: #995c2e; --spread: #245d8d; --shift: #785799;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  svg {
+    --paper: #152129; --panel: #192a34; --ink: #d3dfe5; --muted: #a9bec8;
+    --line: #98aeb9; --grid: #324650; --model: #7cc6b8; --model-face: #203e39;
+    --observed: #f2b483; --spread: #8bbbec; --shift: #d1a6ef;
+  }
+}
+text { fill: var(--ink); font-size: 16px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axes { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.tick { fill: var(--muted); font-size: 15px; }
+.axis-title { font-weight: 650; }
+.calculation { font-weight: 650; fill: var(--model); }
+.node { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.edge { fill: none; stroke: var(--line); stroke-width: 1.7; marker-end: url(#linreg-layer-arrow); }
+.output { fill: var(--model); font-weight: 700; }
+.bias { fill: var(--observed); font-weight: 650; }
+  </style>
+  <rect width="420" height="174" fill="var(--paper)"/>
+  <defs>
+    <marker id="linreg-layer-arrow" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4 0 8Z" fill="var(--line)"/>
+    </marker>
+  </defs>
+  <rect class="node" x="12" y="13" width="91" height="36" rx="5"/>
+  <rect class="node" x="12" y="69" width="91" height="36" rx="5"/>
+  <rect class="node" x="12" y="125" width="91" height="36" rx="5"/>
+  <text x="57" y="37" text-anchor="middle">面积 40</text>
+  <text x="57" y="93" text-anchor="middle">房龄 8</text>
+  <text x="57" y="149" text-anchor="middle">偏置 16</text>
+  <path class="edge" d="M103 31H196L235 62"/>
+  <path class="edge" d="M103 87H235"/>
+  <path class="edge" d="M103 143H196L235 112"/>
+  <text class="calculation" x="114" y="23">×1 得 40</text>
+  <text class="calculation" x="114" y="78">×(−1) 得 −8</text>
+  <text class="bias" x="114" y="134">直接加 16</text>
+  <rect class="node" x="237" y="43" width="59" height="88" rx="6"/>
+  <text x="267" y="93" text-anchor="middle">相加</text>
+  <path class="edge" d="M296 87H327"/>
+  <rect x="330" y="58" width="76" height="58" rx="6" fill="var(--model-face)" stroke="var(--model)" stroke-width="1.4"/>
+  <text class="output" x="368" y="80" text-anchor="middle">预测 ŷ</text>
+  <text class="output" x="368" y="104" text-anchor="middle" style="font-size:19px">48 万</text>
+</svg>

@@ -1,0 +1,105 @@
+{
+  "title": "引言整章通读改写",
+  "adaptedOn": "2026-11-30",
+  "checkedOn": "2026-11-30",
+  "note": "01-introduction/01-introduction.md",
+  "previousRevision": "introduction-single-chapter.json",
+  "sourceSnapshotRecord": "introduction.json",
+  "previousNoteSha256": "7b14aa147ae63dc14b68a4dfb1e85ce4aeb008ed058e765c0838ba3ee22e179f",
+  "changes": [
+    "保留原书九节、当前小标题、图表锚点和章末四题。沿用书店和唤醒词两个例子，让数据、预测、目标和参数更新各自回应前文留下的疑问。",
+    "训练分数、采样率、误唤醒计数和维修账单均作示意，说明数值来由。把测试集与验证集、数据代表性与独立性、损失与使用指标分别放在需要判断的地方。",
+    "发展史以两项图像分类任务的训练集替代跨年代硬件估算。语音、围棋和语言模型的结论限于有日期的实现或研究，明确作答时使用示例与参数训练的区别。"
+  ],
+  "figures": {
+    "archive": "introduction-images/",
+    "adaptationsFrom": "../_drafts/01-introduction-expanded/assets/",
+    "reused": {
+      "supervised-learning.svg": "supervised-training-and-prediction.svg",
+      "data-collection.svg": "offline-training-and-use.svg",
+      "rl-environment.svg": "agent-environment-loop.svg"
+    },
+    "scope": "五张机制图采用本站中文图示。两张唤醒图沿用上一版，另外三张基于分篇时留存的对应图放大字号、收短标签，棋局图用动作和新局面代替时间下标。历史照片、录音图和推荐界面沿用原书图像，图注说明各图与判断的关系。"
+  },
+  "sources": [
+    {
+      "title": "《动手学深度学习》中文版第二版，引言",
+      "version": "固定源码 e6b18ccea71451a55fcd861d7b96fddf2587b09a 与中文第二版页面",
+      "url": "https://zh.d2l.ai/chapter_introduction/index.html",
+      "supports": "原章的节序、主要学习任务、图表归属和四道原书练习。"
+    },
+    {
+      "title": "《动手学深度学习》，模型选择、欠拟合和过拟合",
+      "version": "中文第二版",
+      "url": "https://zh.d2l.ai/chapter_multilayer-perceptrons/underfit-overfit.html",
+      "supports": "训练、验证、测试的分工，训练表现与泛化的区别。"
+    },
+    {
+      "title": "Measures for Progress, p. 48",
+      "version": "1966 年版第 48 页所收十六世纪木刻与题注，北得克萨斯大学数字馆藏",
+      "url": "https://digital.library.unt.edu/ark:/67531/metadc100678/m1/78/",
+      "supports": "以十六人的脚长总和确定测量杆。正文的除法用来说明平均。"
+    },
+    {
+      "title": "UCI Machine Learning Repository, Iris",
+      "version": "1936 年费舍尔研究及 UCI 数据目录的字段说明",
+      "url": "https://archive.ics.uci.edu/dataset/53/iris",
+      "supports": "品种标签与花萼、花瓣的四项测量。"
+    },
+    {
+      "title": "Learning representations by back-propagating errors",
+      "version": "1986 年 Nature 论文，作者存档的摘要与全文入口",
+      "url": "https://www.cs.toronto.edu/~hinton/backprop.html",
+      "supports": "反向传播如何让中间层形成对当前任务有用的表示。"
+    },
+    {
+      "title": "Keras MNIST handwritten digits dataset",
+      "version": "Keras 官方数据说明，网页以核对日的内容为准",
+      "url": "https://keras.io/api/datasets/mnist/",
+      "supports": "60,000 张训练图像、10 种标签和 28 × 28 灰度输入。"
+    },
+    {
+      "title": "ImageNet Classification with Deep Convolutional Neural Networks",
+      "version": "2012 年 NeurIPS 论文 PDF，第 1、2、5 节",
+      "url": "https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf",
+      "supports": "论文采用约 120 万张训练图像、1,000 个类，两块 GPU 训练用时五到六天。"
+    },
+    {
+      "title": "Attention Is All You Need",
+      "version": "2017 年首发，arXiv:1706.03762",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "supports": "在机器翻译任务中用注意力计算各位置间的联系。"
+    },
+    {
+      "title": "Hey Siri: An On-device DNN-powered Voice Trigger for Apple’s Personal Assistant",
+      "version": "Apple Machine Learning Research，2017 年 10 月",
+      "url": "https://machinelearning.apple.com/research/hey-siri",
+      "supports": "连续声音片段的打分、时序组合和唤醒判定。正文的 Alexa 分数和门槛单独作为教学假设。"
+    },
+    {
+      "title": "Mastering the game of Go with deep neural networks and tree search",
+      "version": "2016 年 Nature 论文及研究团队的项目说明",
+      "url": "https://doi.org/10.1038/nature16961",
+      "project": "https://deepmind.google/research/alphago/",
+      "supports": "人类棋谱监督训练、自我对弈、策略与价值网络结合搜索，以及对樊麾五比零的赛果。"
+    },
+    {
+      "title": "Language Models are Few-Shot Learners",
+      "version": "2020 年，arXiv:2005.14165v4",
+      "url": "https://arxiv.org/abs/2005.14165v4",
+      "supports": "翻译等少样本实验在上下文中提供示范，作答时没有梯度更新。"
+    },
+    {
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+      "version": "2025 年 1 月，arXiv:2501.12948v1，第 2.2.2 节",
+      "url": "https://arxiv.org/html/2501.12948v1",
+      "supports": "DeepSeek-R1-Zero 训练中使用可核验数学答案的准确性奖励。"
+    }
+  ],
+  "verification": {
+    "structure": "逐项比对改写前后的 27 个标题和 13 个显式锚点，顺序一致。四道原题逐字比对，含第 4 题的两个篇内链接。",
+    "examples": "复算两秒单声道录音的 32,000 个采样值、平方损失 0.64 和 0.04、全预测为否的 99/100，以及维修账单的每小时 100 元、上门费 50 元和四小时合计 450 元。录音分数与门槛均为教学示意。",
+    "site": "隔离副本通过 pnpm build，包括深度学习公开链接、渲染锚点、私有目录隔离和侧栏检查。Edge 从笔记侧栏打开整章，读到九节、一张表、十幅图和四道原题，四处数学表达正常渲染。点击第 4 题的图号可返回训练图。",
+    "display": "在 1600、360 和 320 CSS 像素宽度下分别验证明暗两种站内主题，系统偏好设为相反模式。十幅图可加载且在正文边界内。三张适配图实测节点颜色随站内模式切换，文字边界位于画布及对应节点内。320 像素宽屏幕上这三图的最小图内字号折算为 12 像素。"
+  }
+}

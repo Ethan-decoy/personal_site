@@ -1,0 +1,615 @@
+{
+  "source": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_linear-networks/index.md",
+  "sourceGitBlob": "16c741a4425c5a0c4c92d70825c64e50fab55d65",
+  "sourceSha256": "65f317e19eae513142262260582ef562d1312647329ae98c95b92b4a2b21b8dc",
+  "originalPage": "https://zh.d2l.ai/chapter_linear-networks/index.html",
+  "renderedPageSha256": "016cc305dd8456f4dd2768ff7603dd013445e1b23fbd0ca35f1511b90cba0e89",
+  "commit": "e6b18ccea71451a55fcd861d7b96fddf2587b09a",
+  "checkedOn": "2026-11-27",
+  "edition": "《动手学深度学习》中文版 2.0.0",
+  "originalCopyright": "2022, All authors. Licensed under CC-BY-SA-4.0 and MIT-0.",
+  "copyrightSource": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/config.ini",
+  "importedContentLicense": "CC-BY-SA-4.0",
+  "frameworkOrder": [
+    "MXNet",
+    "PyTorch",
+    "TensorFlow",
+    "Paddle"
+  ],
+  "adaptations": [
+    "章导读及七节沿用中文版原书的顺序与段落。保留正文、小结和练习，省去原站运行平台按钮及讨论入口。",
+    "从原书网页提取已配对的 Python 单元、文本输出与图形输出，保留官网按框架展开的算子写法和合并后的单元顺序。默认选中 PyTorch，四框架示例按篇联动。《线性回归的简洁实现》的原书小结提供三个框架的说明，该组可单独选择。",
+    "保留官网公式编号和图号。核对固定源码中的 31 个显示公式。章内与《预备知识》的引用连接本站对应正文，尚未迁入的章节和书内参考文献连接原书。",
+    "SVG 保留原图的内容、范围与图形比例，色值随站点明暗主题切换。散点图按原路径的圆心压缩每幅图的一千个圆形标记。相同源文件哈希的图共用公开资源。"
+  ],
+  "verification": {
+    "sourceComparison": "逐节核对固定源码的 Git blob 与公式。按原书已渲染的单元、输出、图表和练习顺序迁移。",
+    "examples": "输出取自原书网页。此次核对对应关系，未重新运行原书的训练或基准测试。",
+    "site": "隔离运行 pnpm build 通过。浏览器从深度学习概览打开章目录，逐篇核对七节、58 组框架标签、31 个显示公式、26 道练习和 28 处配图。验证搜索、框架点击与键盘联动、320 像素视口图内滚动，以及页面主题与系统配色不同时的实际图面。"
+  },
+  "revisions": [
+    {
+      "adaptedOn": "2026-11-27",
+      "checkedOn": "2026-11-27",
+      "note": "03-linear-networks/01-linear-regression.md",
+      "scope": "以同一套示意房屋串起预测、残差、半平方损失和偏置更新。区分训练目标与泛化，补明增广设计矩阵的秩条件、批量平均梯度与高斯负对数似然。矢量化改用统一 CPU 条件下可独立运行的 NumPy 对照。重绘残差、正态密度与单层网络，生物学段落收为人工神经元背景。保留 15 个公式编号和三道练习主题，校正拉普拉斯噪声的题设，新增题后折叠参考解答。",
+      "sources": [
+        {
+          "title": "CS229 Lecture Notes — Supervised Learning",
+          "url": "https://cs229.stanford.edu/summer2022/cs229-notes1.pdf",
+          "version": "Andrew Ng 讲义，2019 年更新，§2–3",
+          "supports": "增广特征、正规方程的可逆条件、独立同方差的高斯误差与最小二乘目标。"
+        },
+        {
+          "title": "numpy.add",
+          "url": "https://numpy.org/doc/2.2/reference/generated/numpy.add.html",
+          "version": "NumPy 2.2 手册",
+          "supports": "逐元素相加和 out 指定写入数组。"
+        },
+        {
+          "title": "timeit",
+          "url": "https://docs.python.org/3.13/library/timeit.html",
+          "version": "Python 3.13 标准库",
+          "supports": "用 repeat 测量同一可调用对象的多组重复执行。"
+        },
+        {
+          "title": "scipy.stats.laplace",
+          "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.laplace.html",
+          "version": "2026-11-27 核对的官方参考",
+          "supports": "标准拉普拉斯分布的密度及实数取值范围。"
+        },
+        {
+          "title": "A logical calculus of the ideas immanent in nervous activity",
+          "url": "https://doi.org/10.1007/BF02478259",
+          "version": "McCulloch 与 Pitts，1943",
+          "supports": "早期人工神经元模型使用全或无的信号和逻辑关系。"
+        }
+      ],
+      "assets": {
+        "current": [
+          {
+            "path": "public/assets/notes/deep-learning/linear-networks/linear-regression-fit-example.svg",
+            "sha256": "5424a17f2dd89bed82e90ce94efe4568fa39ba57a07cd990f1e36d0e89914d71",
+            "derivation": "示意样本面积 40 平方米、房龄 8 年、成交价 50 万元，模型参数为 (1, −1, 16)，预测为 48 万元。"
+          },
+          {
+            "path": "public/assets/notes/deep-learning/linear-networks/linear-regression-normal-curves.svg",
+            "sha256": "11836b11c7f4af0b4e28d99a1c2fbd5c1232a869d8de0626f53f6f6328e4c52f",
+            "derivation": "按式（3.1.11）和（均值，标准差）为（0，1）、（0，2）、（3，1）的三组参数绘制，z 从 −5 到 7，每隔 0.05 取一点。"
+          },
+          {
+            "path": "public/assets/notes/deep-learning/linear-networks/linear-regression-layer.svg",
+            "sha256": "2fa483f48a63d332b04ef459be0b4d53d3ae64e50f0482778208256ef327257c",
+            "derivation": "示意样本面积 40 平方米、房龄 8 年、成交价 50 万元，模型参数为 (1, −1, 16)，预测为 48 万元。"
+          }
+        ],
+        "archived": [
+          {
+            "formerPath": "public/assets/notes/deep-learning/linear-networks/linear-model-fit.svg",
+            "path": "src/notes/deep-learning/_sources/linear-networks-images/linear-model-fit.svg",
+            "sha256": "99a1f064c0e3c42c7ce8d370de1056d96bac146d19df6985a19fa4f3e807a7ac"
+          },
+          {
+            "formerPath": "public/assets/notes/deep-learning/linear-networks/normal-distributions-mxnet.svg",
+            "path": "src/notes/deep-learning/_sources/linear-networks-images/normal-distributions-mxnet.svg",
+            "sha256": "947f3de6ed7b57e97a3fd1e2c12ea194b917204a71fc2ceea1ea3074de981c8b"
+          },
+          {
+            "formerPath": "public/assets/notes/deep-learning/linear-networks/normal-distributions-pytorch.svg",
+            "path": "src/notes/deep-learning/_sources/linear-networks-images/normal-distributions-pytorch.svg",
+            "sha256": "13c883e87c0b19aceb200abf2fd417f7a150facfdb7ae06baa0692dd2e0b8975"
+          },
+          {
+            "formerPath": "public/assets/notes/deep-learning/linear-networks/normal-distributions-tensorflow.svg",
+            "path": "src/notes/deep-learning/_sources/linear-networks-images/normal-distributions-tensorflow.svg",
+            "sha256": "a16960688f83c00cb08cdfdbd0db522f8740103877ae65a7a7d3be9417b53b02"
+          },
+          {
+            "formerPath": "public/assets/notes/deep-learning/linear-networks/linear-regression-network.svg",
+            "path": "src/notes/deep-learning/_sources/linear-networks-images/linear-regression-network.svg",
+            "sha256": "1a0e3b5af1688ad1f00b7553ac7fda5cbd07f38deaaf7c8515a26c38780e9386"
+          },
+          {
+            "formerPath": "public/assets/notes/deep-learning/linear-networks/biological-neuron.svg",
+            "path": "src/notes/deep-learning/_sources/linear-networks-images/biological-neuron.svg",
+            "sha256": "bd2df383a8ddb44447017734d4dcb04d09af0013c300137067461130a4060641"
+          }
+        ]
+      },
+      "verification": {
+        "math": "复算了从 48 到 49 万元的偏置更新、损失从 2 到 0.5、满秩解与重复特征两组等价参数、逐项高斯密度与负对数似然的等价式、常数模型的平方和与绝对值目标。",
+        "examples": "从干净的临时环境执行正文代码，核对两个 float32 结果数组的 10000 项均为 2。Windows 11 x64，AMD Ryzen 9 7945HX CPU，Python 3.13.14、NumPy 2.2.6；两种写法先各运行一次，再各测 7 组，每组 200 次，报告组平均耗时的中位数。输入和输出分配、结果核对均在计时区外。本次录入的逐项循环耗时为 4.5695 ms，数组运算为 0.0027 ms。",
+        "figures": "按坐标变换复算两个价格点和残差方向，并用 NumPy 核对三条曲线的全部 723 个采样坐标。浏览器检查了标注边界、重叠及页面主题与系统配色相反时的图面。",
+        "site": "隔离 pnpm build 通过。浏览器核对 15 个编号公式、三张插图、三个核心提示块及三题独立的默认收起状态。在 320 像素下展开全部解答，页面无横向溢出，两张坐标图可在各自图内滚动。"
+      }
+    },
+    {
+      "adaptedOn": "2026-11-28",
+      "checkedOn": "2026-11-28",
+      "note": "03-linear-networks/01-linear-regression.md",
+      "scope": "改用房价手算引出模型、损失和参数更新，再推广到矩阵预测和小批量梯度。增补只求偏置的解析解、新样本预测和同一成交价下的密度比较。第一道练习先用三个观测值试算，再推导一般形式。",
+      "verification": {
+        "math": "复算示意房价、只求偏置的解析解、一次梯度更新和新样本预测。核对正态峰值、相同标准差下的密度比较、负对数似然等式和第一题的三组平方误差和。",
+        "site": "深度学习链接检查通过。用笔记加载器和 Markdown 组件渲染明暗两种 HTML，核对 15 个编号公式、三张插图、手算与批量更新的阅读顺序，以及三个解答默认收起。"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "order": 1,
+      "title": "线性回归",
+      "file": "03-linear-networks/01-linear-regression.md",
+      "sourceGitBlob": "da4dcfc30c0fdee0b1f51411ea561b3f16835e5b",
+      "inputs": 22,
+      "outputs": 9,
+      "figures": 7,
+      "formulas": 15,
+      "numbered": 15,
+      "groups": 5,
+      "panels": 20,
+      "exercises": 3,
+      "source": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_linear-networks/linear-regression.md",
+      "sourceSha256": "47a51fcd59cb40ace26726f87ed73aa91abe1d895d9d8738f191a42df6de7f75",
+      "originalPage": "https://zh.d2l.ai/chapter_linear-networks/linear-regression.html",
+      "renderedPageSha256": "05befcde2b87df052674920ccf8452b862748c1b1f2ec2c21265e6a3861464d6"
+    },
+    {
+      "order": 2,
+      "title": "线性回归的从零开始实现",
+      "file": "03-linear-networks/02-linear-regression-scratch.md",
+      "sourceGitBlob": "ce7309e874b11911ac503532740578f031e52603",
+      "inputs": 48,
+      "outputs": 17,
+      "figures": 4,
+      "formulas": 1,
+      "numbered": 1,
+      "groups": 12,
+      "panels": 48,
+      "exercises": 7,
+      "source": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_linear-networks/linear-regression-scratch.md",
+      "sourceSha256": "9a9754268d7cd4889b67d08c001227f627cc84a228d0a4469e5913c97a1c5955",
+      "originalPage": "https://zh.d2l.ai/chapter_linear-networks/linear-regression-scratch.html",
+      "renderedPageSha256": "b9a93c9462bf8448c67858e4da82c066ca82dac9ecd136141a897177afba66f4"
+    },
+    {
+      "order": 3,
+      "title": "线性回归的简洁实现",
+      "file": "03-linear-networks/03-linear-regression-concise.md",
+      "sourceGitBlob": "7c52228f27c71f18486c81e72fc1d58b04e60496",
+      "inputs": 36,
+      "outputs": 14,
+      "figures": 0,
+      "formulas": 1,
+      "numbered": 1,
+      "groups": 10,
+      "panels": 39,
+      "exercises": 3,
+      "source": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_linear-networks/linear-regression-concise.md",
+      "sourceSha256": "9a387ad205b9c00729e7e31b0a1d563f869df2c5ca2e36748c64797722044439",
+      "originalPage": "https://zh.d2l.ai/chapter_linear-networks/linear-regression-concise.html",
+      "renderedPageSha256": "0ddcc79916b7f99232763d35a8a2f13f50706fdc7fb1a852cb863fd698ffcb87"
+    },
+    {
+      "order": 4,
+      "title": "Softmax 回归",
+      "file": "03-linear-networks/04-softmax-regression.md",
+      "sourceGitBlob": "ab7b61ecbe0301d1ced4ac5fe1e6af319fc8e951",
+      "inputs": 0,
+      "outputs": 0,
+      "figures": 1,
+      "formulas": 11,
+      "numbered": 11,
+      "groups": 0,
+      "panels": 0,
+      "exercises": 3,
+      "source": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_linear-networks/softmax-regression.md",
+      "sourceSha256": "f4cb4e6a80f2de4e76e9ec65d5fd18874f497b6087e07ccf124125a1f952f89d",
+      "originalPage": "https://zh.d2l.ai/chapter_linear-networks/softmax-regression.html",
+      "renderedPageSha256": "24f25a910cbdf0d797548eeaa54a18ea8b35c311c7be2f62624769396fca2f8b"
+    },
+    {
+      "order": 5,
+      "title": "图像分类数据集",
+      "file": "03-linear-networks/05-image-classification-dataset.md",
+      "sourceGitBlob": "5f9d165abdf26567f17b791fe1895b025f27d939",
+      "inputs": 41,
+      "outputs": 18,
+      "figures": 4,
+      "formulas": 0,
+      "numbered": 0,
+      "groups": 10,
+      "panels": 40,
+      "exercises": 3,
+      "source": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_linear-networks/image-classification-dataset.md",
+      "sourceSha256": "3f727377bfb080202b2004f0b3315df872d3095f4e1ef49fd1d985b33fe0e7a4",
+      "originalPage": "https://zh.d2l.ai/chapter_linear-networks/image-classification-dataset.html",
+      "renderedPageSha256": "e1ede86318c12fcc063bdc70ea4cffe430ae86c4aff51ebc64841d471f38efea"
+    },
+    {
+      "order": 6,
+      "title": "Softmax 回归的从零开始实现",
+      "file": "03-linear-networks/06-softmax-regression-scratch.md",
+      "sourceGitBlob": "daa33345fa8fcc226c67c7888e8adb95ef2d46ff",
+      "inputs": 67,
+      "outputs": 25,
+      "figures": 8,
+      "formulas": 1,
+      "numbered": 1,
+      "groups": 16,
+      "panels": 64,
+      "exercises": 5,
+      "source": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_linear-networks/softmax-regression-scratch.md",
+      "sourceSha256": "6d7444e65eefbfcfa68083c8cda0ec344b24e1387e899a156519314986dfe329",
+      "originalPage": "https://zh.d2l.ai/chapter_linear-networks/softmax-regression-scratch.html",
+      "renderedPageSha256": "555093132d2fc767c783ab2b775880af9604e23d167ae47a84f09451be193fcc"
+    },
+    {
+      "order": 7,
+      "title": "Softmax 回归的简洁实现",
+      "file": "03-linear-networks/07-softmax-regression-concise.md",
+      "sourceGitBlob": "33f1d445216b4d7d40860cd67302b498ec3aa2d6",
+      "inputs": 20,
+      "outputs": 2,
+      "figures": 4,
+      "formulas": 2,
+      "numbered": 2,
+      "groups": 5,
+      "panels": 20,
+      "exercises": 2,
+      "source": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_linear-networks/softmax-regression-concise.md",
+      "sourceSha256": "1c0a9ac43552272e03461eed376095e98479225e737d4916bb3c7f542dd5e0da",
+      "originalPage": "https://zh.d2l.ai/chapter_linear-networks/softmax-regression-concise.html",
+      "renderedPageSha256": "c5182d7c010d21f0cae6d96b73fc14f6c97353b4fb21b2b7d33798f7d1e1dfb5"
+    }
+  ],
+  "assets": [
+    {
+      "section": "linear-regression",
+      "source": "https://zh.d2l.ai/_images/fit-linreg.svg",
+      "sourceSha256": "cd419be4cbd8249a9509513fa2713037c9c6e9308a6e2789f950436ea24d0ca6",
+      "sourceBytes": 16141,
+      "path": "public/assets/notes/deep-learning/linear-networks/linear-model-fit.svg",
+      "sha256": "99a1f064c0e3c42c7ce8d370de1056d96bac146d19df6985a19fa4f3e807a7ac",
+      "bytes": 16262,
+      "width": 255,
+      "height": 195
+    },
+    {
+      "section": "linear-regression",
+      "framework": "mxnet",
+      "source": "https://zh.d2l.ai/_images/output_linear-regression_216540_67_0.svg",
+      "sourceSha256": "c469bf07f63c46cba416442eb63131289d41cd7adb4d1583353df7dc39a3ba41",
+      "sourceBytes": 74896,
+      "path": "public/assets/notes/deep-learning/linear-networks/normal-distributions-mxnet.svg",
+      "sha256": "947f3de6ed7b57e97a3fd1e2c12ea194b917204a71fc2ceea1ea3074de981c8b",
+      "bytes": 74827,
+      "width": 403,
+      "height": 244
+    },
+    {
+      "section": "linear-regression",
+      "framework": "pytorch",
+      "source": "https://zh.d2l.ai/_images/output_linear-regression_216540_70_0.svg",
+      "sourceSha256": "0705c28275802bccc088263707d1121ea756086e07d010c38c3910ec8382fdc7",
+      "sourceBytes": 74432,
+      "path": "public/assets/notes/deep-learning/linear-networks/normal-distributions-pytorch.svg",
+      "sha256": "13c883e87c0b19aceb200abf2fd417f7a150facfdb7ae06baa0692dd2e0b8975",
+      "bytes": 74370,
+      "width": 403,
+      "height": 241
+    },
+    {
+      "section": "linear-regression",
+      "framework": "tensorflow",
+      "source": "https://zh.d2l.ai/_images/output_linear-regression_216540_73_0.svg",
+      "sourceSha256": "6d5c7c46c781ed670a49a8715fe036f19651f33317aaca733d128a7f0dd68cd8",
+      "sourceBytes": 74896,
+      "path": "public/assets/notes/deep-learning/linear-networks/normal-distributions-tensorflow.svg",
+      "sha256": "a16960688f83c00cb08cdfdbd0db522f8740103877ae65a7a7d3be9417b53b02",
+      "bytes": 74827,
+      "width": 403,
+      "height": 244
+    },
+    {
+      "section": "linear-regression",
+      "framework": "paddle",
+      "source": "https://zh.d2l.ai/_images/output_linear-regression_216540_76_0.svg",
+      "sourceSha256": "6d5c7c46c781ed670a49a8715fe036f19651f33317aaca733d128a7f0dd68cd8",
+      "sourceBytes": 74896,
+      "path": "public/assets/notes/deep-learning/linear-networks/normal-distributions-tensorflow.svg",
+      "sha256": "a16960688f83c00cb08cdfdbd0db522f8740103877ae65a7a7d3be9417b53b02",
+      "bytes": 74827,
+      "width": 403,
+      "height": 244
+    },
+    {
+      "section": "linear-regression",
+      "source": "https://zh.d2l.ai/_images/singleneuron.svg",
+      "sourceSha256": "0d8dd04437082d64483c68dade3d681c9e87abb5a9d5573072e6ce22620a3f49",
+      "sourceBytes": 22105,
+      "path": "public/assets/notes/deep-learning/linear-networks/linear-regression-network.svg",
+      "sha256": "1a0e3b5af1688ad1f00b7553ac7fda5cbd07f38deaaf7c8515a26c38780e9386",
+      "bytes": 22210,
+      "width": 336,
+      "height": 117
+    },
+    {
+      "section": "linear-regression",
+      "source": "https://zh.d2l.ai/_images/neuron.svg",
+      "sourceSha256": "75cd1c8a9054a0505ffda3b00f312f64686ec6e801c19ff1ee5cb4194fec9ddc",
+      "sourceBytes": 48501,
+      "path": "public/assets/notes/deep-learning/linear-networks/biological-neuron.svg",
+      "sha256": "bd2df383a8ddb44447017734d4dcb04d09af0013c300137067461130a4060641",
+      "bytes": 48628,
+      "width": 400,
+      "height": 215
+    },
+    {
+      "section": "linear-regression-scratch",
+      "framework": "mxnet",
+      "source": "https://zh.d2l.ai/_images/output_linear-regression-scratch_58de05_48_0.svg",
+      "sourceSha256": "a3934159e8138f0d1dab9108e05b1f29f49725964bf6d393dbb7392a1e43db52",
+      "sourceBytes": 837664,
+      "path": "public/assets/notes/deep-learning/linear-networks/synthetic-data-scatter-mxnet.svg",
+      "sha256": "3bf218f76f2bc646534bddf6f6038202c1e4cdadc4c2ad0526196e52394a4854",
+      "bytes": 136364,
+      "width": 317,
+      "height": 226,
+      "markers": 1000
+    },
+    {
+      "section": "linear-regression-scratch",
+      "framework": "pytorch",
+      "source": "https://zh.d2l.ai/_images/output_linear-regression-scratch_58de05_51_0.svg",
+      "sourceSha256": "4b9e7dee70c1f8eb563a07afb7ac733400299cef23432b5691cd6cec1af529e1",
+      "sourceBytes": 843200,
+      "path": "public/assets/notes/deep-learning/linear-networks/synthetic-data-scatter-pytorch.svg",
+      "sha256": "3b6585b81d14aa74a3c88c8f374d0d7b2c4c2cc8df2f589335b501c7beacc974",
+      "bytes": 141237,
+      "width": 317,
+      "height": 223,
+      "markers": 1000
+    },
+    {
+      "section": "linear-regression-scratch",
+      "framework": "tensorflow",
+      "source": "https://zh.d2l.ai/_images/output_linear-regression-scratch_58de05_54_0.svg",
+      "sourceSha256": "8ba5cd7b1c3571ae580969f3cd968a8f7c18589f791ea7b276c6f4d4796920a8",
+      "sourceBytes": 840992,
+      "path": "public/assets/notes/deep-learning/linear-networks/synthetic-data-scatter-tensorflow.svg",
+      "sha256": "d52f328295d57a09be279dc90d6ee08c5220eece659d0bc574c6fdd0127e0c54",
+      "bytes": 139368,
+      "width": 309,
+      "height": 226,
+      "markers": 1000
+    },
+    {
+      "section": "linear-regression-scratch",
+      "framework": "paddle",
+      "source": "https://zh.d2l.ai/_images/output_linear-regression-scratch_58de05_57_0.svg",
+      "sourceSha256": "5209f49b26a666101b417471ee61f38a9625dae5ac2c966f0202f2ae3d8b2b4d",
+      "sourceBytes": 840981,
+      "path": "public/assets/notes/deep-learning/linear-networks/synthetic-data-scatter-paddle.svg",
+      "sha256": "4e9b1c43eab40a5d6fe832d4b7a39c0744541e2e5d2aa1ecc0338c9d036e46ac",
+      "bytes": 139502,
+      "width": 309,
+      "height": 226,
+      "markers": 1000
+    },
+    {
+      "section": "softmax-regression",
+      "source": "https://zh.d2l.ai/_images/softmaxreg.svg",
+      "sourceSha256": "a90a0b325dfbbb09d1cd2885d5078815a651b97208870b6a0597d07f2a5260c0",
+      "sourceBytes": 33212,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-regression-network.svg",
+      "sha256": "6f464805ef124a5da3e9181bf1fb0dae3b4ad2b83c0a4b2d4e6ea8bc24ed8cd3",
+      "bytes": 33323,
+      "width": 336,
+      "height": 117
+    },
+    {
+      "section": "image-classification-dataset",
+      "framework": "mxnet",
+      "source": "https://zh.d2l.ai/_images/output_image-classification-dataset_e45669_80_1.svg",
+      "sourceSha256": "4804d1db822ce6a5585a821980f582dcacdcf57026245ccb2d91683a2f95796d",
+      "sourceBytes": 194814,
+      "path": "public/assets/notes/deep-learning/linear-networks/fashion-mnist-samples-mxnet.svg",
+      "sha256": "87f161f6736291232a846cc512a56ed577af97a0a75013fbc5b38887adf979cb",
+      "bytes": 194604,
+      "width": 1028,
+      "height": 260
+    },
+    {
+      "section": "image-classification-dataset",
+      "framework": "pytorch",
+      "source": "https://zh.d2l.ai/_images/output_image-classification-dataset_e45669_83_0.svg",
+      "sourceSha256": "bea2bbf33966e23ef3302657b6c7a138566c5a254f1e1eded4b43aa2c5fdfd27",
+      "sourceBytes": 267032,
+      "path": "public/assets/notes/deep-learning/linear-networks/fashion-mnist-samples-pytorch.svg",
+      "sha256": "496bb9ff91a5573d768acf967a96c2cc00f95cec8982bed6fe1542454bb43d7c",
+      "bytes": 266778,
+      "width": 1028,
+      "height": 257
+    },
+    {
+      "section": "image-classification-dataset",
+      "framework": "tensorflow",
+      "source": "https://zh.d2l.ai/_images/output_image-classification-dataset_e45669_86_0.svg",
+      "sourceSha256": "0c70dec981ab9516de0c33f74ef6d6679ce8847e9aa0a547bdc043ce555edd4a",
+      "sourceBytes": 202688,
+      "path": "public/assets/notes/deep-learning/linear-networks/fashion-mnist-samples-tensorflow.svg",
+      "sha256": "1c69121e2d48668eabb1461a8e428b9c01a30c2f19cb52b56a308009f8fc48d6",
+      "bytes": 202427,
+      "width": 1028,
+      "height": 260
+    },
+    {
+      "section": "image-classification-dataset",
+      "framework": "paddle",
+      "source": "https://zh.d2l.ai/_images/output_image-classification-dataset_e45669_89_0.svg",
+      "sourceSha256": "0c70dec981ab9516de0c33f74ef6d6679ce8847e9aa0a547bdc043ce555edd4a",
+      "sourceBytes": 202688,
+      "path": "public/assets/notes/deep-learning/linear-networks/fashion-mnist-samples-tensorflow.svg",
+      "sha256": "1c69121e2d48668eabb1461a8e428b9c01a30c2f19cb52b56a308009f8fc48d6",
+      "bytes": 202427,
+      "width": 1028,
+      "height": 260
+    },
+    {
+      "section": "softmax-regression-scratch",
+      "framework": "mxnet",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-scratch_a48321_219_0.svg",
+      "sourceSha256": "6ea677d491b1f4684d1caca631177c3e0682d6afc92e3466a50e8aba334bab12",
+      "sourceBytes": 59312,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-scratch-training-mxnet.svg",
+      "sha256": "f3f7b5e014931ea4965c0707703991dc3b9c527b4b19f9abd297ebf1321cee7a",
+      "bytes": 59379,
+      "width": 319,
+      "height": 244
+    },
+    {
+      "section": "softmax-regression-scratch",
+      "framework": "pytorch",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-scratch_a48321_222_0.svg",
+      "sourceSha256": "2ddcff0df4336b4f7aeec63af169a2fc480c039a2250b7206277983c7ea036f3",
+      "sourceBytes": 59212,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-scratch-training-pytorch.svg",
+      "sha256": "508496bfd483b345151699958d94f84b3051f395549500808253f65abec8664b",
+      "bytes": 59286,
+      "width": 319,
+      "height": 241
+    },
+    {
+      "section": "softmax-regression-scratch",
+      "framework": "tensorflow",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-scratch_a48321_225_0.svg",
+      "sourceSha256": "d4fc9c8e725b8f346fe23af0965f97db227487fb68a8e8c51e0a40dfdfbde190",
+      "sourceBytes": 59313,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-scratch-training-tensorflow.svg",
+      "sha256": "2bae5834a44b61c84cae3fb162456f171517608a0247f271ae452471a1c179f2",
+      "bytes": 59380,
+      "width": 319,
+      "height": 244
+    },
+    {
+      "section": "softmax-regression-scratch",
+      "framework": "paddle",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-scratch_a48321_228_0.svg",
+      "sourceSha256": "73636bf24449f87f490cde8c411e1fc60265292bf8fc3eebcd1d72c134394ed3",
+      "sourceBytes": 59315,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-scratch-training-paddle.svg",
+      "sha256": "de0399c71c118b865a8f32c9cea4a76b9890b7dbb0e518da8a0e11952db6be35",
+      "bytes": 59382,
+      "width": 319,
+      "height": 244
+    },
+    {
+      "section": "softmax-regression-scratch",
+      "framework": "mxnet",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-scratch_a48321_234_0.svg",
+      "sourceSha256": "4f02c4d752fde62f8a925728156ec08a4074d2a85327357eb72e16b91e4c9593",
+      "sourceBytes": 96561,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-scratch-predictions-mxnet.svg",
+      "sha256": "40132155c7dae9c4514d036f1f2308d097a85b7242b36330b8f67958b6b17360",
+      "bytes": 96489,
+      "width": 693,
+      "height": 158
+    },
+    {
+      "section": "softmax-regression-scratch",
+      "framework": "pytorch",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-scratch_a48321_237_0.svg",
+      "sourceSha256": "ecc213e8e832c93c5d6b83c997470cdc9ae143946bb9634d7c6f2540dfc543f2",
+      "sourceBytes": 127191,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-scratch-predictions-pytorch.svg",
+      "sha256": "f75a44439cc68211d5a9d68e063f04534cd0c2faf257961bf2c59cd3d9f9a880",
+      "bytes": 127099,
+      "width": 693,
+      "height": 158
+    },
+    {
+      "section": "softmax-regression-scratch",
+      "framework": "tensorflow",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-scratch_a48321_240_0.svg",
+      "sourceSha256": "11cf93b7d4996c14fdb0047d8dd39a11b8c3511a69c827d9af09e31474cd84e0",
+      "sourceBytes": 106801,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-scratch-predictions-tensorflow.svg",
+      "sha256": "f71b2219054ac1538cf36767bf646c28e0d47f3bb0665327c5dfa866edf293d2",
+      "bytes": 106702,
+      "width": 693,
+      "height": 158
+    },
+    {
+      "section": "softmax-regression-scratch",
+      "framework": "paddle",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-scratch_a48321_243_0.svg",
+      "sourceSha256": "54aaa230ecfbd2bddf9a063b357b3d7afc52af5128551817115e9011a9418731",
+      "sourceBytes": 105238,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-scratch-predictions-paddle.svg",
+      "sha256": "eab4bc5d42e4b2fdb42bc82cb233183943cffa63910377d2debf138585a673c0",
+      "bytes": 105193,
+      "width": 693,
+      "height": 158
+    },
+    {
+      "section": "softmax-regression-concise",
+      "framework": "mxnet",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-concise_75d138_63_0.svg",
+      "sourceSha256": "345910737f75139db79b218958241cb3932f6be93bc7c0e0ab7a62640ddec648",
+      "sourceBytes": 59312,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-concise-training-mxnet.svg",
+      "sha256": "247a6b521ac0b1cf6bf7dc04324567b59cb175ef0ff3facc72539fe19b10f82b",
+      "bytes": 59379,
+      "width": 319,
+      "height": 244
+    },
+    {
+      "section": "softmax-regression-concise",
+      "framework": "pytorch",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-concise_75d138_66_0.svg",
+      "sourceSha256": "c65e00a41fb988f40305572b377e1de18835c001337cbc4cdfff9e8a3761410e",
+      "sourceBytes": 59213,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-concise-training-pytorch.svg",
+      "sha256": "b30434b5ac90f2b36c74d118582abe89d7e609d34e355bde4275b242abf24bc9",
+      "bytes": 59287,
+      "width": 319,
+      "height": 241
+    },
+    {
+      "section": "softmax-regression-concise",
+      "framework": "tensorflow",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-concise_75d138_69_0.svg",
+      "sourceSha256": "935518c008fed943fd9f5f5a7f83a02d7349b96256462271c9e9de780587b8b3",
+      "sourceBytes": 59313,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-concise-training-tensorflow.svg",
+      "sha256": "bd3422fcf566d0204b64c364bf7c06e0b0ff5cee57d3b1c0f0ed5050109aa68d",
+      "bytes": 59380,
+      "width": 319,
+      "height": 244
+    },
+    {
+      "section": "softmax-regression-concise",
+      "framework": "paddle",
+      "source": "https://zh.d2l.ai/_images/output_softmax-regression-concise_75d138_72_0.svg",
+      "sourceSha256": "4a5990d5cfe01ed8d090802d54fa45e0350a65d2c5f103203efdc3b86f428666",
+      "sourceBytes": 59314,
+      "path": "public/assets/notes/deep-learning/linear-networks/softmax-concise-training-paddle.svg",
+      "sha256": "dc9096f9d89df77dd41a091907b79a0217c61d0beb06592d9eb131517f5a9173",
+      "bytes": 59381,
+      "width": 319,
+      "height": 244
+    }
+  ],
+  "totals": {
+    "sections": 7,
+    "inputs": 234,
+    "outputs": 85,
+    "figures": 28,
+    "formulas": 31,
+    "numbered": 31,
+    "groups": 58,
+    "panels": 231,
+    "exercises": 26,
+    "uniqueAssets": 26
+  }
+}

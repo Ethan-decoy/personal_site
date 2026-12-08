@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="260" viewBox="0 0 460 260" role="img" aria-labelledby="title description">
+  <title id="title">取同一行时，整数索引与切片的结果形状</title>
+  <desc id="description">矩阵 X 的最后一行是 8、9、10、11。X[-1] 去掉行轴，得到形状 (4,) 的向量。X[-1:] 保留行轴，得到形状 (1, 4) 的单行矩阵。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --connection: #3f5360;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --object: #192a34;
+        --border: #5a717e;
+        --connection: #a2b6c1;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text {
+      fill: var(--ink);
+      font: 22px Consolas, Menlo, monospace;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .row-index, .axis-result {
+      font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    }
+    .row-index { font-size: 18px; text-anchor: end; }
+    .axis-result { font-size: 21px; }
+    .shape, .operation, .selected-value { font-weight: 700; }
+    .cell { fill: var(--object); stroke: var(--border); stroke-width: 1.5; }
+    .selected-cell { fill: var(--accent-surface); stroke: var(--accent); stroke-width: 2.5; }
+    .arrow, .bracket { fill: none; stroke: var(--connection); stroke-width: 2; stroke-linejoin: round; }
+    .arrowhead { fill: var(--connection); }
+  </style>
+  <defs>
+    <rect id="input-cell" width="38" height="26" rx="4"/>
+    <rect id="result-cell" width="30" height="27" rx="4"/>
+    <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 9 4.5 0 9Z" class="arrowhead"/>
+    </marker>
+    <g id="selected-row">
+      <use href="#result-cell" class="selected-cell"/>
+      <use href="#result-cell" x="34" class="selected-cell"/>
+      <use href="#result-cell" x="68" class="selected-cell"/>
+      <use href="#result-cell" x="102" class="selected-cell"/>
+      <text x="15" y="13.5" class="selected-value">8</text>
+      <text x="49" y="13.5" class="selected-value">9</text>
+      <text x="83" y="13.5" class="selected-value">10</text>
+      <text x="117" y="13.5" class="selected-value">11</text>
+    </g>
+  </defs>
+
+  <text x="230" y="22" class="shape">X · (3, 4)</text>
+  <text x="143" y="51" class="row-index">第 0 行</text>
+  <text x="143" y="80" class="row-index">第 1 行</text>
+  <text x="143" y="109" class="row-index selected-value">第 2 行</text>
+  <g transform="translate(151 38)">
+    <use href="#input-cell" class="cell"/>
+    <use href="#input-cell" x="40" class="cell"/>
+    <use href="#input-cell" x="80" class="cell"/>
+    <use href="#input-cell" x="120" class="cell"/>
+    <text x="19" y="13">0</text>
+    <text x="59" y="13">1</text>
+    <text x="99" y="13">2</text>
+    <text x="139" y="13">3</text>
+  </g>
+  <g transform="translate(151 67)">
+    <use href="#input-cell" class="cell"/>
+    <use href="#input-cell" x="40" class="cell"/>
+    <use href="#input-cell" x="80" class="cell"/>
+    <use href="#input-cell" x="120" class="cell"/>
+    <text x="19" y="13">4</text>
+    <text x="59" y="13">5</text>
+    <text x="99" y="13">6</text>
+    <text x="139" y="13">7</text>
+  </g>
+  <g transform="translate(151 96)">
+    <use href="#input-cell" class="selected-cell"/>
+    <use href="#input-cell" x="40" class="selected-cell"/>
+    <use href="#input-cell" x="80" class="selected-cell"/>
+    <use href="#input-cell" x="120" class="selected-cell"/>
+    <text x="19" y="13" class="selected-value">8</text>
+    <text x="59" y="13" class="selected-value">9</text>
+    <text x="99" y="13" class="selected-value">10</text>
+    <text x="139" y="13" class="selected-value">11</text>
+  </g>
+
+  <path d="M230 129V141" class="arrow"/>
+  <path d="M230 141H115V161" class="arrow" marker-end="url(#arrowhead)"/>
+  <path d="M230 141H345V161" class="arrow" marker-end="url(#arrowhead)"/>
+
+  <text x="115" y="178" class="operation">X[-1]</text>
+  <use href="#selected-row" x="49" y="195"/>
+  <path d="M46 197H41V220H46 M184 197H189V220H184" class="bracket"/>
+  <text x="115" y="243" class="axis-result">去掉行轴 · <tspan class="shape">(4,)</tspan></text>
+
+  <text x="345" y="178" class="operation">X[-1:]</text>
+  <use href="#selected-row" x="279" y="195"/>
+  <path d="M276 197H271V220H276 M414 197H419V220H414" class="bracket"/>
+  <path d="M269 194H264V223H269 M421 194H426V223H421" class="bracket"/>
+  <text x="345" y="243" class="axis-result">保留行轴 · <tspan class="shape">(1, 4)</tspan></text>
+</svg>

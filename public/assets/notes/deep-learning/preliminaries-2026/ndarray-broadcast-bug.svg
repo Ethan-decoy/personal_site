@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="376" viewBox="0 0 460 376" role="img" aria-labelledby="title description">
+  <title id="title">两两配对与逐样本配对</title>
+  <desc id="description">相同的预测值 10、20、30 与标签 9、19、29。标签为一维时得到一个三行三列的差值矩阵，实线框标出同样本的三个差值。标签排成一列后，两列逐行相减，得到三个 1。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --divider: #dbe4e5;
+      --connection: #3f5360;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --object: #192a34;
+        --border: #5a717e;
+        --divider: #324650;
+        --connection: #a2b6c1;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text {
+      fill: var(--ink);
+      font: 20px Consolas, Menlo, monospace;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .title, .result-label { font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+    .title { text-anchor: start; font-size: 23px; }
+    .title, .shape, .operand, .marked-value { font-weight: 700; }
+    .operator { fill: var(--connection); font-size: 30px; font-weight: 700; }
+    .cell { fill: var(--object); stroke: var(--border); stroke-width: 1.5; }
+    .cross-sample-cell { stroke: var(--connection); stroke-width: 1.8; stroke-dasharray: 4 3; }
+    .marked-cell { fill: var(--accent-surface); stroke: var(--accent); stroke-width: 2.5; }
+    .divider { stroke: var(--divider); }
+  </style>
+  <defs>
+    <rect id="cell" width="38" height="26" rx="4"/>
+  </defs>
+
+  <text x="24" y="23" class="title">两两配对</text>
+  <text x="60" y="53" class="operand">y_hat</text>
+  <text x="209" y="53" class="operand">y</text>
+  <text x="373" y="53" class="result-label">差值</text>
+  <g id="all-predictions" transform="translate(41 68)">
+    <use href="#cell" x="0" y="0" class="cell"/>
+    <text x="19" y="13">10</text>
+
+    <use href="#cell" x="0" y="29" class="cell"/>
+    <text x="19" y="42">20</text>
+
+    <use href="#cell" x="0" y="58" class="cell"/>
+    <text x="19" y="71">30</text>
+  </g>
+  <text x="113" y="110" class="operator">−</text>
+  <g id="row-labels" transform="translate(148 97)">
+    <use href="#cell" x="0" y="0" class="cell"/>
+    <use href="#cell" x="42" y="0" class="cell"/>
+    <use href="#cell" x="84" y="0" class="cell"/>
+    <text x="19" y="13">9</text>
+    <text x="61" y="13">19</text>
+    <text x="103" y="13">29</text>
+  </g>
+  <text x="289" y="110" class="operator">=</text>
+  <g id="all-differences" transform="translate(312 68)">
+    <use href="#cell" x="0" y="0" class="cell marked-cell"/>
+    <use href="#cell" x="42" y="0" class="cell cross-sample-cell"/>
+    <use href="#cell" x="84" y="0" class="cell cross-sample-cell"/>
+    <text x="19" y="13" class="marked-value">1</text>
+    <text x="61" y="13">−9</text>
+    <text x="103" y="13">−19</text>
+
+    <use href="#cell" x="0" y="29" class="cell cross-sample-cell"/>
+    <use href="#cell" x="42" y="29" class="cell marked-cell"/>
+    <use href="#cell" x="84" y="29" class="cell cross-sample-cell"/>
+    <text x="19" y="42">11</text>
+    <text x="61" y="42" class="marked-value">1</text>
+    <text x="103" y="42">−9</text>
+
+    <use href="#cell" x="0" y="58" class="cell cross-sample-cell"/>
+    <use href="#cell" x="42" y="58" class="cell cross-sample-cell"/>
+    <use href="#cell" x="84" y="58" class="cell marked-cell"/>
+    <text x="19" y="71">21</text>
+    <text x="61" y="71">11</text>
+    <text x="103" y="71" class="marked-value">1</text>
+  </g>
+  <text x="60" y="172" class="shape">(3, 1)</text>
+  <text x="209" y="172" class="shape">(3,)</text>
+  <text x="373" y="172" class="shape">(3, 3)</text>
+
+  <path d="M24 191H436" class="divider"/>
+
+  <text x="24" y="215" class="title">逐样本配对</text>
+  <text x="60" y="243" class="operand">y_hat</text>
+  <text x="209" y="243" class="operand">y.reshape(3, 1)</text>
+  <text x="373" y="243" class="result-label">差值</text>
+  <g id="paired-predictions" transform="translate(41 258)">
+    <use href="#cell" x="0" y="0" class="cell"/>
+    <text x="19" y="13">10</text>
+
+    <use href="#cell" x="0" y="29" class="cell"/>
+    <text x="19" y="42">20</text>
+
+    <use href="#cell" x="0" y="58" class="cell"/>
+    <text x="19" y="71">30</text>
+  </g>
+  <text x="113" y="300" class="operator">−</text>
+  <g id="column-labels" transform="translate(190 258)">
+    <use href="#cell" x="0" y="0" class="cell"/>
+    <text x="19" y="13">9</text>
+
+    <use href="#cell" x="0" y="29" class="cell"/>
+    <text x="19" y="42">19</text>
+
+    <use href="#cell" x="0" y="58" class="cell"/>
+    <text x="19" y="71">29</text>
+  </g>
+  <text x="289" y="300" class="operator">=</text>
+  <g id="paired-differences" transform="translate(354 258)">
+    <use href="#cell" x="0" y="0" class="cell marked-cell"/>
+    <text x="19" y="13" class="marked-value">1</text>
+
+    <use href="#cell" x="0" y="29" class="cell marked-cell"/>
+    <text x="19" y="42" class="marked-value">1</text>
+
+    <use href="#cell" x="0" y="58" class="cell marked-cell"/>
+    <text x="19" y="71" class="marked-value">1</text>
+  </g>
+  <text x="60" y="361" class="shape">(3, 1)</text>
+  <text x="209" y="361" class="shape">(3, 1)</text>
+  <text x="373" y="361" class="shape">(3, 1)</text>
+</svg>

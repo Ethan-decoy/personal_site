@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="236" viewBox="0 0 460 236" role="img" aria-labelledby="title description">
+  <title id="title">灰度图的行轴与列轴</title>
+  <desc id="description">三行四列的像素网格。从 [1, 1] 沿行轴向下到 [2, 1]，沿列轴向右到 [1, 2]。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --secondary: #637a85;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --secondary: #9aafb9;
+        --object: #192a34;
+        --border: #5a717e;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text { fill: var(--ink); text-anchor: middle; }
+    .axis-label { font-size: 21px; font-weight: 600; }
+    .index { fill: var(--secondary); }
+    .index, .coordinate { font: 20px Consolas, Menlo, monospace; }
+    .cell { fill: var(--object); stroke: var(--border); stroke-width: 1.5; }
+    .origin { fill: var(--accent-surface); stroke: var(--accent); stroke-width: 2.5; }
+    .destination { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 3; }
+    .step { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+    .arrowhead { fill: var(--accent); }
+  </style>
+  <defs>
+    <rect id="pixel" width="62" height="42" rx="4"/>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 8 4 0 8Z" class="arrowhead"/>
+    </marker>
+  </defs>
+
+  <text x="267" y="24" class="axis-label">轴 1 · 列号</text>
+  <text x="43" y="136" class="axis-label">轴 0</text>
+  <text x="43" y="160" class="axis-label">行号</text>
+  <g>
+    <text x="147" y="50" class="index">0</text>
+    <text x="227" y="50" class="index">1</text>
+    <text x="307" y="50" class="index">2</text>
+    <text x="387" y="50" class="index">3</text>
+    <text x="95" y="90" class="index">0</text>
+    <text x="95" y="148" class="index">1</text>
+    <text x="95" y="206" class="index">2</text>
+  </g>
+
+  <g class="cell">
+    <use href="#pixel" x="116" y="62"/>
+    <use href="#pixel" x="196" y="62"/>
+    <use href="#pixel" x="276" y="62"/>
+    <use href="#pixel" x="356" y="62"/>
+    <use href="#pixel" x="116" y="120"/>
+    <use href="#pixel" x="196" y="120" class="origin"/>
+    <use href="#pixel" x="276" y="120" class="destination"/>
+    <use href="#pixel" x="356" y="120"/>
+    <use href="#pixel" x="116" y="178"/>
+    <use href="#pixel" x="196" y="178" class="destination"/>
+    <use href="#pixel" x="276" y="178"/>
+    <use href="#pixel" x="356" y="178"/>
+  </g>
+
+  <g class="coordinate" dominant-baseline="central">
+    <text x="227" y="141">[1,1]</text>
+    <text x="307" y="141">[1,2]</text>
+    <text x="227" y="199">[2,1]</text>
+  </g>
+  <path d="M261 141H272" class="step" marker-end="url(#arrowhead)"/>
+  <path d="M227 165V174" class="step" marker-end="url(#arrowhead)"/>
+</svg>

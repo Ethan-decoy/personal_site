@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="442" viewBox="0 0 460 442" role="img" aria-labelledby="title description">
+  <title id="title">两种堆叠怎样排放矩阵</title>
+  <desc id="description">矩阵 X 和 Y 的左上角分别是 0 和 2。dim=0 把两张矩阵放成两层，索引依次是矩阵、行、列。dim=2 在每个行列位置放入一对数，左上角是 0、2。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --divider: #dbe4e5;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --object: #192a34;
+        --border: #5a717e;
+        --divider: #324650;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text {
+      fill: var(--ink);
+      font: 22px Consolas, Menlo, monospace;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .shape, .selected-value, .selection { font-weight: 700; }
+    .shape { text-anchor: start; }
+    .axis-order, .label { font: 21px "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+    .axis-order { text-anchor: end; }
+    .index { font-size: 19px; }
+    .selection { font-size: 21px; }
+    .cell { fill: var(--object); stroke: var(--border); stroke-width: 1.5; }
+    .selected-cell { fill: var(--accent-surface); stroke: var(--accent); stroke-width: 2.5; }
+    .pair-divider { stroke: var(--border); }
+    .section-divider { stroke: var(--divider); }
+  </style>
+  <defs>
+    <rect id="cell" width="35" height="26" rx="4"/>
+    <rect id="pair-cell" width="68" height="26" rx="4"/>
+  </defs>
+
+  <text x="23" y="24" class="shape">dim=0 · (2, 3, 4)</text>
+  <text x="437" y="24" class="axis-order">矩阵 → 行 → 列</text>
+  <text x="130.5" y="59" class="label">第 0 层 X</text>
+  <text x="344.5" y="59" class="label">第 1 层 Y</text>
+  <g id="layer-x" transform="translate(56 100)">
+    <text x="17.5" y="-16" class="index">0</text>
+    <text x="55.5" y="-16" class="index">1</text>
+    <text x="93.5" y="-16" class="index">2</text>
+    <text x="131.5" y="-16" class="index">3</text>
+
+    <g transform="translate(0 0)">
+      <text x="-14" y="13" class="index">0</text>
+      <use href="#cell" x="0" class="cell selected-cell"/>
+      <text x="17.5" y="13" class="selected-value">0</text>
+      <use href="#cell" x="38" class="cell"/>
+      <text x="55.5" y="13">1</text>
+      <use href="#cell" x="76" class="cell"/>
+      <text x="93.5" y="13">2</text>
+      <use href="#cell" x="114" class="cell"/>
+      <text x="131.5" y="13">3</text>
+    </g>
+
+    <g transform="translate(0 29)">
+      <text x="-14" y="13" class="index">1</text>
+      <use href="#cell" x="0" class="cell"/>
+      <text x="17.5" y="13">4</text>
+      <use href="#cell" x="38" class="cell"/>
+      <text x="55.5" y="13">5</text>
+      <use href="#cell" x="76" class="cell"/>
+      <text x="93.5" y="13">6</text>
+      <use href="#cell" x="114" class="cell"/>
+      <text x="131.5" y="13">7</text>
+    </g>
+
+    <g transform="translate(0 58)">
+      <text x="-14" y="13" class="index">2</text>
+      <use href="#cell" x="0" class="cell"/>
+      <text x="17.5" y="13">8</text>
+      <use href="#cell" x="38" class="cell"/>
+      <text x="55.5" y="13">9</text>
+      <use href="#cell" x="76" class="cell"/>
+      <text x="93.5" y="13">10</text>
+      <use href="#cell" x="114" class="cell"/>
+      <text x="131.5" y="13">11</text>
+    </g>
+  </g>
+  <g id="layer-y" transform="translate(270 100)">
+    <text x="17.5" y="-16" class="index">0</text>
+    <text x="55.5" y="-16" class="index">1</text>
+    <text x="93.5" y="-16" class="index">2</text>
+    <text x="131.5" y="-16" class="index">3</text>
+
+    <g transform="translate(0 0)">
+      <text x="-14" y="13" class="index">0</text>
+      <use href="#cell" x="0" class="cell selected-cell"/>
+      <text x="17.5" y="13" class="selected-value">2</text>
+      <use href="#cell" x="38" class="cell"/>
+      <text x="55.5" y="13">1</text>
+      <use href="#cell" x="76" class="cell"/>
+      <text x="93.5" y="13">4</text>
+      <use href="#cell" x="114" class="cell"/>
+      <text x="131.5" y="13">3</text>
+    </g>
+
+    <g transform="translate(0 29)">
+      <text x="-14" y="13" class="index">1</text>
+      <use href="#cell" x="0" class="cell"/>
+      <text x="17.5" y="13">1</text>
+      <use href="#cell" x="38" class="cell"/>
+      <text x="55.5" y="13">2</text>
+      <use href="#cell" x="76" class="cell"/>
+      <text x="93.5" y="13">3</text>
+      <use href="#cell" x="114" class="cell"/>
+      <text x="131.5" y="13">4</text>
+    </g>
+
+    <g transform="translate(0 58)">
+      <text x="-14" y="13" class="index">2</text>
+      <use href="#cell" x="0" class="cell"/>
+      <text x="17.5" y="13">4</text>
+      <use href="#cell" x="38" class="cell"/>
+      <text x="55.5" y="13">3</text>
+      <use href="#cell" x="76" class="cell"/>
+      <text x="93.5" y="13">2</text>
+      <use href="#cell" x="114" class="cell"/>
+      <text x="131.5" y="13">1</text>
+    </g>
+  </g>
+  <text x="130.5" y="205" class="selection">[0, 0, 0] = 0</text>
+  <text x="344.5" y="205" class="selection">[1, 0, 0] = 2</text>
+
+  <path d="M23 227H437" class="section-divider"/>
+
+  <text x="23" y="250" class="shape">dim=2 · (3, 4, 2)</text>
+  <text x="437" y="250" class="axis-order">行 → 列 → 矩阵</text>
+  <text x="230" y="281" class="label">每格 [X, Y]</text>
+  <g id="pairs" transform="translate(88 317)">
+    <text x="34" y="-16" class="index">0</text>
+    <text x="106" y="-16" class="index">1</text>
+    <text x="178" y="-16" class="index">2</text>
+    <text x="250" y="-16" class="index">3</text>
+
+    <g transform="translate(0 0)">
+      <text x="-14" y="13" class="index">0</text>
+      <g class="pair" transform="translate(0 0)">
+        <use href="#pair-cell" class="cell selected-cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13" class="selected-value">0</text>
+        <text x="51" y="13" class="selected-value">2</text>
+      </g>
+      <g class="pair" transform="translate(72 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">1</text>
+        <text x="51" y="13">1</text>
+      </g>
+      <g class="pair" transform="translate(144 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">2</text>
+        <text x="51" y="13">4</text>
+      </g>
+      <g class="pair" transform="translate(216 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">3</text>
+        <text x="51" y="13">3</text>
+      </g>
+    </g>
+
+    <g transform="translate(0 29)">
+      <text x="-14" y="13" class="index">1</text>
+      <g class="pair" transform="translate(0 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">4</text>
+        <text x="51" y="13">1</text>
+      </g>
+      <g class="pair" transform="translate(72 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">5</text>
+        <text x="51" y="13">2</text>
+      </g>
+      <g class="pair" transform="translate(144 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">6</text>
+        <text x="51" y="13">3</text>
+      </g>
+      <g class="pair" transform="translate(216 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">7</text>
+        <text x="51" y="13">4</text>
+      </g>
+    </g>
+
+    <g transform="translate(0 58)">
+      <text x="-14" y="13" class="index">2</text>
+      <g class="pair" transform="translate(0 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">8</text>
+        <text x="51" y="13">4</text>
+      </g>
+      <g class="pair" transform="translate(72 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">9</text>
+        <text x="51" y="13">3</text>
+      </g>
+      <g class="pair" transform="translate(144 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">10</text>
+        <text x="51" y="13">2</text>
+      </g>
+      <g class="pair" transform="translate(216 0)">
+        <use href="#pair-cell" class="cell"/>
+        <path d="M34 1V25" class="pair-divider"/>
+        <text x="17" y="13">11</text>
+        <text x="51" y="13">1</text>
+      </g>
+    </g>
+  </g>
+  <text x="230" y="421" class="selection">[0, 0] = [0, 2]</text>
+</svg>

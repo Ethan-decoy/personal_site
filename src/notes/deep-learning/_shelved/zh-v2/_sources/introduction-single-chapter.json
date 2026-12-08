@@ -1,0 +1,157 @@
+{
+  "title": "引言整章原文恢复",
+  "adaptedOn": "2026-11-28",
+  "checkedOn": "2026-11-28",
+  "sourceSnapshotRecord": "introduction.json",
+  "source": {
+    "edition": "《动手学深度学习》中文第二版",
+    "url": "https://github.com/d2l-ai/d2l-zh/blob/e6b18ccea71451a55fcd861d7b96fddf2587b09a/chapter_introduction/index.md",
+    "sha256": "23ae7be4b1d1645182bee398d3e11f2eb9efc093e2372241f932112a3ab33d40"
+  },
+  "note": "01-introduction/01-introduction.md",
+  "chapterIndex": "01-introduction/_index.md",
+  "publicFigureDirectory": "/assets/notes/deep-learning/introduction/",
+  "restored": {
+    "sections": 9,
+    "headings": 24,
+    "figures": 10,
+    "tables": 1,
+    "inlineFormulas": 12,
+    "textExamples": 2,
+    "exerciseQuestions": 4,
+    "numberedReferences": 15,
+    "citationOccurrences": 27
+  },
+  "formatChanges": [
+    "将原文的图表标签、编号引用与文献引用转换为 Markdown 或 HTML 链接。Softmax 回归的章节引用指向已接入的站内正文。",
+    "使用原书图片和显示宽度，填写固有尺寸并保留原图注。线条图采用白色图面，便于在明暗主题中阅读。",
+    "修复两处人物链接的地址拼写，正文措辞和标题顺序沿用固定快照。省略原站末尾的讨论入口。"
+  ],
+  "archivedPresentation": {
+    "directory": "_drafts/01-introduction-expanded/",
+    "articles": 14,
+    "chapterIndexes": 1,
+    "redrawnFigures": 5,
+    "figureDirectory": "_drafts/01-introduction-expanded/assets/",
+    "scope": "保留分篇版中的正文、参考解答及图文修订。旧记录中的分篇路径和重新绘图的公开路径对应当时的呈现位置，原始图像归档仍可由旧记录定位。"
+  },
+  "verification": {
+    "source": "原书源码的 SHA-256 和 Git 对象值与固定记录一致，十张公开原图的 Git 对象值与原图记录一致。",
+    "content": "去除站点元数据并还原图表与引用的格式转换后，正文逐行与固定快照一致。分篇版和五张改绘图归档前后的文件哈希一致。",
+    "site": "隔离副本通过 pnpm build。侧栏和搜索仅收录一篇引言正文，内部草稿未进入公开清单和生产 JavaScript。",
+    "display": "在 Edge 中从侧栏和分类概览打开全文，并核对图号跳转。320 px 与 1728 px 的明暗主题下均加载了十张原图并显示完整正文。原书含中文的数学表达触发 KaTeX 提示，公式已渲染。"
+  },
+  "revisions": [
+    {
+      "title": "用书店的加购与推荐引入机器学习",
+      "adaptedOn": "2026-11-28",
+      "checkedOn": "2026-11-28",
+      "note": "01-introduction/01-introduction.md",
+      "scope": "章标题之后、「日常生活中的机器学习」之前的导言。",
+      "changes": [
+        "以购物车数量加一说明可预先规定的业务规则。保留天气预报、自然语言问答、人物轮廓与商品推荐四类任务，用姿态和光照变化说明手写像素规则的困难。",
+        "沿用同一家书店区分新增浏览记录、模型打分和参数更新。用留出的后续购买记录比较新旧模型的排序效果，替换经验增加必然改善性能的判断。",
+        "从行人照片说明多层表示的含义，把深度学习的定义接到下一节的唤醒词例子。"
+      ],
+      "sources": [
+        {
+          "title": "《动手学深度学习》中文版第二版，引言",
+          "url": "https://zh.d2l.ai/chapter_introduction/index.html",
+          "editionReleasedOn": "2022-12-08",
+          "version": "中文版 2.0.0，迁移底本见本记录 source 字段。核对开篇、唤醒词示例、目标函数、推荐系统和特点。",
+          "supports": "购物车和四类任务的来源、训练数据与测试数据的分工、按用户和商品打分，以及学习多层表示。"
+        },
+        {
+          "title": "Google 机器学习速成课程，生产型机器学习系统中的静态训练与动态训练",
+          "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/static-vs-dynamic-training?hl=zh-cn",
+          "pageUpdatedOn": "2025-07-27",
+          "version": "简体中文页面，核对静态训练和动态训练的定义及其部署方式。",
+          "supports": "部署后可以反复使用同一组参数进行预测。利用新数据更新参数需要训练过程。"
+        },
+        {
+          "title": "He et al., Neural Collaborative Filtering",
+          "url": "https://arxiv.org/pdf/1708.05031v2",
+          "versionPublishedOn": "2017-08-26",
+          "version": "arXiv v2，实验设置中的 Evaluation Protocols。",
+          "supports": "论文留出用户较晚的交互，把相应物品放入候选集合并评估其排序位置。正文用购书记录举例，只说明评估方法。"
+        }
+      ],
+      "verification": {
+        "content": "对照修改前的工作区快照，章标题、锚点及从「日常生活中的机器学习」至章末的内容一致。按示意条件核对加购数量从一到二，排序示例使用购买前的信息和同一批候选书。",
+        "site": "隔离副本通过 pnpm build，包括深度学习正文链接和私有目录隔离检查。",
+        "display": "从生产预览的深度学习分类概览打开全文。在 Edge 的 320、390 和 1728 px 视口分别核对明暗主题，导言显示为七个段落和四个列表项，训练与推荐的对照句加粗，段落及列表均无横向溢出。"
+      }
+    },
+    {
+      "title": "用同一段误唤醒录音讲解监督训练",
+      "adaptedOn": "2026-11-28",
+      "checkedOn": "2026-11-28",
+      "note": "01-introduction/01-introduction.md",
+      "scope": "「日常生活中的机器学习」、图 1.1.1 和图 1.1.2，以及章末第 4 题对训练图的回指。",
+      "changes": [
+        "咖啡店场景区分唤醒、转写和导航。用两段 2 秒的 16 kHz 单声道示意录音区分采样点、带标签的样本和模型预测，交代阈值及误唤醒、漏唤醒的含义。",
+        "从只说“打开地图”的录音说明参数、模型族与平方损失，用同一批录音的平均损失解释更新，再区分验证集选择与独立测试。猫狗例改为概率与判定规则，并回指本章「分类」。",
+        "补明唤醒损失联合训练声音特征提取与打分两部分参数的条件，章末练习沿训练图回指这一条件。"
+      ],
+      "figures": [
+        {
+          "anchor": "fig-wake-word",
+          "asset": "/assets/notes/deep-learning/introduction/wake-word.svg",
+          "originalArchive": "introduction-images/wake-word.svg",
+          "originalSha256": "4ad6025bfed9924da22df612c4f448530dffe6873df55dc0c24eb9746e3b2bed",
+          "adaptation": "沿用原书从声音判断是或否的任务，改绘同一录音分送人工标注和模型预测的过程。标签、示意得分与正文中的误唤醒对应。"
+        },
+        {
+          "anchor": "fig-ml-loop",
+          "asset": "/assets/notes/deep-learning/introduction/ml-loop.svg",
+          "originalArchive": "introduction-images/ml-loop.svg",
+          "originalSha256": "ca718cb71b102c07fb2adfa6f36af3751134d5eda144ed607d68720577f1fbda",
+          "adaptation": "将原书的训练循环落实到一批录音，分开音频与标签进入损失计算的路径，补充验证检查、继续取样及停止后使用选定模型的出口。"
+        }
+      ],
+      "sources": [
+        {
+          "title": "《动手学深度学习》中文版第二版，引言",
+          "url": "https://zh.d2l.ai/chapter_introduction/index.html",
+          "editionReleasedOn": "2022-12-08",
+          "version": "中文版 2.0.0，第 1.1 节、分类、特点与章末练习。固定迁移快照见本记录的 source 字段。",
+          "supports": "咖啡店与唤醒词示例、模型族、用数据编程、猫狗分类及端到端训练的联合优化条件。"
+        },
+        {
+          "title": "Apple Machine Learning Research, Hey Siri: An On-device DNN-powered Voice Trigger for Apple’s Personal Assistant",
+          "url": "https://machinelearning.apple.com/research/hey-siri",
+          "publishedOn": "2017-10-01",
+          "version": "Apple 公开技术文章，核对采样、触发得分、判定阈值及 Testing 中的误触发与漏触发。",
+          "supports": "每秒 16 000 个采样点是一种有实例的设置，语音触发可按分数和阈值判断。正文的 Alexa 录音、0.5 阈值和分数是教学设定。"
+        },
+        {
+          "title": "Google Machine Learning Crash Course, Thresholds and the confusion matrix",
+          "url": "https://developers.google.com/machine-learning/crash-course/classification/thresholding",
+          "pageUpdatedOn": "2026-01-12",
+          "version": "英文课程页面，核对阈值、相等时的判定约定与误判类型。",
+          "supports": "把模型得分变为离散判断需要指定阈值。猫狗例的预测概率和判定规则分别说明。"
+        },
+        {
+          "title": "Google Machine Learning Crash Course, Datasets: Dividing the original dataset",
+          "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets",
+          "pageUpdatedOn": "2025-12-03",
+          "version": "英文课程页面，核对训练集、验证集及测试集的作用。",
+          "supports": "训练、比较候选模型和在未参与调参的数据上评价是不同步骤。"
+        },
+        {
+          "title": "TensorFlow, tf.keras.callbacks.EarlyStopping",
+          "url": "https://www.tensorflow.org/api_docs/python/tf/keras/callbacks/EarlyStopping",
+          "pageUpdatedOn": "2026-10-31",
+          "version": "TensorFlow 2.21.0 英文 API 文档，核对验证损失、耐心期及恢复最佳轮次参数的可选设置。",
+          "supports": "正文以连续若干次检查没有改善就停止、保留验证损失最低时的参数作为一种训练选择。"
+        }
+      ],
+      "verification": {
+        "examples": "按示意条件复算每段的 32 000 个采样点，核对两段录音的标签。标签为 0 时，0.8 和 0.2 两个示意得分的平方损失分别为 0.64 和 0.04。另核对 100 段录音的计数和猫狗例的阈值判断。",
+        "scope": "对照修改前的整章，核对导言、后续正文及前三道练习。两张上游原图的 SHA-256 与私有归档一致。",
+        "site": "隔离副本通过 pnpm build。由分类概览打开整章，实际点击正文及章末第 4 题的相关链接，均能到达相应的插图或「分类」「特点」小节。",
+        "display": "在 Edge 的 320、390 和 1728 px 视口切换站内明暗主题，并让系统偏好与站内主题相反。两张图均在正文内完整显示。320 px 视口下两图宽度均为 288 px，图内最小字号分别约为 13.6 和 13.0 px，标注、箭头与图注均可辨认。"
+      }
+    }
+  ]
+}

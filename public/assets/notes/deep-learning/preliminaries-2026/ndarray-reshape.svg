@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="248" viewBox="0 0 460 248" role="img" aria-labelledby="title description">
+  <title id="title">从十二元素向量到三行四列矩阵</title>
+  <desc id="description">reshape(3, 4) 按向量 x 的原顺序，每四个数排成矩阵 X 的一行。加粗的值 6 在 x 中位于索引 6，在 X 中位于第 1 行、第 2 列。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --connection: #3f5360;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --object: #192a34;
+        --border: #5a717e;
+        --connection: #a2b6c1;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text {
+      fill: var(--ink);
+      font: 20px Consolas, Menlo, monospace;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .shape, .tracked-value { font-weight: 700; }
+    .operation { font-size: 19px; text-anchor: start; }
+    .cell { fill: var(--object); stroke: var(--border); stroke-width: 1.5; }
+    .tracked-cell { fill: var(--accent-surface); stroke: var(--accent); stroke-width: 2.5; }
+    .arrow { fill: none; stroke: var(--connection); stroke-width: 2; stroke-linecap: round; }
+    .arrowhead { fill: var(--connection); }
+  </style>
+  <defs>
+    <rect id="cell" width="31" height="30" rx="4"/>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 8 4 0 8Z" class="arrowhead"/>
+    </marker>
+  </defs>
+
+  <text x="230" y="23" class="shape">x · (12,)</text>
+  <g transform="translate(21 38)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="33" class="cell"/>
+    <use href="#cell" x="66" class="cell"/>
+    <use href="#cell" x="99" class="cell"/>
+    <text x="15.5" y="15">0</text>
+    <text x="48.5" y="15">1</text>
+    <text x="81.5" y="15">2</text>
+    <text x="114.5" y="15">3</text>
+  </g>
+  <g transform="translate(165 38)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="33" class="cell"/>
+    <use href="#cell" x="66" class="cell tracked-cell"/>
+    <use href="#cell" x="99" class="cell"/>
+    <text x="15.5" y="15">4</text>
+    <text x="48.5" y="15">5</text>
+    <text x="81.5" y="15" class="tracked-value">6</text>
+    <text x="114.5" y="15">7</text>
+  </g>
+  <g transform="translate(309 38)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="33" class="cell"/>
+    <use href="#cell" x="66" class="cell"/>
+    <use href="#cell" x="99" class="cell"/>
+    <text x="15.5" y="15">8</text>
+    <text x="48.5" y="15">9</text>
+    <text x="81.5" y="15">10</text>
+    <text x="114.5" y="15">11</text>
+  </g>
+
+  <path d="M230 76V103" class="arrow" marker-end="url(#arrowhead)"/>
+  <text x="248" y="89" class="operation">reshape(3, 4)</text>
+
+  <text x="230" y="122" class="shape">X · (3, 4)</text>
+  <g transform="translate(165 137)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="33" class="cell"/>
+    <use href="#cell" x="66" class="cell"/>
+    <use href="#cell" x="99" class="cell"/>
+    <text x="15.5" y="15">0</text>
+    <text x="48.5" y="15">1</text>
+    <text x="81.5" y="15">2</text>
+    <text x="114.5" y="15">3</text>
+  </g>
+  <g transform="translate(165 170)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="33" class="cell"/>
+    <use href="#cell" x="66" class="cell tracked-cell"/>
+    <use href="#cell" x="99" class="cell"/>
+    <text x="15.5" y="15">4</text>
+    <text x="48.5" y="15">5</text>
+    <text x="81.5" y="15" class="tracked-value">6</text>
+    <text x="114.5" y="15">7</text>
+  </g>
+  <g transform="translate(165 203)">
+    <use href="#cell" class="cell"/>
+    <use href="#cell" x="33" class="cell"/>
+    <use href="#cell" x="66" class="cell"/>
+    <use href="#cell" x="99" class="cell"/>
+    <text x="15.5" y="15">8</text>
+    <text x="48.5" y="15">9</text>
+    <text x="81.5" y="15">10</text>
+    <text x="114.5" y="15">11</text>
+  </g>
+</svg>

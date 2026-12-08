@@ -1,0 +1,1294 @@
+{
+  "edition": "2026.12.02",
+  "author": "Alexander J. Smola",
+  "website": "https://zh.d2l.ai/",
+  "checkedOn": "2026-12-03",
+  "upstreamSourceRepository": "https://github.com/smolix/d2l-neu",
+  "referenceSourceCommit": "64265ece85966d3ace14b889cbb42cc9c0ab0cca",
+  "editionEvidence": "Official Chinese edition homepage and captured published Chinese HTML. The repository commit identifies the upstream source and license reference.",
+  "snapshot": [
+    {
+      "publishedPage": "https://zh.d2l.ai/chapter_basics/",
+      "archivedFile": "_sources/basics-introduction-2026-12-02.md",
+      "htmlSha256": "857df8abf5f3e323c0170ef36b338009e36e5752a1e4fd4f3ffebdc1c48672ee",
+      "initialSiteFileSha256": "d7287614472f10054ac45d8440908a9458ed47b4dec17619628825d0541eb081",
+      "figures": [],
+      "codeAndOutputBlocks": 0,
+      "mathExpressions": 2,
+      "frameworkGroups": 0,
+      "initialSiteFile": "01-basics/_index.md",
+      "archivedFileSha256": "1b20039d20e215146dd86dc6eda3eb0affdfe980063b131f5e28e8a5e8b5751b"
+    },
+    {
+      "publishedPage": "https://zh.d2l.ai/chapter_preliminaries/",
+      "siteFile": "01-preliminaries/_index.md",
+      "siteIntroFile": "01-preliminaries/00-introduction.md",
+      "initialSiteIntroFileSha256": "8014037e373914add4dbf653648c5cd2a782c41cdbefe356e51fe0b174ff3140",
+      "htmlSha256": "fecd1039cfb8943d02742b7e0674bea14d82f5e250fb51954da85391edf47bed",
+      "initialSiteFileSha256": "305ce2199cf1cd0499d3e62f4f03d43903dd225fa60f3281fdd8689132043b3d",
+      "figures": [],
+      "codeAndOutputBlocks": 0,
+      "mathExpressions": 0,
+      "frameworkGroups": 0,
+      "initialSiteFile": "01-basics/01-preliminaries/_index.md"
+    },
+    {
+      "publishedPage": "https://zh.d2l.ai/chapter_preliminaries/ndarray.html",
+      "siteFile": "01-preliminaries/01-data-manipulation.md",
+      "htmlSha256": "81d8724b3ab6bfb727c1e08bbab9657773dab762e7a2a66c28152633fc50c85b",
+      "initialSiteFileSha256": "ce77bd286b3f1c77f6f529a288cf5cf04211dc79154e39fb85aa6208427b40f2",
+      "figures": [
+        "ndarray-rank-ladder.svg",
+        "ndarray-reshape.svg",
+        "ndarray-index-read.svg",
+        "ndarray-gather-mask.svg",
+        "ndarray-broadcasting.svg",
+        "ndarray-broadcast-bug.svg"
+      ],
+      "codeAndOutputBlocks": 260,
+      "mathExpressions": 208,
+      "frameworkGroups": 56,
+      "initialSiteFile": "01-basics/01-preliminaries/01-data-manipulation.md"
+    },
+    {
+      "publishedPage": "https://zh.d2l.ai/chapter_preliminaries/pandas.html",
+      "siteFile": "01-preliminaries/02-data-preprocessing.md",
+      "htmlSha256": "91b5fc442246a06c51384e35e5432f17877a9e8e2f081c8b571063c0b56dd40c",
+      "initialSiteFileSha256": "314293fd9a42eb3617e05f17c86685452687c3de2c97b726c057d9f825c227ac",
+      "figures": [
+        "pandas-pipeline.svg",
+        "pandas-missing.svg",
+        "pandas-imputation-spread.svg",
+        "pandas-leakage-split.svg"
+      ],
+      "codeAndOutputBlocks": 31,
+      "mathExpressions": 96,
+      "frameworkGroups": 4,
+      "initialSiteFile": "01-basics/01-preliminaries/02-data-preprocessing.md"
+    },
+    {
+      "publishedPage": "https://zh.d2l.ai/chapter_preliminaries/linear-algebra.html",
+      "siteFile": "01-preliminaries/03-linear-algebra.md",
+      "htmlSha256": "650ac111e7de63a6932a9fab353b028f642fcef502ec49b46ea986ba7083c330",
+      "initialSiteFileSha256": "fb236074163087eedd0a9b6ceada5b034a6edfe0c7d835d6f5c164996a0cde41",
+      "figures": [
+        "linear-algebra-matmul.svg",
+        "linear-algebra-reduce-axes.svg",
+        "linear-algebra-matvec.svg",
+        "mdl-prelim-linear-maps.svg",
+        "linear-algebra-dot.svg",
+        "mdl-prelim-cosine.svg",
+        "linear-algebra-norms.svg",
+        "mdl-prelim-eigen.svg"
+      ],
+      "codeAndOutputBlocks": 200,
+      "mathExpressions": 608,
+      "frameworkGroups": 34,
+      "initialSiteFile": "01-basics/01-preliminaries/03-linear-algebra.md"
+    },
+    {
+      "publishedPage": "https://zh.d2l.ai/chapter_preliminaries/calculus.html",
+      "siteFile": "01-preliminaries/04-calculus.md",
+      "htmlSha256": "9e9e7c165eb33f1bf55e22fabf091722e549f5228242542cb0f4314e55222b78",
+      "initialSiteFileSha256": "2e607cd924ed17320e3e173cb94fd90c98caa7382764976d0894fe55db4d70fb",
+      "figures": [
+        "polygon-circle.svg",
+        "calculus-secant-tangent.svg",
+        "calculus-surrogate-loss.svg",
+        "calculus-product-rule.svg",
+        "calculus-calculus-visualization-utilities-5-pytorch-1.svg",
+        "calculus-calculus-visualization-utilities-5-tensorflow-1.svg",
+        "calculus-calculus-visualization-utilities-5-jax-1.svg",
+        "calculus-calculus-visualization-utilities-5-mxnet-1.svg",
+        "calculus-partial-slices.svg",
+        "calculus-calculus-finite-differences-2-pytorch-1.svg",
+        "calculus-calculus-finite-differences-2-tensorflow-1.svg",
+        "calculus-calculus-finite-differences-2-jax-1.svg",
+        "calculus-calculus-finite-differences-2-mxnet-1.svg",
+        "calculus-gradient-field.svg",
+        "calculus-parallel-dag.svg"
+      ],
+      "codeAndOutputBlocks": 15,
+      "mathExpressions": 314,
+      "frameworkGroups": 4,
+      "initialSiteFile": "01-basics/01-preliminaries/04-calculus.md"
+    },
+    {
+      "publishedPage": "https://zh.d2l.ai/chapter_preliminaries/autograd.html",
+      "siteFile": "01-preliminaries/05-automatic-differentiation.md",
+      "htmlSha256": "808f1b3de92146332df647486af3f36ef8253e7548a294b12dabd314c76eb14a",
+      "initialSiteFileSha256": "5eb7a471aeda6227ee0ceb192343fb3f73b4307e1c014ce2b95ab0872103b9e6",
+      "figures": [
+        "autograd-comp-graph.svg",
+        "autograd-activation-memory.svg",
+        "autograd-detach.svg",
+        "autograd-dynamic.svg",
+        "autograd-fwd-vs-rev.svg"
+      ],
+      "codeAndOutputBlocks": 79,
+      "mathExpressions": 164,
+      "frameworkGroups": 25,
+      "initialSiteFile": "01-basics/01-preliminaries/05-automatic-differentiation.md"
+    },
+    {
+      "publishedPage": "https://zh.d2l.ai/chapter_preliminaries/probability.html",
+      "siteFile": "01-preliminaries/06-probability-and-statistics.md",
+      "htmlSha256": "e72923f558fc005bec7402e6b3aa5e7dc98620692ae70bdd8b39883a16e867c1",
+      "initialSiteFileSha256": "99f7aefbf80622b64e911e05ac9a7830a784bdb242ee988fa6ec5d71b858a6c0",
+      "figures": [
+        "probability-probability-a-simple-example-tossing-coins-5-pytorch-1.svg",
+        "probability-probability-a-simple-example-tossing-coins-5-tensorflow-1.svg",
+        "probability-probability-a-simple-example-tossing-coins-5-jax-1.svg",
+        "probability-probability-a-simple-example-tossing-coins-5-mxnet-1.svg",
+        "probability-venn.svg",
+        "probability-density.svg",
+        "probability-joint-grid.svg",
+        "probability-covariance.svg",
+        "probability-probability-a-simple-example-tossing-coins-6-pytorch-1.svg",
+        "probability-probability-a-simple-example-tossing-coins-6-tensorflow-1.svg",
+        "probability-probability-a-simple-example-tossing-coins-6-jax-1.svg",
+        "probability-probability-a-simple-example-tossing-coins-6-mxnet-1.svg",
+        "probability-explaining-away.svg",
+        "probability-natural-frequencies.svg",
+        "probability-bayes-update.svg"
+      ],
+      "codeAndOutputBlocks": 57,
+      "mathExpressions": 336,
+      "frameworkGroups": 11,
+      "initialSiteFile": "01-basics/01-preliminaries/06-probability-and-statistics.md"
+    }
+  ],
+  "publicFiguresDirectory": "/assets/notes/deep-learning/preliminaries-2026/",
+  "figureSources": {
+    "ndarray-rank-ladder.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/ndarray-rank-ladder.svg",
+      "sha256": "45c7a06c179f81635b7b44a8a37bd55ae56332a8e742800dff7d7c9d68d1217e",
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/ndarray-rank-ladder.svg",
+      "width": 675,
+      "height": 197
+    },
+    "ndarray-reshape.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/ndarray-reshape.svg",
+      "sha256": "9a2563c25eba1c77a412c8f5ccbeb036f90ce8204eb931b92173d584a93b8409",
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/ndarray-reshape.svg",
+      "width": 542,
+      "height": 299
+    },
+    "ndarray-index-read.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/ndarray-index-read.svg",
+      "sha256": "6922ace112ba21797365a07d98cb1124ab9909266b294a0a864a8c45e15202b1",
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/ndarray-index-read.svg",
+      "width": 440,
+      "height": 209
+    },
+    "ndarray-gather-mask.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/ndarray-gather-mask.svg",
+      "sha256": "5897b901b220dc92ff15c189d7d627906550642484bef0602172672edffb7e79",
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/ndarray-gather-mask.svg",
+      "width": 426,
+      "height": 402
+    },
+    "ndarray-broadcasting.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/ndarray-broadcasting.svg",
+      "sha256": "0de836ff2d9d0667662f9657816e787825575fd213edb1f1acbecabb28153012",
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/ndarray-broadcasting.svg",
+      "width": 674,
+      "height": 182
+    },
+    "ndarray-broadcast-bug.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/ndarray-broadcast-bug.svg",
+      "sha256": "0be441fb2f7cabe5bf708bc26458a98a129df61db4eabaa59dae69ce337a635f",
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/ndarray-broadcast-bug.svg",
+      "width": 722,
+      "height": 198
+    },
+    "pandas-pipeline.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/pandas-pipeline.svg",
+      "sha256": "a9a866c1f4a3ae479995738c0013ff79f70654fe021df34e50476d20296e9e34",
+      "width": 712,
+      "height": 93,
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/pandas-pipeline.svg"
+    },
+    "pandas-missing.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/pandas-missing.svg",
+      "sha256": "8560946892987ffbab43eb1ed4de0070a4f0a6e40d84f56cd6c39325df2e5e5a",
+      "width": 513,
+      "height": 465
+    },
+    "pandas-imputation-spread.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/pandas-imputation-spread.svg",
+      "sha256": "173ee2e406f9767f5e61592bfd3df51a6ca6717077917ef344f6907bb3176d40",
+      "width": 592,
+      "height": 186
+    },
+    "pandas-leakage-split.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/pandas-leakage-split.svg",
+      "sha256": "f8c8cc6185a4a1df9b74f9dad859b15bea1f1fe74bb18a070312460602c6f1b3",
+      "width": 550,
+      "height": 262
+    },
+    "linear-algebra-matmul.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/linear-algebra-matmul.svg",
+      "sha256": "1923903bc8c2e8caa8a1b68063313898f4b0e5985bb58d0015ad9a360606f564",
+      "width": 496,
+      "height": 303
+    },
+    "linear-algebra-reduce-axes.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/linear-algebra-reduce-axes.svg",
+      "sha256": "174f815fd106b3e26853c60e6498a8db82776f9c5d09687c1a34a72703acfa4e",
+      "width": 555,
+      "height": 340
+    },
+    "linear-algebra-matvec.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/linear-algebra-matvec.svg",
+      "sha256": "f05a14d995a19bab714afbf05a41fb066722e5f7117c4bc97f30b07a0c1f9646",
+      "width": 337,
+      "height": 189
+    },
+    "mdl-prelim-linear-maps.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/mdl-prelim-linear-maps.svg",
+      "sha256": "c2613b2691393c6d2bc42084afbe033168bd2571feb388e026bd45159ab4b7a8",
+      "width": 544,
+      "height": 98
+    },
+    "linear-algebra-dot.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/linear-algebra-dot.svg",
+      "sha256": "8ceec81ee83edaf1ad6d1af79b573b44c8918713634024fb30546483bc164381",
+      "width": 207,
+      "height": 189
+    },
+    "mdl-prelim-cosine.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/mdl-prelim-cosine.svg",
+      "sha256": "df50399888d18a3b5531bb342e49fa90452b58c38775b16c05de4e2f47ee0cc6",
+      "width": 550,
+      "height": 93
+    },
+    "linear-algebra-norms.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/linear-algebra-norms.svg",
+      "sha256": "3b2448bacf692ddc67e1c8ac18563220a7e01420dab6080694699d65fa493451",
+      "width": 264,
+      "height": 216
+    },
+    "mdl-prelim-eigen.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/mdl-prelim-eigen.svg",
+      "sha256": "8c568582b4484e9cbfbbf0958491adf2c499fa6417ba50ba487f45d34a58d82d",
+      "width": 477,
+      "height": 205
+    },
+    "polygon-circle.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/polygon-circle.svg",
+      "sha256": "35ce900a08bdf5a9f91e64402d246da6939fcf55df403cbf04973c344c54b536",
+      "width": 422,
+      "height": 100
+    },
+    "calculus-secant-tangent.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/calculus-secant-tangent.svg",
+      "sha256": "fa287a19ade2414ee8550239f9eadc105a5eb90f955bdd8e47a3575ccf8f7d72",
+      "width": 470,
+      "height": 345
+    },
+    "calculus-surrogate-loss.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/calculus-surrogate-loss.svg",
+      "sha256": "6be7c5bff064743dc6a5daf6344a318ce4c1a39a2005f4a2f73c8c4ad46645e2",
+      "width": 380,
+      "height": 250
+    },
+    "calculus-product-rule.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/calculus-product-rule.svg",
+      "sha256": "ac87b2616d13ec87b0d3afcca0982820805d4618c3c524bb23d1804422ae2260",
+      "width": 411,
+      "height": 212
+    },
+    "calculus-calculus-visualization-utilities-5-pytorch-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/calculus-calculus-visualization-utilities-5-pytorch-1.svg",
+      "sha256": "3ec761337c1bd908359cd5cf3988e6ca159d40791392d8ed9dc5456b3103bd19",
+      "width": 237,
+      "height": 184
+    },
+    "calculus-calculus-visualization-utilities-5-tensorflow-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/calculus-calculus-visualization-utilities-5-tensorflow-1.svg",
+      "sha256": "790d6475ff1568007179b88efb2b62eebe493904ea832f011502cbf44d183fc2",
+      "width": 237,
+      "height": 184
+    },
+    "calculus-calculus-visualization-utilities-5-jax-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/calculus-calculus-visualization-utilities-5-jax-1.svg",
+      "sha256": "46ed70e164c622141c703ae1f150c75991046039e31e6c8eab4b9dcc31b8ce8d",
+      "width": 237,
+      "height": 184
+    },
+    "calculus-calculus-visualization-utilities-5-mxnet-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/calculus-calculus-visualization-utilities-5-mxnet-1.svg",
+      "sha256": "8ab15b3b91eb831b5319f20b43cee0665e1886d706bd79cb65a5dccf9ffdf3ee",
+      "width": 237,
+      "height": 184
+    },
+    "calculus-partial-slices.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/calculus-partial-slices.svg",
+      "sha256": "4a9b8bbed1bf0e916d31e7503784a179de43f7de8f3c1ab2d1a8c63e838baf6d",
+      "width": 253,
+      "height": 253
+    },
+    "calculus-calculus-finite-differences-2-pytorch-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/calculus-calculus-finite-differences-2-pytorch-1.svg",
+      "sha256": "e3b0bfa430322caf93481be904dc52f1f4f7fb79337d5029f00c42d6e9a75710",
+      "width": 342,
+      "height": 241
+    },
+    "calculus-calculus-finite-differences-2-tensorflow-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/calculus-calculus-finite-differences-2-tensorflow-1.svg",
+      "sha256": "3beca489453da525d7e2dd3bbd80b83e602463b3c1a6c87624c77a743c5b7652",
+      "width": 342,
+      "height": 241
+    },
+    "calculus-calculus-finite-differences-2-jax-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/calculus-calculus-finite-differences-2-jax-1.svg",
+      "sha256": "a2e06f9e3d12e16e2473302fb6f70be69411f88a362e81293e0539da79a98546",
+      "width": 342,
+      "height": 241
+    },
+    "calculus-calculus-finite-differences-2-mxnet-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/calculus-calculus-finite-differences-2-mxnet-1.svg",
+      "sha256": "d7b1083f3d11df614a331b05af2ca3d3fb21ef017d45748da1c63d5efafe81e7",
+      "width": 342,
+      "height": 241
+    },
+    "calculus-gradient-field.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/calculus-gradient-field.svg",
+      "sha256": "5ccaddae64be2ea7f7be5cd606bfbd601f14fcf89240f1a3aad73bf72dc80eaa",
+      "width": 329,
+      "height": 285
+    },
+    "calculus-parallel-dag.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/calculus-parallel-dag.svg",
+      "sha256": "8fb1c5d00f6dc7702e1f0601a76a313bfb9db6768558fa774d7aef1aa5c4f9e2",
+      "width": 594,
+      "height": 248
+    },
+    "autograd-comp-graph.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/autograd-comp-graph.svg",
+      "sha256": "b107bb99de6ca1fd4da28bb31b20bfd320af08ef835d0024c9bc80b9651c7164",
+      "width": 699,
+      "height": 175
+    },
+    "autograd-activation-memory.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/autograd-activation-memory.svg",
+      "sha256": "774d607400ba623d9bce9245b0da4483867a0fcf9f981a9e2ae662a289ab3b33",
+      "width": 528,
+      "height": 212
+    },
+    "autograd-detach.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/autograd-detach.svg",
+      "sha256": "96abc7791924e421c0c775c3272c35f4ed8848de55fedd831b028449f6020202",
+      "width": 704,
+      "height": 276
+    },
+    "autograd-dynamic.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/autograd-dynamic.svg",
+      "sha256": "3440cc9b28b58ed07d80c515d12c8405f6c6a7bdbe60ef06d19b1e8050fadc96",
+      "width": 687,
+      "height": 182
+    },
+    "autograd-fwd-vs-rev.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/autograd-fwd-vs-rev.svg",
+      "sha256": "69f8c8dcdde504ec0a1c248c1b01cdb4bf9e91ee63dd1cf38023cc23e2aa615b",
+      "width": 689,
+      "height": 246
+    },
+    "probability-probability-a-simple-example-tossing-coins-5-pytorch-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/probability-probability-a-simple-example-tossing-coins-5-pytorch-1.svg",
+      "sha256": "75475bf1c0f21e0cf578818b1fa6ed57b968ffba9a2892ba9ad3c8f8a72d4a25",
+      "width": 307,
+      "height": 212
+    },
+    "probability-probability-a-simple-example-tossing-coins-5-tensorflow-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/probability-probability-a-simple-example-tossing-coins-5-tensorflow-1.svg",
+      "sha256": "58be6e761d3ae5749be3960f782828899ff8ddc88420ee6d2e82a9896cbd00b8",
+      "width": 307,
+      "height": 212
+    },
+    "probability-probability-a-simple-example-tossing-coins-5-jax-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/probability-probability-a-simple-example-tossing-coins-5-jax-1.svg",
+      "sha256": "5a3ddcba053653d6aff9ac617c9bf0bb8b91f50dcb8525fb86f52992d919a415",
+      "width": 307,
+      "height": 212
+    },
+    "probability-probability-a-simple-example-tossing-coins-5-mxnet-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/probability-probability-a-simple-example-tossing-coins-5-mxnet-1.svg",
+      "sha256": "2d1afb98869765293b3591c5f21059e788acc17747825c4906a6e9e8efa2de28",
+      "width": 307,
+      "height": 212
+    },
+    "probability-venn.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/probability-venn.svg",
+      "sha256": "877e145413ba0f891bff6cca33a148af4c4004085a53d375f1160e6839b03c9e",
+      "width": 378,
+      "height": 218
+    },
+    "probability-density.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/probability-density.svg",
+      "sha256": "363a23ecca20583261d2dd5b2ad6869ef1c95d2a355559906f732ee80cc9ec78",
+      "width": 620,
+      "height": 249
+    },
+    "probability-joint-grid.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/probability-joint-grid.svg",
+      "sha256": "5d8a556e2aeea651bb6aeeeaa5d425687c3e81c1ef4157ff61c383b7eb992f94",
+      "width": 336,
+      "height": 334
+    },
+    "probability-covariance.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/probability-covariance.svg",
+      "sha256": "73db13b6a388add9c53be9125d07b2711fb8686e1b4db08ae7abb733958495c2",
+      "width": 609,
+      "height": 208
+    },
+    "probability-probability-a-simple-example-tossing-coins-6-pytorch-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/probability-probability-a-simple-example-tossing-coins-6-pytorch-1.svg",
+      "sha256": "f95a34a24376d23980804a6332115d674c4b08a111f88469edf57295034e122f",
+      "width": 266,
+      "height": 184
+    },
+    "probability-probability-a-simple-example-tossing-coins-6-tensorflow-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/probability-probability-a-simple-example-tossing-coins-6-tensorflow-1.svg",
+      "sha256": "4c7d18da6175b5e4943f796b0a4ad851aaebc1208885296d3594f7b9467be19f",
+      "width": 266,
+      "height": 184
+    },
+    "probability-probability-a-simple-example-tossing-coins-6-jax-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/probability-probability-a-simple-example-tossing-coins-6-jax-1.svg",
+      "sha256": "7d8a23e17e9c9cd04ca6a21cb22b5f92a216e635deda84f04dd2bdac2996ee94",
+      "width": 266,
+      "height": 184
+    },
+    "probability-probability-a-simple-example-tossing-coins-6-mxnet-1.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/outputs/chapter_preliminaries/probability-probability-a-simple-example-tossing-coins-6-mxnet-1.svg",
+      "sha256": "194c44179e277cb65ff33c0da2a146cf2f4a94eb3fbbb187e638ad0c38b77def",
+      "width": 266,
+      "height": 184
+    },
+    "probability-explaining-away.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/probability-explaining-away.svg",
+      "sha256": "6d4e460e2fab0b9734868f4e498832d6e99c34992d11fb6819215fce382e49d7",
+      "width": 602,
+      "height": 218
+    },
+    "probability-natural-frequencies.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/probability-natural-frequencies.svg",
+      "sha256": "bfde63fb678c680f671357cc0da11d903e1b8dba4fe775f00c46809a63c97589",
+      "width": 512,
+      "height": 326
+    },
+    "probability-bayes-update.svg": {
+      "usedUrl": "https://zh.d2l.ai/img/probability-bayes-update.svg",
+      "sha256": "768458694365df0af7e059ecc0e30a548a5065c06be21bded98c084aab0c549a",
+      "width": 464,
+      "height": 193
+    }
+  },
+  "adaptations": [
+    "Use only the published content body. Replace the publisher's global navigation and code-copy controls with site navigation and existing controls.",
+    "Convert the published HTML's sections, code and output, math, figures, links and framework panels into the site's Markdown and supported HTML.",
+    "Resolve links within the imported scope locally and retain links outside the scope at the publisher.",
+    "Retain the upstream rendered notebook outputs and figure bytes. Verify saved HTML prose, code/output blocks, math, framework order and figure count against the imported Markdown.",
+    "Use the shared outline template to group the direct chapter directory by part. The Basics introduction was removed from the public outline and preserved in the private source archive. The opening text of Preliminaries was moved into a separate 1.0 guide."
+  ],
+  "siteRevisions": [
+    {
+      "date": "2026-12-03",
+      "siteFiles": [
+        "_index.md",
+        "01-preliminaries/_index.md",
+        "01-preliminaries/01-data-manipulation.md",
+        "01-preliminaries/02-data-preprocessing.md",
+        "01-preliminaries/03-linear-algebra.md",
+        "01-preliminaries/04-calculus.md",
+        "01-preliminaries/05-automatic-differentiation.md",
+        "01-preliminaries/06-probability-and-statistics.md"
+      ],
+      "change": "Use PyTorch for the framework examples in Preliminaries. Present the shared and PyTorch material directly in Markdown, retaining the existing PyTorch code, outputs, and figures.",
+      "archivedFigureDirectory": "preliminaries-2026-12-02-images/"
+    },
+    {
+      "date": "2026-12-03",
+      "checkedOn": "2026-12-03",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Rewrite the opening around the grayscale minibatch and the effect of one tensor expression. Define normalization for 8-bit pixels and explain the scale of float32 rounding. Qualify the device and automatic differentiation descriptions and link directly to the cited NumPy paper.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/main/generated/torch.div.html",
+          "version": "PyTorch main documentation",
+          "supports": "True division of tensor elements by a scalar."
+        },
+        {
+          "url": "https://docs.pytorch.org/vision/stable/transforms.html#dtype-and-expected-value-range",
+          "version": "TorchVision 0.29 documentation",
+          "supports": "Scaling uint8 images from [0, 255] to float32 values in [0, 1]."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html",
+          "version": "PyTorch 2.15 documentation",
+          "updatedOn": "2026-09-02",
+          "supports": "The finite precision of single-precision floating-point computations."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/main/notes/autograd.html#setting-requires-grad",
+          "version": "PyTorch main documentation",
+          "updatedOn": "2026-11-11",
+          "supports": "Recording operations for gradient computation and calculating gradients by backpropagation."
+        },
+        {
+          "url": "https://escholarship.org/uc/item/5g41c0hp",
+          "version": "Nature version of record",
+          "publishedOn": "2020-09-16",
+          "supports": "The NumPy array programming reference cited in the opening."
+        }
+      ],
+      "roundingCheck": {
+        "method": "Round each quotient x/255 for integral x from 0 to 255 to IEEE 754 binary32 with Math.fround. Measure its error against the exact rational quotient and recover x by multiplying by 255 and rounding to the nearest integer.",
+        "maxAbsoluteError": 2.9685450535194547e-8,
+        "adjacentGrayLevelSpacing": 0.00392156862745098,
+        "recoveredGrayLevels": 256
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "checkedOn": "2026-12-03",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Introduce axes with row and column indices in a pixel grid, then read the shape of the existing grayscale minibatch. Clarify tensor order, scalar shape and element count. Put the shape query before the element count query and retain the published PyTorch output. Expand the imported rank ladder caption and add an overflow hint.",
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-axes.svg",
+          "origin": "Original illustration for this section using a schematic 3-by-4 pixel grid.",
+          "width": 520,
+          "height": 260
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_preliminaries/ndarray.html",
+          "version": "Chinese online second edition 2026.12.02",
+          "supports": "Published grayscale minibatch example, PyTorch snippets and outputs, and rank ladder."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.arange.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Default start and step, exclusive upper bound, and dtype and device arguments."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.set_default_device.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The initial default device is CPU and can be overridden."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.ndim.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The ndim property aliases the tensor dimension count."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/size.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Torch.Size is a tuple subclass and represents dimension lengths. Its element count agrees with the tensor's numel."
+        }
+      ],
+      "verification": {
+        "examples": "Parsed the three Python snippets and matched their output against the published example. The local Python environment used for the check has no PyTorch runtime.",
+        "diagram": "Checked the diagram's grid, index labels and two destinations against the prose. Verified the dark note preview at widths of 1280 and 390 CSS pixels. Calculated contrast for the two palettes.",
+        "links": "The deep-learning note link check resolved every public note link and rendered fragment."
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "checkedOn": "2026-12-05",
+      "siteFiles": [
+        "01-preliminaries/00-introduction.md"
+      ],
+      "change": "Rewrite the chapter introduction using the site owner's draft and the existing chapter material from edition 2026.12.02. Give each of the six sections a specific learning task. Retain the PyTorch reading guidance and mathematics appendix references."
+    },
+    {
+      "date": "2026-12-05",
+      "checkedOn": "2026-12-05",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Use the site owner's approved wording for the opening of Data Manipulation. State the purpose of the tensor expression first, then use the existing grayscale minibatch to connect the pixel range, elementwise division, and the result of normalization."
+    },
+    {
+      "date": "2026-12-05",
+      "checkedOn": "2026-12-05",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Rewrite the tensor creation section around the shape, data type, and initial values of the existing grayscale minibatch. Combine the shape query outputs, use the existing seeded samples to explain the sequence, and explain the two uses of 256 in the pixel example.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.arange.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Integer range, endpoint, and default dtype for torch.arange."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.randn.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The requested output shape and standard normal distribution for torch.randn."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.randint.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Inclusive lower bound, exclusive upper bound, shape, and dtype for random integer tensors."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Repeatability of a random operation after resetting the same seed in the same environment."
+        }
+      ],
+      "verification": {
+        "examples": "Parsed the five Python snippets and checked the output shapes, byte calculations, and sampling bounds. The seeded samples come from the existing PyTorch example, with the sampling sequence before images preserved.",
+        "site": "Checked public note links and the section route in a browser at 1280 CSS pixels in light mode and 390 CSS pixels in the site's dark mode. Both diagrams loaded and stayed within the reading page."
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "checkedOn": "2026-12-05",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Redraw the tensor creation figures with the site textbook palette in both themes. Keep the two axis steps aligned with their cells and arrange the four tensor ranks in two rows with shapes and element counts. Update the figure sizes and captions for the reading layout.",
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-axes.svg",
+          "origin": "Redrawn from the site's 3-by-4 pixel grid with the original index example.",
+          "width": 460,
+          "height": 236
+        },
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-rank-ladder.svg",
+          "origin": "Redrawn from the archived D2L rank ladder for the Chinese online second edition 2026.12.02, with the original shapes and element counts.",
+          "width": 460,
+          "height": 292
+        }
+      ],
+      "verification": {
+        "figures": "Checked pixel indices, tensor shapes and element counts, SVG dimensions, site palette tokens, and the upstream archive checksum. The final rank titles and counts have at least 12.1 CSS pixels of clearance in a 320 CSS pixel viewport in both palettes.",
+        "site": "Checked public note links and viewed both figures on the note route at 1280 and 320 CSS pixels in both site themes with the opposite system color preference. Both figures fit their reading frames."
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Use the default pretrained TorchVision ResNet-50 inference transforms to show how spatial size and pixel values are prepared before constructing an RGB batch.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/vision/0.29/models/generated/torchvision.models.resnet50.html",
+          "version": "TorchVision 0.29 documentation",
+          "supports": "The inference transforms for the default weights resize and center crop to 224 by 224, then rescale and normalize the three channels."
+        },
+        {
+          "url": "https://docs.pytorch.org/vision/0.29/transforms.html",
+          "version": "TorchVision 0.29 documentation",
+          "supports": "The axis convention for a single tensor image and for a batch of tensor images."
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Connect image and label dtypes to real classification pipelines and explain how to select and compare training precisions.",
+      "sources": [
+        {
+          "url": "https://pytorch.org/blog/how-to-train-state-of-the-art-models-using-torchvision-latest-primitives/#the-training-recipe",
+          "version": "TorchVision ResNet-50 IMAGENET1K_V2 training recipe, published 2021-11-18 and updated with repeated augmentation",
+          "supports": "The published ResNet-50 V2 training command leaves the optional AMP flag unset."
+        },
+        {
+          "url": "https://github.com/pytorch/vision/blob/v0.13.0/references/classification/presets.py",
+          "version": "TorchVision v0.13.0 source",
+          "supports": "The classification training preset converts images to torch.float before channel normalization."
+        },
+        {
+          "url": "https://github.com/pytorch/vision/blob/v0.13.0/references/classification/train.py",
+          "version": "TorchVision v0.13.0 source",
+          "supports": "AMP is opt-in. The --amp flag enables the gradient scaler and CUDA autocast in the training loop."
+        },
+        {
+          "url": "https://github.com/pytorch/vision/blob/v0.29.0/references/classification/README.md#vit_b_16",
+          "version": "TorchVision v0.29.0 classification reference",
+          "supports": "The published ViT-B/16 training command includes --amp."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Cross-entropy targets supplied as class indices must be torch.long, which is torch.int64."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/amp.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "CUDA autocast selects per-operation dtypes, with convolution eligible for lower precision and cross-entropy for float32. Float16 AMP normally uses gradient scaling to limit underflow."
+        },
+        {
+          "url": "https://docs.pytorch.org/tutorials/recipes/recipes/amp_recipe.html",
+          "version": "PyTorch 2.15.0+cu132 tutorials",
+          "supports": "A plain-precision comparison run and an AMP run can be timed and compared by peak allocated GPU memory."
+        },
+        {
+          "url": "https://zh.d2l.ai/chapter_builders-guide/numerics.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 5.5",
+          "supports": "Float16 and bfloat16 are both 16-bit formats. Bfloat16 has more exponent bits and fewer significand bits."
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "State the float16 and bfloat16 trade-off and show how bfloat16 inputs can be combined with float32 accumulation and weight updates.",
+      "sources": [
+        {
+          "url": "https://cloud.google.com/blog/products/ai-machine-learning/bfloat16-the-secret-to-high-performance-on-cloud-tpus",
+          "version": "Google Cloud Blog, published 2019-08-23",
+          "supports": "On Cloud TPUs, matrix multiplication uses bfloat16 inputs and float32 accumulation. The format comparison gives the exponent and significand field widths."
+        },
+        {
+          "url": "https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/introduction/introduction.html",
+          "version": "NVIDIA Transformer Engine 2.21.0 documentation",
+          "supports": "A mixed-precision training recipe can use bfloat16 for computation while applying weight updates to the float32 master copy."
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Explain why tensor initial values depend on their use, and connect random tensor creation to the theory and practice of weight initialization.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 4.4",
+          "supports": "Symmetric hidden units can receive identical updates. Random initialization breaks this symmetry, and layer-dependent scales help control activation and gradient magnitudes."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/nn.init.html#torch.nn.init.kaiming_normal_",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Kaiming normal initialization samples from a zero-mean normal distribution with a standard deviation determined by the layer's connection count and nonlinearity."
+        },
+        {
+          "url": "https://github.com/pytorch/vision/blob/v0.29.0/torchvision/models/resnet.py#L196-L201",
+          "version": "TorchVision v0.29.0 source",
+          "supports": "The default ResNet-50 constructor uses Kaiming normal with fan_out and relu for convolution weights, and starts BatchNorm scales at one and biases at zero."
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Introduce ResNet-50 at its first use in the tensor shape example.",
+      "sources": [
+        {
+          "url": "https://arxiv.org/abs/1512.03385",
+          "version": "He et al., arXiv:1512.03385, 2015; CVPR 2016",
+          "supports": "Table 1 describes the 50-layer residual convolutional network used for ImageNet classification."
+        },
+        {
+          "url": "https://docs.pytorch.org/vision/0.29/models/generated/torchvision.models.resnet50.html",
+          "version": "TorchVision 0.29 documentation",
+          "supports": "The default ImageNet weights have a documented inference transform that produces three-channel 224-by-224 inputs."
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Explain reshaping by tracking an element, preserve the batch axis when flattening images, and show how singleton axes and permutations affect the layout. Qualify storage sharing in the later write example and use the same terms in the summary.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.reshape.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Reshape retains the input data and element count, infers at most one dimension from -1, and can return a view or copy depending on the layout."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/tensor_view.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Tensor views can change the shape or layout while sharing storage. Unsqueeze, squeeze, permute, and transpose are view operations. Reshape can require a copy."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.permute.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Permute takes the source dimension indices in the desired output order."
+        }
+      ],
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-reshape.svg",
+          "origin": "Redrawn from the archived picture for Dive into Deep Learning Chinese online second edition 2026.12.02. The original vector and matrix values are retained, with the value 6 marked in both layouts.",
+          "width": 460,
+          "height": 248
+        }
+      ],
+      "verification": {
+        "examples": "On Windows with Python 3.13.14 and PyTorch 2.15.0+cpu, ran all five code examples and matched their output. Also checked index 6, storage sharing and a layout that needs a copy, singleton axes, and output shape for a 100-image batch.",
+        "figures": "Verified the original SHA-256, both sets of values, highlighted index, and declared dimensions. Inspected the actual note at 1280 and 320 CSS pixels in both site themes with the opposite system preference. The figure fits at both widths.",
+        "site": "Public deep-learning note links and the rendered section passed."
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Show why an actual model flattens its pooled features before the classifier.",
+      "sources": [
+        {
+          "url": "https://github.com/pytorch/vision/blob/v0.29.0/torchvision/models/resnet.py#L261-L265",
+          "version": "TorchVision v0.29.0 source",
+          "supports": "ResNet-50 has 2048 channels in the last convolutional stage. Its forward pass pools to 1 by 1 per channel, flattens from axis 1, and feeds the classifier."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.flatten.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Flatten combines the selected axes and preserves element order. Starting at axis 1 leaves the batch axis intact."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "A linear layer reads in_features along the last input axis and preserves the preceding axes."
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Make the per-channel pooling and per-image flattening steps visible with a two-channel numerical example before returning to ResNet-50.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.AdaptiveAvgPool2d.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Adaptive average pooling keeps the input channel count and produces the requested output height and width."
+        },
+        {
+          "url": "https://github.com/pytorch/vision/blob/v0.29.0/torchvision/models/resnet.py#L261-L265",
+          "version": "TorchVision v0.29.0 source",
+          "supports": "ResNet pools its feature maps to one value per channel, flattens from axis 1, and passes the result to the classifier."
+        }
+      ],
+      "verification": {
+        "example": "Calculated the means of the two illustrative grids separately and checked that their values 4 and 5 become the single feature row [4, 5]."
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Link the flattening example to the later explanations of output channels and ResNet-50 stage widths.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_convolutional-neural-networks/channels.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 6.4.2",
+          "supports": "Explains how multiple convolution kernels produce multiple output feature maps."
+        },
+        {
+          "url": "https://zh.d2l.ai/chapter_convolutional-modern/resnet.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 7.4.7, exercise 4",
+          "supports": "Describes the ResNet-50 bottleneck exercise and gives the four output widths, ending at 2048."
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Start with the classifier's input layout, use the pooled values directly, and trace a feature from its channel, row, and column to its position in the flattened row.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.flatten.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Flatten preserves element order and combines the dimensions between start_dim and end_dim. Starting at axis 1 keeps the image axis intact."
+        },
+        {
+          "url": "https://github.com/pytorch/vision/blob/v0.29.0/torchvision/models/resnet.py#L261-L265",
+          "version": "TorchVision v0.29.0 source",
+          "supports": "The ResNet forward pass applies average pooling, flattens from axis 1, and sends each feature row to the linear classifier."
+        }
+      ],
+      "verification": {
+        "example": "Checked the index mapping for a one-image, two-channel pooled tensor. The value at [0, 1, 0, 0] remains at [0, 1] after flattening, and the shapes [N, C, 1, 1] and [N, C] have the same element count."
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Compare integer indexing and slicing on the same row. Explain the image coordinates and the output shapes of paired indices, a Boolean mask, and where. Trace the conditions for 3 and 8, then show every Boolean result beside its source matrix. Redraw both figures for the site's light and dark themes and narrow reading widths.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/tensor_view.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Documents basic and advanced PyTorch indexing and refers to NumPy's indexing behavior."
+        },
+        {
+          "url": "https://numpy.org/doc/stable/user/basics.indexing.html",
+          "version": "NumPy 2.5 manual",
+          "supports": "Explains integer and slice axes, selection by pairs of indices, and the effect of mask dimensions on the result."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.where.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Explains value selection by condition and the result shape from broadcasting the three inputs."
+        }
+      ],
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-index-read.svg",
+          "origin": "Redrawn from the archived Dive into Deep Learning figure. Both branches select the final row and show their actual vector and matrix results.",
+          "width": 460,
+          "height": 260
+        },
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-gather-mask.svg",
+          "origin": "Redrawn from the archived Dive into Deep Learning figure with the same data. Both operations using the Boolean mask branch from one highlighted matrix.",
+          "width": 460,
+          "height": 482
+        }
+      ],
+      "verification": {
+        "examples": "On Windows with Python 3.13.14 and PyTorch 2.15.0+cpu, ran all five examples with the float32 matrix and uint8 image batch and matched their output. Also checked the two shapes for the last row, repeated row coordinates, a row mask, broadcasting with where, and the center coordinate of the image. For the follow-up explanation, checked all 12 displayed Boolean values against their coordinates and matched the five selected values.",
+        "figures": "Checked the original SHA-256 values, redrawn values and selections, and SVG dimensions against the Markdown. Reviewed the note in Edge at 1280 and 320 CSS pixels in both site themes with the opposite system preference. Both figures fit within their frames.",
+        "site": "Public deep-learning note link and Markdown rendering checks passed."
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Explain indexed assignment by tracing the value at X[1, 2] and x[6] through the point and slice assignments. Display both scalar reads after the first assignment. Use unnumbered titles for the three sibling headings and provide aliases for the numbered fragments.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_preliminaries/ndarray.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 1.1.2.3",
+          "supports": "Provides the PyTorch single-position and slice assignment examples."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/tensor_view.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Explains shared storage for views and in-place assignment through indexing."
+        }
+      ],
+      "verification": {
+        "examples": "On Windows with Python 3.13.14 and PyTorch 2.15.0+cpu, ran both examples in order from the float32 vector and its reshaped matrix. Both indices read 17 after the first assignment. The slice contains eight elements and both indices read 12 after the second assignment.",
+        "site": "The public deep-learning link check passed. Checked the three unnumbered headings and both anchor forms for each heading."
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "checkedOn": "2026-12-07",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Trace a value through elementwise operations and distinguish reduction. Explain the random pixel output and default floating-point type. Separate shape alignment from the broadcast result and demonstrate the mismatched squared error with the original sample values. Trace a value through cat and stack. Set four unnumbered headings with link aliases and redraw the two broadcasting figures.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_preliminaries/ndarray.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 1.1.3",
+          "supports": "Provides the original operation examples, figures and sample values."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.div.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "True division of integers uses the default scalar type."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/notes/broadcasting.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Broadcasting aligns trailing dimensions and can expand inputs without copying their data."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.MSELoss.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Mean squared error averages squared differences."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.cat.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The dim argument selects an existing axis for concatenation."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.stack.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The dim argument selects the position of a new axis."
+        }
+      ],
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-broadcasting.svg",
+          "origin": "Redrawn from the archived figure. The result highlights how the input values 2 and 1 are reused at the lower-right position.",
+          "width": 460,
+          "height": 426
+        },
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-broadcast-bug.svg",
+          "origin": "Redrawn from the archived figure. The two arrangements use the same inputs and mark the three differences for matching samples.",
+          "width": 460,
+          "height": 376
+        }
+      ],
+      "verification": {
+        "examples": "On Windows with Python 3.13.14 and PyTorch 2.15.0+cpu, replayed 18 preceding blocks in order and matched all 12 displayed outputs. Checked the default floating-point type, the effect of the preceding random draws, image subtraction and offset shapes, a zero-length axis, both squared-error results, and the indexed cat and stack outputs.",
+        "figures": "Checked the archived SHA-256 values, each cell and its marking, and the declared dimensions. Inspected both figures in Edge at 1280 and 320 CSS pixels in both site themes with the opposite system preference. The figures fit their frames in all four cases.",
+        "site": "The public deep-learning link check passed. Verified the four unnumbered headings and their five legacy anchor IDs."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Show the two complete matrices in the dim=0 stack output. For dim=2, trace the two input values at one row and column. Compare the position of Y[0, 0] with its position after cat.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.stack.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Stack requires inputs with the same shape, and dim specifies the position of the new axis."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.cat.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Cat joins the inputs along the specified existing axis."
+        }
+      ],
+      "verification": {
+        "examples": "On Windows with Python 3.13.14 and PyTorch 2.15.0+cpu, ran the three concatenation and stacking examples and matched their displayed outputs. Checked both shapes, the two complete layers, the per-position value pair, and the position of Y[0, 0] after cat and stack.",
+        "site": "Checked the Markdown code and output blocks, including the blank line separating the matrix layers."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Add figure 1.1.7 directly before the stacking examples. Follow the top-left values through the two matrix layers with dim=0 and the paired cell with dim=2.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.stack.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The dim argument specifies the position of the added axis."
+        }
+      ],
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-stack-axes.svg",
+          "origin": "Original diagram drawn from the X and Y matrices in the note.",
+          "width": 460,
+          "height": 442
+        }
+      ],
+      "verification": {
+        "figures": "Checked both matrices, all twelve pairs, the highlighted coordinates, the pixel dimensions and the alternative text against the note. Inspected the actual reading page in Edge at 1280 and 320 CSS pixels in both site themes with the opposite system preference.",
+        "site": "The public deep-learning link check passed with the new figure anchor."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Trace one matrix entry through rebinding, slice assignment, in-place addition and NumPy sharing. Explain the temporary sum in slice assignment and the single-element condition for scalar conversion. Use unnumbered headings, retain the previous anchors and convert the API tip to a site callout.",
+      "sources": [
+        {
+          "url": "https://docs.python.org/3.13/library/functions.html#id",
+          "version": "Python 3.13 documentation",
+          "supports": "id reports Python object identity."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.data_ptr.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Tensor.data_ptr returns the address of the first element."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/tensor_view.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Indexing assignment writes in place."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.numpy.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Default NumPy conversion has CPU, gradient, dtype and layout requirements and shares storage when applicable."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.from_numpy.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The returned tensor shares memory with the NumPy array."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.item.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "item returns a Python number from a tensor with one element."
+        },
+        {
+          "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/aten/src/ATen/native/cuda/CUDAScalar.cu#L61-L64",
+          "version": "PyTorch v2.15.0 source",
+          "supports": "CUDA scalar extraction copies the value to host memory and synchronizes the current CUDA stream."
+        }
+      ],
+      "verification": {
+        "examples": "On Windows with Python 3.13.14, PyTorch 2.15.0+cpu and NumPy 2.5.0, replayed 31 preceding code blocks and matched all six displayed outputs. Checked object identity, storage addresses, shared NumPy data, copy independence and single-element tensors of shapes (), (1,) and (1, 1). The CPU profiler reported 48 bytes allocated by aten::add for the slice assignment's right-hand result while Z kept its destination address. CUDA behavior was checked against the implementation and the performance guide.",
+        "site": "The public deep-learning link check passed. Checked the three unnumbered headings, previous anchors, all six code and output pairs, and the TIP callout using the site's Markdown pipeline."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Rewrite the Data Manipulation recap around storing the grayscale batch, locating and pairing values, and tracing where results are written. Align the descriptions of masked indexing, where, broadcasting, concatenation, stacking and temporary storage with the worked examples. Keep both summary anchors under an unnumbered heading.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.div.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "True division promotes integer inputs to the default floating-point type."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.where.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The three-argument form selects values at corresponding positions and returns the broadcasted shape."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/notes/broadcasting.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Compatible inputs are aligned at the right and values along length-one axes can be reused without copying them."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.cat.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Cat joins tensors along an existing dimension."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.stack.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Stack adds a dimension, whose index selects the input tensor."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.numpy.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "Under the conditions used in the example, the NumPy array and its tensor share storage."
+        }
+      ],
+      "verification": {
+        "examples": "Compared the recap with the preceding worked examples and their recorded PyTorch 2.15.0 CPU results. Recomputed the grayscale batch size as 256 times 1 times 28 times 28, or 200,704 values. Reused the preceding CPU check of the slice assignment's temporary result and retained destination.",
+        "site": "Verified the unnumbered heading, both existing anchors and four separate paragraphs in the site's Markdown pipeline. The public deep-learning link check passed in an isolated copy with the deployment Node.js and pnpm versions."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Open with the feature and target columns, their row alignment, and the purpose of the house-price example. Use the ten records to show why the example fills missing room counts, one-hot encodes the roof states, and scales the numeric features. Group the imports and redraw figure 1.2.1 to trace the two paths through NumPy arrays to PyTorch tensors.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_preliminaries/pandas.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 1.2",
+          "supports": "Original ten-house example, preprocessing sequence, code, and pipeline figure."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_numpy.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "DataFrame.to_numpy returns a NumPy array with the requested dtype."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.Series.to_numpy.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "The target Series also converts to a NumPy array and accepts a dtype."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.tensor.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "torch.tensor constructs a tensor from a NumPy array."
+        }
+      ],
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/pandas-pipeline.svg",
+          "origin": "Redrawn from the archived 2026.12.02 D2L pipeline figure. Separates the feature and price columns and shows the NumPy intermediate step from the original example code.",
+          "width": 780,
+          "height": 236
+        }
+      ],
+      "verification": {
+        "examples": "Replayed all 12 Python blocks through tensor conversion in a temporary directory on Windows with Python 3.13.14, pandas 3.1.2, NumPy 2.5.5, and PyTorch 2.15.0+cpu. Verified the overlapping missing fields, four complete rows, the same-roof comparison, one-hot rows, and aligned float32 tensors with shapes (10, 5) and (10,).",
+        "figures": "Inspected the actual reading page in Edge at 1728 and 320 CSS pixels with each site theme paired with the opposite system preference. Checked labels, connections, caption, the narrow-screen overflow hint, and keyboard scrolling in both themes.",
+        "site": "The Markdown and public deep-learning link checks passed with Node.js 22.23.5 and pnpm 10.34.9. Followed the existing figure anchor on the reading page."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Remove the five exercises at the end of Data Manipulation. Use the site's unnumbered reference heading and single-link list for the published NumPy paper. Route the author-year citation to the existing reference anchor.",
+      "sources": [
+        {
+          "url": "https://www.nature.com/articles/s41586-020-2649-2",
+          "version": "Nature 585(7825), 357–362, 2020",
+          "supports": "Harris, Millman, van der Walt et al. authored Array programming with NumPy, DOI 10.1038/s41586-020-2649-2."
+        },
+        {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32939066/",
+          "version": "PubMed record for the 2020 publication",
+          "supports": "Confirms the title, authors, DOI and publication details."
+        }
+      ],
+      "verification": {
+        "site": "Verified removal of the exercise block and rendering of the unnumbered reference heading and one-item link list. The public deep-learning link check passed with the in-text citation resolving to the retained reference anchor."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/00-introduction.md"
+      ],
+      "change": "Rework the preliminaries reading guide using the chapter's existing grayscale clothing example to connect tensor operations, category scores, parameter updates and evaluation. Introduce data preprocessing with the house sale table used in the linked section. Remove the paragraph linking to the three mathematics appendices.",
+      "verification": {
+        "content": "Compared the rewritten guide with the six current chapter notes from edition 2026.12.02. Checked grayscale normalization, the house inputs and sale price, the separate per-class weights, the role of loss and gradients, automatic differentiation and the sampling interpretation of standard error.",
+        "site": "Verified the rendered paragraph boundaries, all seven section anchors, six chapter entry links and the estimation-error link. The public deep-learning link check passed in an isolated copy with the deployment versions."
+      }
+    }
+  ]
+}

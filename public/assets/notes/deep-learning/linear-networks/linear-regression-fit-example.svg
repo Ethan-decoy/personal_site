@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" width="420" height="254" role="img" aria-labelledby="linreg-fit-title linreg-fit-desc">
+  <title id="linreg-fit-title">同一套房的预测价和成交价</title>
+  <desc id="linreg-fit-desc">房龄固定为八年。面积为四十平方米时，预测四十八万元，实际成交五十万元。预测减去实际等于负二万元。</desc>
+  <style>
+svg {
+  --paper: #ffffff; --panel: #f4f8fa; --ink: #243b49; --muted: #526b78;
+  --line: #66818e; --grid: #dbe4e5; --model: #137e77; --model-face: #edf7f5;
+  --observed: #995c2e; --spread: #245d8d; --shift: #785799;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  svg {
+    --paper: #152129; --panel: #192a34; --ink: #d3dfe5; --muted: #a9bec8;
+    --line: #98aeb9; --grid: #324650; --model: #7cc6b8; --model-face: #203e39;
+    --observed: #f2b483; --spread: #8bbbec; --shift: #d1a6ef;
+  }
+}
+text { fill: var(--ink); font-size: 16px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axes { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.tick { fill: var(--muted); font-size: 15px; }
+.axis-title { font-weight: 650; }
+.model-label { fill: var(--model); font-weight: 650; }
+.observed-label { fill: var(--observed); font-weight: 650; }
+.model-label, .observed-label {
+  paint-order: stroke; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round;
+}
+  </style>
+  <rect width="420" height="254" fill="var(--paper)"/>
+  <text class="axis-title" x="16" y="21">房价（万元）</text>
+  <path class="grid" d="M56 36V194"/>
+  <text class="tick" x="56" y="215" text-anchor="middle">36</text>
+  <path class="grid" d="M168.667 36V194"/>
+  <text class="tick" x="168.667" y="215" text-anchor="middle" style="font-weight:700;fill:var(--ink)">40</text>
+  <path class="grid" d="M281.333 36V194"/>
+  <text class="tick" x="281.333" y="215" text-anchor="middle">44</text>
+  <path class="grid" d="M394 36V194"/>
+  <text class="tick" x="394" y="215" text-anchor="middle">48</text>
+  <path class="grid" d="M56 194H394"/>
+  <text class="tick" x="46" y="199" text-anchor="end">44</text>
+  <path class="grid" d="M56 141.333H394"/>
+  <text class="tick" x="46" y="146.333" text-anchor="end">48</text>
+  <path class="grid" d="M56 88.667H394"/>
+  <text class="tick" x="46" y="93.667" text-anchor="end">52</text>
+  <path class="grid" d="M56 36H394"/>
+  <text class="tick" x="46" y="41" text-anchor="end">56</text>
+  <path class="axes" d="M56 36V194H394"/>
+  <path id="prediction-line" d="M56 194L394 36" fill="none" stroke="var(--model)" stroke-width="2.6"/>
+  <path d="M168.667 141.333V194" fill="none" stroke="var(--line)" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path id="residual" d="M168.667 115V141.333" fill="none" stroke="var(--observed)" stroke-width="3"/>
+  <circle id="observed" cx="168.667" cy="115" r="5" fill="var(--observed)" stroke="var(--paper)" stroke-width="1.4"/>
+  <circle id="predicted" cx="168.667" cy="141.333" r="4.7" fill="var(--paper)" stroke="var(--model)" stroke-width="2.3"/>
+  <text class="observed-label" x="184.667" y="109">实际 50</text>
+  <text class="model-label" x="182.667" y="163.333">预测 48</text>
+  <text class="observed-label" x="156.667" y="133.166" text-anchor="end">残差 −2</text>
+  <text class="model-label" x="390" y="64" text-anchor="end">预测线</text>
+  <text class="axis-title" x="394" y="241" text-anchor="end">面积（平方米）</text>
+</svg>

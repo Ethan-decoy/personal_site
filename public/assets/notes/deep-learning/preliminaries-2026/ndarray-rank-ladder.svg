@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="292" viewBox="0 0 460 292" role="img" aria-labelledby="title description">
+  <title id="title">零阶到三阶张量的形状</title>
+  <desc id="description">标量、向量、矩阵、三阶张量依次占一个格、一行、一个网格和前后两层网格，分别有 1、4、12 和 24 个元素。三阶张量只标出前层的数值。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --secondary: #637a85;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --divider: #dbe4e5;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --secondary: #9aafb9;
+        --object: #192a34;
+        --border: #5a717e;
+        --divider: #324650;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text { fill: var(--ink); }
+    .name { font-size: 22px; font-weight: 600; }
+    .count { font-size: 19px; fill: var(--secondary); text-anchor: end; }
+    .shape-label { font-size: 20px; }
+    .shape-value, .value { font: 20px Consolas, Menlo, monospace; }
+    .value { text-anchor: middle; dominant-baseline: central; }
+    .divider { fill: none; stroke: var(--divider); stroke-width: 1.5; }
+    .outline {
+      fill: var(--plane-fill, var(--object));
+      stroke: var(--plane-border, var(--border));
+      stroke-width: 1.5;
+      stroke-dasharray: var(--plane-dashes, none);
+    }
+    .grid { fill: none; stroke: var(--border); stroke-width: 1.25; }
+    .rear-layer {
+      --plane-fill: var(--accent-surface);
+      --plane-border: var(--accent);
+      --plane-dashes: 5 4;
+    }
+  </style>
+  <defs>
+    <g id="vector">
+      <rect width="136" height="28" rx="3" class="outline"/>
+      <path d="M34 0v28m34-28v28m34-28v28" class="grid"/>
+    </g>
+    <g id="matrix">
+      <rect width="136" height="84" rx="3" class="outline"/>
+      <path d="M34 0v84m34-84v84m34-84v84M0 28h136M0 56h136" class="grid"/>
+    </g>
+    <g id="matrix-values" class="value">
+      <text x="17" y="14">0</text>
+      <text x="51" y="14">1</text>
+      <text x="85" y="14">2</text>
+      <text x="119" y="14">3</text>
+      <text x="17" y="42">4</text>
+      <text x="51" y="42">5</text>
+      <text x="85" y="42">6</text>
+      <text x="119" y="42">7</text>
+      <text x="17" y="70">8</text>
+      <text x="51" y="70">9</text>
+      <text x="85" y="70">10</text>
+      <text x="119" y="70">11</text>
+    </g>
+  </defs>
+
+  <path d="M16 112H444M230 12V281" class="divider"/>
+
+  <g id="scalar" transform="translate(18 0)">
+    <text x="0" y="27" class="name">零阶标量</text>
+    <text x="194" y="27" class="count">1 个元素</text>
+    <text x="0" y="54" class="shape-label">形状<tspan x="47" class="shape-value">()</tspan></text>
+    <rect x="0" y="70" width="34" height="28" rx="3" class="outline"/>
+    <text x="17" y="84" class="value">0</text>
+  </g>
+
+  <g id="rank-one" transform="translate(248 0)">
+    <text x="0" y="27" class="name">一阶向量</text>
+    <text x="194" y="27" class="count">4 个元素</text>
+    <text x="0" y="54" class="shape-label">形状<tspan x="47" class="shape-value">(4,)</tspan></text>
+    <use href="#vector" y="70"/>
+    <g class="value">
+      <text x="17" y="84">0</text>
+      <text x="51" y="84">1</text>
+      <text x="85" y="84">2</text>
+      <text x="119" y="84">3</text>
+    </g>
+  </g>
+
+  <g id="rank-two" transform="translate(18 116)">
+    <text x="0" y="27" class="name">二阶矩阵</text>
+    <text x="194" y="27" class="count">12 个元素</text>
+    <text x="0" y="54" class="shape-label">形状<tspan x="47" class="shape-value">(3, 4)</tspan></text>
+    <use href="#matrix" y="76"/>
+    <use href="#matrix-values" y="76"/>
+  </g>
+
+  <g id="rank-three" transform="translate(248 116)">
+    <text x="0" y="27" class="name">三阶张量</text>
+    <text x="194" y="27" class="count">24 个元素</text>
+    <text x="0" y="54" class="shape-label">形状<tspan x="47" class="shape-value">(2, 3, 4)</tspan></text>
+    <use href="#matrix" x="22" y="63" class="rear-layer"/>
+    <use href="#matrix" y="76"/>
+    <use href="#matrix-values" y="76"/>
+  </g>
+</svg>

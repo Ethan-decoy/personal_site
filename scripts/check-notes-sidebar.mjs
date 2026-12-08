@@ -64,6 +64,7 @@ try {
 		{ default: NotesHome, NotesSearch },
 		{ I18nProvider },
 		{ NavBar },
+		{ getActiveSectionAnchor },
 	] = await Promise.all([
 		vite.ssrLoadModule("/src/pages/notes.tsx"),
 		vite.ssrLoadModule("/src/themes.ts"),
@@ -71,6 +72,7 @@ try {
 		vite.ssrLoadModule("/src/pages/notes-home.tsx"),
 		vite.ssrLoadModule("/src/i18n/index.tsx"),
 		vite.ssrLoadModule("/src/components.tsx"),
+		vite.ssrLoadModule("/src/pages/notes-section-tools.tsx"),
 	]);
 	const tree = notes.getSidebarTree();
 	await checkBookOutlines(vite, notes);
@@ -480,6 +482,11 @@ try {
 	const outlineLayout = readerLayouts.find(([, , rules]) =>
 		rules.includes(".notes-section-trigger"),
 	);
+	const sectionHeadings = [
+		["definition", -180],
+		["decision", 315],
+		["models", 760],
+	].map(([id, top]) => ({ id, getBoundingClientRect: () => ({ top }) }));
 
 	const checks = [
 		{
@@ -656,6 +663,14 @@ try {
 				tree.every((root) =>
 					root === scopedCatalogBook || !scopedCatalogHtml.includes(`>${renderToStaticMarkup(root.title)}<`),
 				),
+		},
+		{
+			name: "the section outline follows a visible subsection in the upper third",
+			pass:
+				getActiveSectionAnchor(sectionHeadings, {
+					viewportHeight: 990,
+					readingLine: 173,
+				}) === "decision",
 		},
 		{
 			name: "the reading layout reserves columns for its catalog and outline",

@@ -18,6 +18,19 @@ export type SectionScroll = {
 	scrollY: number;
 };
 
+export function getActiveSectionAnchor(
+	titles: readonly Pick<HTMLHeadingElement, "id" | "getBoundingClientRect">[],
+	{ viewportHeight, readingLine }: { viewportHeight: number; readingLine: number },
+): string {
+	const outlineLine = Math.max(viewportHeight / 3, readingLine);
+	let anchor = "";
+	for (const title of titles) {
+		if (title.getBoundingClientRect().top > outlineLine + 2) break;
+		anchor = title.id;
+	}
+	return anchor;
+}
+
 export default function NotesSectionTools({
 	location,
 	requestedAnchor,
@@ -93,12 +106,10 @@ export default function NotesSectionTools({
 			const tailProgress = maxScroll > tailStart
 				? Math.max(0, Math.min((scroll - tailStart) / (maxScroll - tailStart), 1))
 				: 0;
-			const outlineLine = readingLine + readableHeight * tailProgress;
-			let anchor = "";
-			for (const title of titles) {
-				if (title.getBoundingClientRect().top > outlineLine + 2) break;
-				anchor = title.id;
-			}
+			const anchor = getActiveSectionAnchor(titles, {
+				viewportHeight: viewport,
+				readingLine: readingLine + readableHeight * tailProgress,
+			});
 			setPosition((previous) =>
 				previous.anchor === anchor && previous.progress === progress
 					? previous

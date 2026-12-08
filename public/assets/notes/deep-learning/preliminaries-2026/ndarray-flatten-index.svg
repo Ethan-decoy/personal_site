@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="416" viewBox="0 0 460 416" role="img" aria-labelledby="title description">
+  <title id="title">通道、行和列怎样合成特征索引</title>
+  <desc id="description">第 0 张图有两个 2×2 的通道。通道 1、行 1、列 1 的值是 23。展平后，通道 0 的 4 个值排在前面，再接上通道 1 的 4 个值。这个 23 排在第 0 行的索引 7 处。</desc>
+  <style>
+    svg {
+      --ink: #243b49;
+      --object: #ffffff;
+      --border: #98a7ae;
+      --connector: #3f5360;
+      --accent: #137e77;
+      --accent-surface: #edf7f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #d3dfe5;
+        --object: #192a34;
+        --border: #5a717e;
+        --connector: #a2b6c1;
+        --accent: #7cc6b8;
+        --accent-surface: #203e39;
+      }
+    }
+    text {
+      fill: var(--ink);
+      font: 22px Consolas, Menlo, monospace;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .label { font: 21px "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+    .axis { font: 17px "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+    .index, .operation, .coordinate { font-size: 19px; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    .shape, .selected-value, .coordinate { font-weight: 700; }
+    .cell { fill: var(--object); stroke: var(--border); stroke-width: 1.5; }
+    .selected-cell { fill: var(--accent-surface); stroke: var(--accent); stroke-width: 2.5; }
+    .arrow { fill: none; stroke: var(--connector); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <rect id="grid-cell" width="44" height="34" rx="4"/>
+    <rect id="row-cell" width="40" height="33" rx="4"/>
+  </defs>
+
+  <text x="23" y="25" class="label start">第 0 张图</text>
+  <text x="437" y="25" class="shape end">(1, 2, 2, 2)</text>
+  <text x="131" y="65" class="label">通道 0</text>
+  <text x="335" y="65" class="label">通道 1</text>
+
+  <g id="channel-0" transform="translate(83 115)">
+    <text x="22" y="-17" class="axis">列 0</text>
+    <text x="74" y="-17" class="axis">列 1</text>
+    <text x="-27" y="17" class="axis">行 0</text>
+    <text x="-27" y="57" class="axis">行 1</text>
+    <use href="#grid-cell" class="cell"/>
+    <use href="#grid-cell" x="52" class="cell"/>
+    <use href="#grid-cell" y="40" class="cell"/>
+    <use href="#grid-cell" x="52" y="40" class="cell"/>
+    <text x="22" y="17">10</text>
+    <text x="74" y="17">11</text>
+    <text x="22" y="57">12</text>
+    <text x="74" y="57">13</text>
+  </g>
+  <g id="channel-1" transform="translate(287 115)">
+    <text x="22" y="-17" class="axis">列 0</text>
+    <text x="74" y="-17" class="axis">列 1</text>
+    <text x="-27" y="17" class="axis">行 0</text>
+    <text x="-27" y="57" class="axis">行 1</text>
+    <use href="#grid-cell" class="cell"/>
+    <use href="#grid-cell" x="52" class="cell"/>
+    <use href="#grid-cell" y="40" class="cell"/>
+    <use href="#grid-cell" x="52" y="40" class="cell selected-cell"/>
+    <text x="22" y="17">20</text>
+    <text x="74" y="17">21</text>
+    <text x="22" y="57">22</text>
+    <text x="74" y="57" class="selected-value">23</text>
+  </g>
+  <text x="335" y="209" class="coordinate">features[0, 1, 1, 1]</text>
+
+  <text x="230" y="244" class="operation">torch.flatten(features, 1)</text>
+  <path d="M230 260v17m-6-6 6 6 6-6" class="arrow"/>
+
+  <text x="23" y="300" class="label start">展平后的第 0 行</text>
+  <text x="437" y="300" class="shape end">(1, 8)</text>
+  <g id="flat-row" transform="translate(0 325)">
+    <use href="#row-cell" x="59" class="cell"/>
+    <use href="#row-cell" x="107" class="cell"/>
+    <use href="#row-cell" x="155" class="cell"/>
+    <use href="#row-cell" x="203" class="cell"/>
+    <use href="#row-cell" x="256" class="cell"/>
+    <use href="#row-cell" x="304" class="cell"/>
+    <use href="#row-cell" x="352" class="cell"/>
+    <use href="#row-cell" x="400" class="cell selected-cell"/>
+    <text x="79" y="16.5">10</text>
+    <text x="127" y="16.5">11</text>
+    <text x="175" y="16.5">12</text>
+    <text x="223" y="16.5">13</text>
+    <text x="276" y="16.5">20</text>
+    <text x="324" y="16.5">21</text>
+    <text x="372" y="16.5">22</text>
+    <text x="420" y="16.5" class="selected-value">23</text>
+  </g>
+  <g id="feature-indices" transform="translate(0 376)">
+    <text x="21" class="axis start">索引</text>
+    <text x="79" class="index">0</text>
+    <text x="127" class="index">1</text>
+    <text x="175" class="index">2</text>
+    <text x="223" class="index">3</text>
+    <text x="276" class="index">4</text>
+    <text x="324" class="index">5</text>
+    <text x="372" class="index">6</text>
+    <text x="420" class="index selected-value">7</text>
+  </g>
+  <text x="440" y="402" class="coordinate end">flat[0, 7]</text>
+</svg>

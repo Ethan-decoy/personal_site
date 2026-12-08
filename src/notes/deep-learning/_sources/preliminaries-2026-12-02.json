@@ -1289,6 +1289,54 @@
         "content": "Compared the rewritten guide with the six current chapter notes from edition 2026.12.02. Checked grayscale normalization, the house inputs and sale price, the separate per-class weights, the role of loss and gradients, automatic differentiation and the sampling interpretation of standard error.",
         "site": "Verified the rendered paragraph boundaries, all seven section anchors, six chapter entry links and the estimation-error link. The public deep-learning link check passed in an isolated copy with the deployment versions."
       }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Introduce the feature index with a two-channel example before the pooled ResNet-50 case. Trace one value from its channel, row and column coordinates to its column in the flattened output, and show how to count the preceding values. Renumber the following figure labels while retaining their anchors.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.flatten.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The operation preserves element order and flattens the dimensions in the specified range."
+        },
+        {
+          "url": "https://github.com/pytorch/vision/blob/v0.29.0/torchvision/models/resnet.py#L261-L265",
+          "version": "TorchVision v0.29.0 source",
+          "supports": "ResNet flattens dimensions from axis 1 after average pooling and passes the result to the classifier."
+        }
+      ],
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/ndarray-flatten-index.svg",
+          "origin": "Original diagram using two 2 by 2 feature grids to illustrate the indexing rule.",
+          "width": 460,
+          "height": 416
+        }
+      ],
+      "verification": {
+        "examples": "Ran the illustrated tensor and checked all eight output positions with PyTorch 2.15.0+cpu. Compared the formula across every position of a rectangular two-image batch and checked the (256, 2048, 1, 1) pooled tensor mapping.",
+        "figures": "Compared the SVG labels to the computed input and output. Inspected the reading page in Edge at 1280 and 320 CSS pixels in both site themes with the opposite system preference.",
+        "site": "The public deep-learning link check passed. Checked the new figure anchor and the updated figure labels and references."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/01-data-manipulation.md"
+      ],
+      "change": "Scope the definition of the feature index to the flattened row and note that the input requirements of the next layer determine when to flatten.",
+      "sources": [
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "The image convolution interface has channel, height and width axes on both input and output."
+        }
+      ]
     }
   ]
 }

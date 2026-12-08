@@ -200,11 +200,37 @@ images.reshape(images.shape[0], -1).shape
 torch.Size([256, 784])
 ```
 
-**ResNet-50 的分类层按一行读取每张图的特征。** 一个特征通道是一张数值网格。分类前，模型对每张网格里的数求平均，让每个通道留下一个 `1 × 1` 的网格。比如一张图的两个通道各得到 `[[4]]` 和 `[[5]]`，展平后就是一行 `[4, 5]`。[特征通道怎样生成 · 原书 6.4.2 节](https://zh.d2l.ai/chapter_convolutional-neural-networks/channels.html)
+**在这个展平例子里，特征索引是一个数在那一行的列号。** 对按图像、通道、行、列排列的张量，把 `torch.flatten(features, 1)` 的结果记作 `flat`。第 `0` 轴仍用来选图。每张图按通道号从小到大排，每个通道从上往下逐行读，每一行从左往右读。
 
-TorchVision 的 ResNet-50 在这里有 `2048` 个通道。对 256 张图做完平均池化，源码中的 `x` 形状是 `(256, 2048, 1, 1)`，四个轴依次是图像、通道、行和列。
+图中的小批次有一张图和两个通道，每个通道是一张 `2 × 2` 的数值网格。找到通道 `1`、行 `1`、列 `1` 上的 `23`，再看它展平后排到了哪里。[图 1.1.3](#fig-ndarray-flatten-index)
 
-`torch.flatten(x, 1)` 保留第 `0` 轴，把通道、行、列三个索引合成一个特征索引。把展平结果记为 `flat`，同一个数原来用 `x[0, 1, 0, 0]` 取，展平后用 `flat[0, 1]` 取。行和列都只有第 `0` 个位置，所以这里的特征索引正好等于原来的通道号。每张图的一行有 `2048 × 1 × 1 = 2048` 个数，形状就是 `(256, 2048)`。[ResNet-50 分类层源码](https://github.com/pytorch/vision/blob/v0.29.0/torchvision/models/resnet.py#L261-L265) · [ResNet-50 的通道数 · 原书 7.4 节第 4 题](https://zh.d2l.ai/chapter_convolutional-modern/resnet.html)
+<figure class="markdown-illustration max-w-lg!" id="fig-ndarray-flatten-index">
+
+<div class="markdown-illustration-scroll"><img class="min-w-0!" src="/assets/notes/deep-learning/preliminaries-2026/ndarray-flatten-index.svg" width="460" height="416" alt="第 0 张图的两个通道各有两行两列。通道 1 的右下角是 23。两个通道展平成一行后，23 前面有前一个通道的 4 个数、同通道前一行的 2 个数和同一行前一列的 1 个数，特征索引为 7。"></div>
+
+<figcaption id="fig-ndarray-flatten-index-caption">
+
+图 1.1.3　通道 `0` 的四个数排在前面，通道 `1` 的四个数接在后面。两处加粗的 `23` 对应 `features[0, 1, 1, 1]` 和 `flat[0, 7]`。
+
+</figcaption>
+
+</figure>
+
+**求特征索引，就是数这个值前面有多少个数。** 在图里找 `23` 时，可以按通道、行和列逐步数。
+
+1. 先跳过通道 `0` 的全部两行，总共 `2 × 2 = 4` 个数。
+2. 到通道 `1` 后，再跳过第 `0` 行的 `2` 个数。
+3. 进入第 `1` 行后，跳过第 `0` 列的 `1` 个数。
+
+前面总共有 `4 + 2 + 1 = 7` 个数。索引从 `0` 开始，所以用 `flat[0, 7]` 取到同一个 `23`，开头的 `0` 仍用来选图。
+
+若每个通道有 `H` 行、`W` 列，位置 `(c, row, col)` 对应的特征索引就是 `c * H * W + row * W + col`。这三项依次计算前面通道、当前通道前面几行和当前行前面几列的元素数。[PyTorch `flatten` 文档](https://docs.pytorch.org/docs/2.15/generated/torch.flatten.html)
+
+是否展平取决于下一层怎样读取数据。例如，卷积层按行和列读取相邻位置，通常会保留通道、行和列这三条轴。
+
+**ResNet-50 的分类层也按一行读取每张图的特征。** 分类前，平均池化对每个特征通道的网格求平均，让每个通道只留一个 `1 × 1` 的网格。对 256 张图，源码中的 `x` 在这里的形状是 `(256, 2048, 1, 1)`。[特征通道怎样生成 · 原书 6.4.2 节](https://zh.d2l.ai/chapter_convolutional-neural-networks/channels.html)
+
+这时每跳过一个通道，只跳过一个数。通道 `1` 的唯一值原来用 `x[0, 1, 0, 0]` 取，展平后用 `flat[0, 1]` 取。整个批次用 `torch.flatten(x, 1)` 展平为 `(256, 2048)`，分类层在每一行的同一列都会读到同一个通道的输出。[ResNet-50 分类层源码](https://github.com/pytorch/vision/blob/v0.29.0/torchvision/models/resnet.py#L261-L265) · [ResNet-50 的通道数 · 原书 7.4 节第 4 题](https://zh.d2l.ai/chapter_convolutional-modern/resnet.html)
 
 从批次里取出一张图 `image = images[0]`，形状是 `(1, 28, 28)`，第一个 `1` 对应通道。要把它作为一个只有一张图的批次，可以用 `image[None]` 或 `image.unsqueeze(0)` 在最前面加一个长度为 `1` 的轴。如果只需要二维像素矩阵，可以用 `image.squeeze(0)` 去掉长度为 `1` 的通道轴。
 
@@ -260,7 +286,7 @@ X[-1], X[-1:]
  tensor([[ 8.,  9., 10., 11.]]))
 ```
 
-`X[-1]` 用整数选定了一行，**结果去掉行轴**，形状是 `(4,)`。`X[-1:]` 用切片从最后一行取到末尾，**结果保留行轴**，形状是 `(1, 4)`。[图 1.1.3](#fig-ndarray-index)
+`X[-1]` 用整数选定了一行，**结果去掉行轴**，形状是 `(4,)`。`X[-1:]` 用切片从最后一行取到末尾，**结果保留行轴**，形状是 `(1, 4)`。[图 1.1.4](#fig-ndarray-index)
 
 <figure class="markdown-illustration max-w-lg!" id="fig-ndarray-index">
 
@@ -268,7 +294,7 @@ X[-1], X[-1:]
 
 <figcaption id="fig-ndarray-index-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 
-图 1.1.3　同一行的四个数，取成一个向量或一个单行矩阵。
+图 1.1.4　同一行的四个数，取成一个向量或一个单行矩阵。
 
 </figcaption>
 
@@ -333,7 +359,7 @@ tensor([[0., 0., 0., 3.],
         [0., 0., 0., 0.]])
 ```
 
-在[图 1.1.4](#fig-ndarray-gather-mask)中找同一个值 `3`。它在前两种结果里都排在向量的第一个位置，在 `torch.where` 的结果里还在第 `0` 行、第 `3` 列。
+在[图 1.1.5](#fig-ndarray-gather-mask)中找同一个值 `3`。它在前两种结果里都排在向量的第一个位置，在 `torch.where` 的结果里还在第 `0` 行、第 `3` 列。
 
 <figure class="markdown-illustration max-w-lg!" id="fig-ndarray-gather-mask">
 
@@ -341,7 +367,7 @@ tensor([[0., 0., 0., 3.],
 
 <figcaption id="fig-ndarray-gather-mask-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 
-图 1.1.4　按坐标取数得到三个值。对同一份掩码，`X[mask]` 收集满足条件的值，`torch.where` 在原位置保留这些值，结果中其余位置为 `0`。
+图 1.1.5　按坐标取数得到三个值。对同一份掩码，`X[mask]` 收集满足条件的值，`torch.where` 在原位置保留这些值，结果中其余位置为 `0`。
 
 </figcaption>
 
@@ -461,7 +487,7 @@ tensor([[100., 201., 302., 403.],
 
 PyTorch 在广播时按需要读取输入里的原值。`X + v` 会生成加法的结果张量。[PyTorch 广播规则](https://docs.pytorch.org/docs/2.15/notes/broadcasting.html)
 
-两个输入也可以沿不同的轴复用各自的值。下面的 `a` 有 3 行 1 列，`b` 有 1 行 2 列。[图 1.1.5](#fig-ndarray-broadcasting)
+两个输入也可以沿不同的轴复用各自的值。下面的 `a` 有 3 行 1 列，`b` 有 1 行 2 列。[图 1.1.6](#fig-ndarray-broadcasting)
 
 <figure class="markdown-illustration max-w-lg!" id="fig-ndarray-broadcasting">
 
@@ -469,7 +495,7 @@ PyTorch 在广播时按需要读取输入里的原值。`X + v` 会生成加法�
 
 <figcaption id="fig-ndarray-broadcasting-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 
-图 1.1.5　`a` 的一列用于两列，`b` 的一行用于三行。虚线格表示复用的值。加粗的 `2` 和 `1` 相加得到结果右下角的 `3`。
+图 1.1.6　`a` 的一列用于两列，`b` 的一行用于三行。虚线格表示复用的值。加粗的 `2` 和 `1` 相加得到结果右下角的 `3`。
 
 </figcaption>
 
@@ -517,7 +543,7 @@ The size of tensor a (2) must match the size of tensor b (3) at non-singleton di
 
 如果要给展平后的每张图加一个偏移量，`(256,)` 会按 `(1, 256)` 与 `(256, 784)` 对齐，最后一轴的 `256` 和 `784` 对不上。把偏移量排成 `(256, 1)` 后，第 `0` 轴对应图像，同一张图的 784 个位置都加上它自己的偏移量。
 
-**形状能广播，样本也可能配错。** 假设每个样本都有一个预测值和一个标签。预测值 `y_hat` 的形状是 `(3, 1)`，标签 `y` 的形状是 `(3,)`。相减时，`y` 按 `(1, 3)` 对齐，第一行的预测值 `10` 会分别减去 `9`、`19`、`29`，结果变成 `(3, 3)`。把 `y` 排成 `(3, 1)` 后，每一行才对应同一个样本，三个差值都是 `1`。[图 1.1.6](#fig-ndarray-broadcast-bug)
+**形状能广播，样本也可能配错。** 假设每个样本都有一个预测值和一个标签。预测值 `y_hat` 的形状是 `(3, 1)`，标签 `y` 的形状是 `(3,)`。相减时，`y` 按 `(1, 3)` 对齐，第一行的预测值 `10` 会分别减去 `9`、`19`、`29`，结果变成 `(3, 3)`。把 `y` 排成 `(3, 1)` 后，每一行才对应同一个样本，三个差值都是 `1`。[图 1.1.7](#fig-ndarray-broadcast-bug)
 
 <figure class="markdown-illustration max-w-lg!" id="fig-ndarray-broadcast-bug">
 
@@ -525,7 +551,7 @@ The size of tensor a (2) must match the size of tensor b (3) at non-singleton di
 
 <figcaption id="fig-ndarray-broadcast-bug-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 
-图 1.1.6　上方把每个预测值和三个标签分别相减，实线框标出同一样本的差值。下方把 `y` 排成一列，两列逐行相减。
+图 1.1.7　上方把每个预测值和三个标签分别相减，实线框标出同一样本的差值。下方把 `y` 排成一列，两列逐行相减。
 
 </figcaption>
 
@@ -567,7 +593,7 @@ torch.cat((X, Y), dim=0), torch.cat((X, Y), dim=1)
          [ 8.,  9., 10., 11.,  4.,  3.,  2.,  1.]]))
 ```
 
-`torch.stack` 要求输入形状相同。先跟着 `X` 和 `Y` 左上角的 `0` 和 `2`，看它们在两种堆叠结果中排到了哪里。[图 1.1.7](#fig-ndarray-stack-axes)
+`torch.stack` 要求输入形状相同。先跟着 `X` 和 `Y` 左上角的 `0` 和 `2`，看它们在两种堆叠结果中排到了哪里。[图 1.1.8](#fig-ndarray-stack-axes)
 
 <figure class="markdown-illustration max-w-lg!" id="fig-ndarray-stack-axes">
 
@@ -575,7 +601,7 @@ torch.cat((X, Y), dim=0), torch.cat((X, Y), dim=1)
 
 <figcaption id="fig-ndarray-stack-axes-caption">
 
-图 1.1.7　上方先选矩阵，`0` 和 `2` 分别在两层的左上角。下方先选行和列，两个数并排放在左上角的同一格。
+图 1.1.8　上方先选矩阵，`0` 和 `2` 分别在两层的左上角。下方先选行和列，两个数并排放在左上角的同一格。
 
 </figcaption>
 

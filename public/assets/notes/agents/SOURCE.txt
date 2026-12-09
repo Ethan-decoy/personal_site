@@ -1,0 +1,39 @@
+The Hugging Face Agents Course
+Ben Burtenshaw, Joffrey Thomas, Thomas Simonini, Sergio Paniego, and contributors.
+
+Course website: https://huggingface.co/learn/agents-course/
+Source revision: https://github.com/huggingface/agents-course/tree/cab39fb8dc2e9ea60fa356040c7e8f6e5bbd196a
+Published lesson list: units/en/_toctree.yml
+Simplified Chinese translations: units/zh-CN/
+Chinese translators: XiaXiao (ShawnSiao), Jiaming Huang, and contributors to the localized course.
+License: Apache License, Version 2.0 (see LICENSE.txt).
+
+This page adapts "What is an Agent?" and Quick Quiz 1 from the official
+Simplified Chinese translation and matching English revision. The lesson's
+illustrations are omitted. Its definition, examples and model explanations
+are rewritten, and Quick Quiz 1 appears as a closing concept review.
+
+Course files in the revision above
+  units/en/unit1/what-are-agents.mdx
+  units/zh-CN/unit1/what-are-agents.mdx
+  units/en/unit1/quiz1.mdx
+  units/zh-CN/unit1/quiz1.mdx
+
+References for "What is an Agent?"
+
+Agent functions and flow comparison
+  https://aima.cs.berkeley.edu/4th-ed/pdfs/newchap02.pdf#page=2
+  https://huggingface.co/docs/smolagents/v1.9.2/en/conceptual_guides/intro_agents
+
+Model series and input/output specifications
+  https://platform.claude.com/docs/en/models/overview
+  https://developers.openai.com/api/docs/models
+  https://aistudio.google.com/docs/models
+  https://huggingface.co/meta-llama/Llama-3.2-11B-Vision-Instruct
+  https://developers.openai.com/api/docs/models/gpt-realtime-2.1
+
+Image generation and tool calls
+  https://aistudio.google.com/docs/image-generation
+  https://developers.openai.com/api/docs/guides/image-generation
+  https://developers.openai.com/api/docs/guides/function-calling
+  https://huggingface.co/docs/smolagents/v1.9.2/en/reference/agents

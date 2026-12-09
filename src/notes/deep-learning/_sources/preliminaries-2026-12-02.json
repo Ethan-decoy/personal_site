@@ -213,19 +213,22 @@
       "usedUrl": "https://zh.d2l.ai/img/pandas-missing.svg",
       "sha256": "8560946892987ffbab43eb1ed4de0070a4f0a6e40d84f56cd6c39325df2e5e5a",
       "width": 513,
-      "height": 465
+      "height": 465,
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/pandas-missing.svg"
     },
     "pandas-imputation-spread.svg": {
       "usedUrl": "https://zh.d2l.ai/img/pandas-imputation-spread.svg",
       "sha256": "173ee2e406f9767f5e61592bfd3df51a6ca6717077917ef344f6907bb3176d40",
       "width": 592,
-      "height": 186
+      "height": 186,
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/pandas-imputation-spread.svg"
     },
     "pandas-leakage-split.svg": {
       "usedUrl": "https://zh.d2l.ai/img/pandas-leakage-split.svg",
       "sha256": "f8c8cc6185a4a1df9b74f9dad859b15bea1f1fe74bb18a070312460602c6f1b3",
       "width": 550,
-      "height": 262
+      "height": 262,
+      "archivedFile": "_sources/preliminaries-2026-12-02-images/pandas-leakage-split.svg"
     },
     "linear-algebra-matmul.svg": {
       "usedUrl": "https://zh.d2l.ai/img/linear-algebra-matmul.svg",
@@ -1294,6 +1297,50 @@
       "date": "2026-12-08",
       "checkedOn": "2026-12-08",
       "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Revise Loading and Checking around the five sequential Notebook cells. Explain the location and overwrite behavior of the example CSV, show how its missing fields and inferred types appear, and connect the numeric summary to room-count imputation. Omit the memory estimate from info. Explain the shapes, shared row indices, and column-order requirement of the feature and target split. Use unnumbered headings with the previous anchors.",
+      "sources": [
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc4180.html#section-2",
+          "version": "RFC 4180, October 2005",
+          "supports": "The header is optional in the general CSV format. The example file includes one."
+        },
+        {
+          "url": "https://docs.python.org/3.13/library/functions.html#open",
+          "version": "Python 3.13 documentation",
+          "supports": "Opening a file in write mode truncates it if it already exists."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "The default read_csv call infers column labels and recognizes the default list of missing-value markers."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.info.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "info reports columns, non-null counts and dtypes. Passing memory_usage=False omits the memory estimate."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "describe summarizes the numeric columns of this mixed-type table and excludes missing values."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.iloc.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "iloc selects by integer position. Selecting one column with a scalar returns a Series, while a column slice returns a DataFrame."
+        }
+      ],
+      "verification": {
+        "examples": "Replayed all five Python blocks and matched the four displayed outputs on Windows with Python 3.13.14, pandas 3.1.2, and NumPy 2.5.5. Verified the example file path, inferred dtypes, missing counts, observed NumRooms mean, feature and target shapes, row alignment, and the results of inserting a column before Price or appending one at the end.",
+        "site": "The Markdown and public deep-learning link checks passed in an isolated copy with Node.js 22.23.5 and pnpm 10.34.9. The site renderer produced four unnumbered headings, each of the eight existing anchors exactly once, and nine distinct code and output blocks."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
         "01-preliminaries/01-data-manipulation.md"
       ],
       "change": "Introduce the feature index with a two-channel example before the pooled ResNet-50 case. Trace one value from its channel, row and column coordinates to its column in the flattened output, and show how to count the preceding values. Renumber the following figure labels while retaining their anchors.",
@@ -1337,6 +1384,292 @@
           "supports": "The image convolution interface has channel, height and width axes on both input and output."
         }
       ]
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Show the features and price of the first two original records side by side after splitting. Use separate iloc assignments, tie the column selectors to the displayed values, and show how swapping Area and Price changes the value selected by position.",
+      "sources": [
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.iloc.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "iloc selects rows and columns by integer position. A column slice returns a DataFrame and an individual column selected by integer position returns a Series."
+        }
+      ],
+      "verification": {
+        "examples": "Loaded the original ten rows and executed the two assignments on Windows with Python 3.13.14, pandas 3.1.2, and NumPy 2.5.5. Compared both table rows with the resulting values, verified aligned indices and shapes (10, 3) and (10,), and verified that the fourth column selects Area after the example swap.",
+        "site": "The Markdown and public deep-learning link checks passed in an isolated copy with Node.js 22.23.5 and pnpm 10.34.9. The site renderer produced the two comparison rows in the intended columns and preserved the section anchors."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Remove the four Data Preprocessing exercises and the two in-text exercise pointers in the column split and data leakage passages. Update the public attribution to describe the adapted exercise coverage.",
+      "verification": {
+        "site": "The Markdown and public deep-learning link checks passed in an isolated copy with Node.js 22.23.5 and pnpm 10.34.9. Verified that the rendered body and outline contain no exercises or exercise anchors, and that the recap, discussion link, and bibliography render."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Revise Cleaning and Encoding around the ten-house sample. Explain the difference in scope between the room-count comparison and the whole-table deletion trial, trace index 4 through mean imputation and roof encoding, and limit the statistical claims to their conditions. Redraw figure 1.2.2 as an indexed comparison and use unnumbered headings with the previous anchors.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_preliminaries/pandas.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 1.2",
+          "supports": "Original data, cleaning and encoding examples, and figure 1.2.2."
+        },
+        {
+          "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/sim.3944",
+          "version": "White and Carlin, Statistics in Medicine 29, 2920–2931, 2010",
+          "supports": "The effect of using complete cases depends on the missingness mechanism and the analysis."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.fillna.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "A Series supplies separate fill values to a DataFrame by column label."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.get_dummies.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "get_dummies expands categorical values into indicator columns, can add a column for missing entries, and accepts an output dtype."
+        },
+        {
+          "url": "https://zh.d2l.ai/chapter_recurrent-neural-networks/rnn.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 8.4",
+          "supports": "Provides a worked example of learned embeddings for tokens."
+        }
+      ],
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/pandas-missing.svg",
+          "origin": "Redrawn from the archived D2L figure for edition 2026.12.02. Aligns the original values and three treatments by row index, shows the missing indicator and states the basis of the fill value.",
+          "width": 700,
+          "height": 234
+        }
+      ],
+      "verification": {
+        "examples": "Replayed all four section cells with Python 3.13.14, pandas 3.1.2, and NumPy 2.5.5 on Windows and matched all four displayed outputs. Checked complete rows, the seven observed room counts, changes to index 4, the sample standard deviations before and after imputation, and the ten-row, five-column result.",
+        "figures": "Compared all 24 data cells to the room-count slice and the three treatments. Inspected the rendered labels and highlighted row in Edge at 1728 and 320 CSS pixels in both site themes with the opposite system preference. Verified the overflow hint and keyboard scrolling at 320 pixels.",
+        "site": "The Markdown and public deep-learning link checks passed in an isolated copy with Node.js 22.23.5 and pnpm 10.34.9. Verified the three unnumbered headings, all six heading anchors and the figure anchor, the four code and output pairs, and the rendered explanation of whole-row deletion and the indicator dtype."
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "checkedOn": "2026-12-08",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Revise Scaling and Conversion around row index 6. Specify the sample standard deviation used by the example, explain the change after mean imputation, and show which rows provide preprocessing parameters during evaluation. Explain the float32 NumPy and PyTorch steps with the published code and outputs. Redraw figures 1.2.3 and 1.2.4, retain the legacy anchors and update the public attribution.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_preliminaries/pandas.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 1.2.3",
+          "supports": "Original housing data, published standardization and conversion examples, and figure topics."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.std.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "DataFrame.std uses N minus ddof as its divisor and defaults to ddof=1."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_numpy.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "The dtype argument specifies the NumPy array dtype."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.tensor.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "torch.tensor constructs a tensor by copying the input data."
+        },
+        {
+          "url": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html",
+          "version": "scikit-learn stable documentation",
+          "supports": "Feature scales affect objectives that penalize coefficient size. The section's numerical example instead uses the sample standard deviation as specified by pandas."
+        },
+        {
+          "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+          "version": "scikit-learn stable documentation",
+          "supports": "Fit preprocessing on training data and apply the same transformation to other data splits."
+        },
+        {
+          "url": "https://zh.d2l.ai/chapter_multilayer-perceptrons/kaggle-house-price.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, section 4.7.2",
+          "supports": "The housing example estimates preprocessing parameters with training data and aligns the encoded columns of the test set."
+        }
+      ],
+      "siteFigures": [
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/pandas-imputation-spread.svg",
+          "origin": "Redrawn from the archived D2L figure for edition 2026.12.02. Both rows use the same room-count axis. Filled values appear as diamonds at the mean, with the sample standard deviation next to each distribution.",
+          "width": 700,
+          "height": 212
+        },
+        {
+          "path": "/assets/notes/deep-learning/preliminaries-2026/pandas-leakage-split.svg",
+          "origin": "Redrawn from the archived D2L figure for edition 2026.12.02. Each flow shows the fitted parameters and original rows entering the same transform step and the two standardized outputs.",
+          "width": 780,
+          "height": 300
+        }
+      ],
+      "verification": {
+        "examples": "Recomputed the example from the ten source rows. Verified the unchanged mean and sum of squared deviations after imputation, both sample standard deviations, row 6 values and price, and the area means of 1592.5 for the first eight rows and 1654 for all ten. Confirmed that the Python and output blocks are byte-identical to the review run with Python 3.13.14, pandas 3.1.2, NumPy 2.5.5, and PyTorch 2.15.0+cpu on Windows.",
+        "figures": "Verified both archived file hashes, the seven observed room counts in each row of the dot plot, the three imputed values at the mean, and the two inputs and outputs of the transformation. Checked the figures at 1728 and 320 CSS pixels in Edge in both site themes with the opposite system preference. Verified the narrow-screen hints and keyboard scrolling.",
+        "site": "The Markdown and public deep-learning link checks passed in an isolated copy with Node.js 22.23.5 and pnpm 10.34.9. Verified in the site renderer the three unnumbered headings, all six heading anchors, the figure and formula anchors, both captions and hints, and the two code and output pairs. The rest of the note matched the pre-edit bytes."
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "checkedOn": "2026-12-09",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Rewrite the recap around the ten-house example. Explain what a missingness indicator records, distinguish NumPy conversion from PyTorch tensor creation, and summarize how the training split determines preprocessing parameters. Use an unnumbered heading, preserve both anchors, and update the public attribution.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_preliminaries/pandas.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, sections 1.2.3 and 1.2.4",
+          "supports": "The original recap, the ten-house example, and the feature and target tensor shapes."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_numpy.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "The conversion yields a NumPy array with the requested dtype."
+        },
+        {
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.tensor.html",
+          "version": "PyTorch 2.15 documentation",
+          "supports": "A separate torch.tensor call constructs the tensor from the array."
+        },
+        {
+          "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+          "version": "scikit-learn 1.9.1 documentation",
+          "supports": "Training data determines preprocessing parameters, which are then used on all data splits."
+        }
+      ],
+      "verification": {
+        "examples": "Compared the recap with the ten source rows and the existing tensor output. Recomputed the area split statistics during review and confirmed the rest of the note by its pre-edit hash.",
+        "site": "Verified the unnumbered heading, both unique anchors, the three recap paragraphs, and the discussion link in the site renderer. pnpm check:deep-learning-links passed in an isolated copy with Node.js 24.13.0 and pnpm 11.1.3."
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "checkedOn": "2026-12-09",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Remove the inherited discussion link. Cite the official CSV reader documentation and the proceedings paper where pandas is introduced. Format the bibliography entry with the author, year, conference, page range and DOI, and retain its anchor.",
+      "sources": [
+        {
+          "url": "https://proceedings.scipy.org/articles/Majora-92bf1922-00a.pdf#page=1",
+          "version": "Proceedings of the 9th Python in Science Conference, 2010, pages 56–61, DOI 10.25080/Majora-92bf1922-00a",
+          "supports": "The paper's author, title, conference, year and printed page range."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "The CSV reader and its DataFrame output."
+        }
+      ],
+      "verification": {
+        "site": "Verified the rendered citations, collapsible bibliography, existing reference anchor and removal of the discussion link. pnpm check:deep-learning-links passed in an isolated copy."
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "checkedOn": "2026-12-09",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Reconnect the recap to loading and inspecting the CSV. Name the three roof states, show how they make up five feature columns with room count and area, and state the shape when a separate room-count missingness indicator is added. Make explicit that the training split alone determines the preprocessing parameters.",
+      "sources": [
+        {
+          "url": "https://zh.d2l.ai/chapter_preliminaries/pandas.html",
+          "version": "Dive into Deep Learning Chinese online second edition 2026.12.02, sections 1.2.2–1.2.4",
+          "supports": "The original workflow, room-count missingness indicator, and tensor output for the ten-house example."
+        },
+        {
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.get_dummies.html",
+          "version": "pandas 3.1.2 documentation",
+          "supports": "The two recorded roof labels each produce an indicator column, and dummy_na=True adds a missing-value indicator."
+        },
+        {
+          "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+          "version": "scikit-learn 1.9.1 documentation",
+          "supports": "Preprocessing is fitted on the training data and then applied with the same parameters to each split."
+        }
+      ],
+      "verification": {
+        "examples": "Recomputed the five features for the ten source rows with Python's standard library and matched all values to the printed output at its displayed precision. Added a room-count indicator from the original records, verified six feature columns and kept the ten prices aligned by row.",
+        "site": "Checked the three updated paragraphs and the two heading fragments with the site Markdown renderer. The rendered bibliography followed the recap, and every byte of the note outside the three paragraphs matched the pre-edit version."
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "checkedOn": "2026-12-09",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Format the McKinney bibliography entry in GB/T 7714-2025 name-and-date style. Apply the component-part format for the annual conference proceedings, mark the paper C/OL, and list the publisher's PDF access path and DOI.",
+      "sources": [
+        {
+          "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=C6CE52E55AC09B9C79A20AEA77CEDD14",
+          "version": "GB/T 7714-2025, published 2025-12-02 and effective 2026-07-01",
+          "supports": "The current Chinese national standard for bibliographic references."
+        },
+        {
+          "url": "https://yjs.sbs.edu.cn/docs/2026-03/02e54eca1c234744accb1fd2e3864542.pdf#page=18",
+          "version": "China Standards Press, GB/T 7714-2025, clauses 6.1, 7.1.1, 7.8-7.9, 8.1, 8.5.3, and 8.6.1",
+          "supports": "Name-and-date punctuation, the online access path and identifier fields, and the component-part format for serial conference proceedings."
+        },
+        {
+          "url": "https://proceedings.scipy.org/articles/proceedings-2010.pdf#page=63",
+          "version": "Proceedings of the 9th Python in Science Conference, 2010, ISSN 2575-9752",
+          "supports": "The issue title, the author and paper title, and the printed page sequence."
+        },
+        {
+          "url": "https://api.crossref.org/works/10.25080/Majora-92bf1922-00a",
+          "version": "Crossref registration metadata retrieved 2026-12-09",
+          "supports": "The proceedings-article type, publication year, proceedings title, pages 56-61, and DOI."
+        }
+      ],
+      "verification": {
+        "sources": "Compared the publication details with the proceedings and Crossref. Confirmed that the publisher's direct paper URL responds with HTTP 200 and application/pdf.",
+        "site": "pnpm check:deep-learning-links passed with Node.js 24.13.0 and pnpm 10.34.9 using the existing dependencies in an isolated copy. Verified the entry, clickable PDF URL, unique reference anchor and closed-by-default details in the site renderer. The bytes outside the entry matched the pre-edit note."
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "checkedOn": "2026-12-09",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Follow the bibliography presentation already used by Automatic Differentiation and Probability and Statistics in Preliminaries. Use the site’s author and year wording with the proceedings title and a labeled PDF link. Attach the existing citation anchor to the disclosure label so a direct link can reach it while the entry is closed.",
+      "verification": {
+        "browser": "Verified in the running local preview that the bibliography starts closed. Navigated directly to ref-McKinney.2010 and confirmed that only the disclosure label was visible. Enter exposed the formatted entry and PDF link, and pressing Enter again hid them.",
+        "site": "The isolated pnpm check:deep-learning-links passed with the existing dependencies. The site renderer emits a closed details element with the unique reference anchor on its summary. The note bytes outside the bibliography block match the pre-edit note."
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "checkedOn": "2026-12-09",
+      "siteFiles": [
+        "01-preliminaries/02-data-preprocessing.md"
+      ],
+      "change": "Document the reference pattern from Data Manipulation in the Deep Learning writing guide after the recap convention. Present the Data Preprocessing citation as an unnumbered References section with a short link to the paper. Link the author's name and year in the main text to the existing reference ID on that list item.",
+      "verification": {
+        "site": "The deep-learning link check passed in an isolated copy. Rendered the Markdown sample, Data Manipulation, and Data Preprocessing with the site parser. Verified each local citation, its list item, and the original source links. After moving the template into the writing guide, verified the same sample, its relative link, and its anchors.",
+        "browser": "Clicked McKinney (2010) in the running local preview and confirmed that navigation brought the References list item into view with its direct PDF link."
+      }
     }
   ]
 }

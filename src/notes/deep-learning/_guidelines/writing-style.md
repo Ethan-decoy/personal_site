@@ -41,6 +41,20 @@
 
 单篇正文可以自然收束，需要回顾时可设 `## 小结`。用短文、对照表、图或核心代码回到本篇的问题，也可以接回实际任务，例如从算例里的 `y.backward()` 接到训练中的 `loss.backward()`。
 
+### 篇末参考资料
+
+需要集中列出出处时，篇末用 `## 参考资料` 和无序列表。每条用简短名称链接原文、出版页或官方文档。正文可用「作者（年份）」链接条目的 `ref-...` 锚点。锚点须在篇内唯一，沿用已有的引用锚点。
+
+```markdown
+NumPy 用 `ndarray` 表示多维数组。[Harris 等（2020）](#ref-Harris.Millman.Walt.ea.2020)
+
+## 参考资料
+
+- <span id="ref-Harris.Millman.Walt.ea.2020"></span>[NumPy 的数组编程（Harris 等，2020）](https://www.nature.com/articles/s41586-020-2649-2)
+```
+
+[《数据操作》的参考资料](../01-preliminaries/01-data-manipulation.md#参考资料)
+
 ## 示例与练习
 
 ### 示例衔接

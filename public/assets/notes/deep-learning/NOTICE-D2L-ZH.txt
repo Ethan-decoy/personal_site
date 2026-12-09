@@ -4,4 +4,4 @@
 基础篇 https://zh.d2l.ai/chapter_basics/
 预备知识 https://zh.d2l.ai/chapter_preliminaries/
 
-本站调整了目录、章内链接与图表排版，重绘了部分示意图，并改写了第 1 章的导读、《数据操作》的部分讲解和《数据预处理》的导入。第 1 章保留通用内容及 PyTorch 版示例、输出、配图和练习。书稿采用 CC BY-SA 4.0，全文见 LICENSE-BOOK-2026.txt。示例代码的上游许可见 LICENSE-SAMPLECODE-2026.txt。
+本站调整了目录、章内链接与图表排版，重绘了部分示意图，并改写了第 1 章的导读、《数据操作》的部分讲解，以及《数据预处理》的导入、「加载与检查」「清洗与编码」「缩放与转换」和「小结」。第 1 章选录通用内容和 PyTorch 版示例、输出、配图及练习。《数据操作》和《数据预处理》删去了篇末练习。书稿采用 CC BY-SA 4.0，全文见 LICENSE-BOOK-2026.txt。示例代码的上游许可见 LICENSE-SAMPLECODE-2026.txt。

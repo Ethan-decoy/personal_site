@@ -22,6 +22,7 @@ import "./notes-home.css";
 
 const bookTopics = [
 	{ key: "languages", zh: "编程语言", en: "Programming Languages" },
+	{ key: "algorithms", zh: "算法与数据结构", en: "Algorithms & Data Structures" },
 	{ key: "math", zh: "数学", en: "Mathematics" },
 	{ key: "training", zh: "机器学习", en: "Machine Learning" },
 	{ key: "vision", zh: "图像视觉", en: "Imaging & Vision" },
@@ -40,6 +41,12 @@ type BookDetails = {
 	plateCredit?: string;
 };
 const bookDetails: Partial<Record<string, BookDetails>> = {
+	algorithms: {
+		englishTitle: "Algorithms",
+		primaryTopic: "algorithms",
+		plate: "algorithms.webp",
+		plateBackground: "page",
+	},
 	"computer-vision": {
 		englishTitle: "Computer Vision",
 		primaryTopic: "vision",

@@ -22,6 +22,7 @@
 
 - [C++](../src/notes/cpp/_guidelines/authoring.md)
 - [深度学习](../src/notes/deep-learning/_guidelines/authoring.md)
+- [算法](../src/notes/algorithms/_guidelines/authoring.md)
 
 ## 验证
 

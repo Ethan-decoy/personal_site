@@ -8,14 +8,17 @@ Simplified Chinese translations: units/zh-CN/
 Chinese translators: XiaXiao (ShawnSiao), Jiaming Huang, and contributors to the localized course.
 License: Apache License, Version 2.0 (see LICENSE.txt).
 
-This page adapts "What is an Agent?" and Quick Quiz 1 from the official
-Simplified Chinese translation and matching English revision. The lesson's
-illustrations are omitted. Its definition, examples and model explanations
-are rewritten, and Quick Quiz 1 appears as a closing concept review.
+These pages adapt the lessons on agents and large language models and Quick
+Quiz 1 from the official Simplified Chinese translation and matching English
+revision. The course illustrations are omitted, and the explanations and
+examples are revised. The closing summary of "What is an Agent?" replaces the
+adapted Quick Quiz 1.
 
 Course files in the revision above
   units/en/unit1/what-are-agents.mdx
   units/zh-CN/unit1/what-are-agents.mdx
+  units/en/unit1/what-are-llms.mdx
+  units/zh-CN/unit1/what-are-llms.mdx
   units/en/unit1/quiz1.mdx
   units/zh-CN/unit1/quiz1.mdx
 

@@ -10,6 +10,8 @@
 
 题图位于 `public/assets/notes/bookplates/`。书架与书籍总纲共用同一份 WebP 资源。
 
+《Agents》的题图由 OpenAI ImageGen 生成，以引言里的 Shakey 推箱子为题。单色钢笔线勾出架高的摄像头、轮式底盘和接触箱子的触杆。透明 WebP 随书架和总纲的主题墨色显示。[Shakey 馆藏资料](https://www.computerhistory.org/revolution/artifact/289/1229) · [Agents 题图](../public/assets/notes/bookplates/agents.webp)
+
 《算法》的封图取辗转相除法的矩形分割。将长为 15、宽为 9 的矩形按每轮余下部分的短边切出方块，依次得到一个边长为 9 的方块、一个边长为 6 的方块和两个边长为 3 的方块。最后一轮恰好填满余下的区域，方块边长 3 就是最大公因数。四块方片按算法结果绘制，用透明切缝和三档墨色区分各轮，导出为书架和总纲共用的 WebP 蒙版。[《LeetCode 101》· 公倍数与公因数](https://noworneverev.github.io/leetcode_101/mathematical-solutions/8-2-lcm-gcd/) · [《算法》封图](../public/assets/notes/bookplates/algorithms.webp)
 
 C++ 和 Python 的题图采用各自语言标志的原始轮廓。C++ 的字母和加号用实墨，六边形的三个面以淡墨区分。Python 的双蛇沿用原稿的眼孔和间隙，以两档墨色区分蛇身。每种标志的明暗版本共用一枚透明蒙版。原稿见[标准 C++ 基金会](https://github.com/isocpp/logos/blob/master/cpp_logo.svg)和[Python 软件基金会](https://www.python.org/community/logos/)。

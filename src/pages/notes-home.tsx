@@ -41,6 +41,11 @@ type BookDetails = {
 	plateCredit?: string;
 };
 const bookDetails: Partial<Record<string, BookDetails>> = {
+	agents: {
+		primaryTopic: "other",
+		plate: "agents.webp",
+		plateBackground: "page",
+	},
 	algorithms: {
 		englishTitle: "Algorithms",
 		primaryTopic: "algorithms",

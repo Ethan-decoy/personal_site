@@ -390,7 +390,7 @@ export default function NotesHome({
 			{noteLoadFailed && (
 				<div className="books-result-status">
 					<span role="alert">{t("notes.loadFailed")}</span>
-					<button type="button" onClick={onRetryNote}>
+					<button type="button" className="text-action" onClick={onRetryNote}>
 						{t("notes.retry")}
 					</button>
 				</div>
@@ -623,6 +623,7 @@ export function NotesSearch({
 								{searchFailed && (
 									<button
 										type="button"
+										className="text-action"
 										onClick={() => {
 											inputRef.current?.focus({ preventScroll: true });
 											onRetry();

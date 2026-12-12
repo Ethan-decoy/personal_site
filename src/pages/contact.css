@@ -68,16 +68,17 @@
 		both;
 }
 
+.contact-channels > li {
+	border-bottom: 1px solid var(--contact-border);
+}
+
 .contact-channel {
 	display: grid;
 	min-height: 4.9rem;
 	grid-template-columns: minmax(0, 1fr);
 	align-content: center;
 	gap: 0.38rem;
-	border-bottom: 1px solid var(--contact-border);
 	color: var(--contact-accent);
-	text-decoration: none;
-	transition: border-color 180ms ease-out;
 }
 
 .contact-channel-label {
@@ -125,14 +126,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-	.contact-channel:hover {
-		border-bottom-color: color-mix(
-			in srgb,
-			var(--contact-accent) 38%,
-			transparent
-		);
-	}
-
 	.contact-channel:hover .contact-channel-label {
 		color: var(--contact-text);
 	}
@@ -177,7 +170,6 @@
 		filter: none;
 	}
 
-	.contact-channel,
 	.contact-channel-label,
 	.contact-channel-value {
 		transition: none;

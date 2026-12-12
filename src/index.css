@@ -40,6 +40,28 @@ body {
 	font-family: var(--font-sans);
 }
 
+/* Override browser defaults, typography and syntax themes in every state.
+   Keep semantic deletions and mathematical notation intact. */
+:where(a, button, summary, u, ins, abbr[title], acronym[title], [role="link"], [role="tab"]) {
+	text-decoration-line: none !important;
+}
+
+.text-action {
+	border-radius: .25rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.text-action:is(:hover, :active, :focus-visible) {
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.text-action:focus-visible,
+.prose-ocean a:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
 .notes-nav-search-slot {
 	flex: 1 1 0%;
 	min-inline-size: 2.75rem;
@@ -996,8 +1018,13 @@ body {
 }
 
 .markdown-prose a .markdown-inline-code {
-	text-decoration: underline;
-	text-underline-offset: 0.12em;
+	box-shadow: none;
+	outline: 2px solid var(--markdown-accent);
+	outline-offset: -2px;
+}
+
+.markdown-prose a:is(:hover, :active, :focus-visible) .markdown-inline-code {
+	outline-color: var(--tw-prose-body);
 }
 
 .markdown-prose kbd {
@@ -1150,14 +1177,12 @@ body {
 	background-color: var(--shiki-light-bg, transparent);
 	font-style: var(--shiki-light-font-style, inherit);
 	font-weight: var(--shiki-light-font-weight, inherit);
-	text-decoration: var(--shiki-light-text-decoration, inherit);
 }
 .markdown-code-block [data-code-theme="dark"] span {
 	color: var(--shiki-dark, inherit);
 	background-color: var(--shiki-dark-bg, transparent);
 	font-style: var(--shiki-dark-font-style, inherit);
 	font-weight: var(--shiki-dark-font-weight, inherit);
-	text-decoration: var(--shiki-dark-text-decoration, inherit);
 }
 
 .markdown-plot-block {
@@ -1312,16 +1337,14 @@ body {
 	content: none !important;
 }
 
-/* Prose links — no underline by default, underline on hover. Heading anchor links excluded. */
 .prose-ocean a {
-	text-decoration: none;
+	font-weight: 600;
 	transition: color 0.15s ease-out;
 }
-.prose-ocean a:hover {
-	text-decoration: underline;
+.prose-ocean a:is(:hover, :active) {
 	color: #244a65;
 }
-.prose-ocean.dark a:hover {
+.prose-ocean.dark a:is(:hover, :active) {
 	color: #a4cadb;
 }
 

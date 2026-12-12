@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useState } from "react";
 import { useI18n } from "../i18n";
 import type { Section, Theme } from "../themes";
 import PersonalLifePage, {
@@ -195,40 +195,6 @@ function EditorialWorkProfile({
 		experience: t("about.exp"),
 		skills: t("about.skills"),
 	};
-	const tabListRef = useRef<HTMLDivElement>(null);
-	const tabLabelRefs = useRef<Record<WorkSectionId, HTMLSpanElement | null>>({
-		experience: null,
-		skills: null,
-	});
-	const [tabIndicator, setTabIndicator] = useState({
-		left: 0,
-		width: 0,
-		ready: false,
-	});
-
-	useLayoutEffect(() => {
-		const tabList = tabListRef.current;
-		const activeLabel = tabLabelRefs.current[activeSection];
-		if (!tabList || !activeLabel) return;
-		const activeTab = activeLabel.closest<HTMLButtonElement>("[role=tab]");
-		if (!activeTab) return;
-
-		const updateIndicator = () => {
-			// Layout offsets stay stable while AboutFaceTransition transforms the plane.
-			// Client rects include that animation and leave a stale indicator position.
-			setTabIndicator({
-				left: activeTab.offsetLeft + activeLabel.offsetLeft,
-				width: activeLabel.offsetWidth,
-				ready: true,
-			});
-		};
-
-		updateIndicator();
-		const observer = new ResizeObserver(updateIndicator);
-		observer.observe(tabList);
-		observer.observe(activeLabel);
-		return () => observer.disconnect();
-	}, [activeSection]);
 
 	return (
 		<section className="about-work-profile">
@@ -252,12 +218,10 @@ function EditorialWorkProfile({
 			</p>
 
 			<div
-				ref={tabListRef}
 				role="tablist"
 				aria-label={t("about.work.quickView")}
 				aria-orientation="horizontal"
-				className="relative mt-11 grid grid-cols-2 border-b"
-				style={{ borderColor: theme.border }}
+				className="mt-11 grid grid-cols-2 gap-2"
 			>
 				{workSectionOrder.map((sectionId) => {
 					const active = sectionId === activeSection;
@@ -277,33 +241,17 @@ function EditorialWorkProfile({
 							onFocus={() => onActiveSectionChange(sectionId)}
 							onClick={() => onActiveSectionChange(sectionId)}
 							onKeyDown={focusAdjacentTab}
-							className="relative flex w-full min-w-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[2px] px-1 pt-1 pb-4 text-[13px] outline-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none sm:text-[15px]"
+							className="flex min-h-11 min-w-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-2 py-2 text-[13px] outline-none transition-colors duration-200 aria-selected:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none sm:text-[15px]"
 							style={{
 								color: active ? theme.text : theme.textSec,
+								backgroundColor: active ? theme.accentLight : undefined,
 								outlineColor: theme.accent,
 							}}
 						>
-							<span
-								ref={(node) => {
-									tabLabelRefs.current[sectionId] = node;
-								}}
-							>
-								{sectionLabels[sectionId]}
-							</span>
+							{sectionLabels[sectionId]}
 						</button>
 					);
 				})}
-				{tabIndicator.ready && (
-					<span
-						aria-hidden="true"
-						className="pointer-events-none absolute -bottom-px h-[2px] transition-[left,width] duration-[280ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none"
-						style={{
-							left: tabIndicator.left,
-							width: tabIndicator.width,
-							backgroundColor: theme.accent,
-						}}
-					/>
-				)}
 			</div>
 
 			<div aria-live="polite" className="mt-9 grid">

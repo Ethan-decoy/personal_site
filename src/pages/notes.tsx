@@ -1038,7 +1038,7 @@ export default function NotesPage({
 						<span role="alert">{t("notes.loadFailed")}</span>
 						<button
 							type="button"
-							className="underline underline-offset-2"
+							className="text-action"
 							style={{ color: theme.accent }}
 							onClick={retryNote}
 						>

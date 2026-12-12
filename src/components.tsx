@@ -324,7 +324,7 @@ export function Footer({
 				</p>
 				<button
 					type="button"
-					className="text-xs font-medium motion-safe:transition-colors duration-200 ease-out cursor-pointer hover:underline focus-visible:underline"
+					className="text-action text-xs motion-safe:transition-colors"
 					style={{ color: theme.textSec }}
 					onClick={() => onNavigate("contact")}
 					onPointerEnter={() => onPrefetch?.("contact")}
@@ -336,7 +336,7 @@ export function Footer({
 			{section === "notes" && (
 				<p className="mt-3 text-xs" style={{ color: theme.textSec }}>
 					<a
-						className="underline underline-offset-4"
+						className="text-action"
 						href={`${import.meta.env.BASE_URL}assets/fonts/harmonyos-sans-sc/LICENSE.txt`}
 						target="_blank"
 						rel="noopener noreferrer"

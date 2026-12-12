@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && pnpm check:markdown && pnpm check:notes-manifest && pnpm check:cpp-links && pnpm check:python-links && pnpm check:deep-learning-links && pnpm check:agents-links && pnpm check:sidebar && pnpm check:projects && vite build && pnpm check:performance && pnpm check:images",
+    "build": "tsc -b && pnpm check:link-styles && pnpm check:markdown && pnpm check:notes-manifest && pnpm check:cpp-links && pnpm check:python-links && pnpm check:deep-learning-links && pnpm check:agents-links && pnpm check:sidebar && pnpm check:projects && vite build && pnpm check:performance && pnpm check:images",
+    "check:link-styles": "node scripts/check-link-styles.mjs",
     "fetch:contributions": "node scripts/fetch-github-contributions.mjs",
     "check:markdown": "node scripts/check-markdown-renderer.mjs",
     "check:callout-appearance": "node scripts/check-callout-appearance.mjs",

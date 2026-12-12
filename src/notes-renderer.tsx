@@ -687,7 +687,9 @@ function BookDirectoryContents({
 		return (
 			<div className="book-directory-status" role="status">
 				{loadFailed}
-				<button type="button" onClick={openDirectory}>{retry}</button>
+				<button type="button" className="text-action" onClick={openDirectory}>
+					{retry}
+				</button>
 			</div>
 		);
 	}

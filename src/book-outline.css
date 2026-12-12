@@ -499,12 +499,6 @@
 	margin-block: .15rem .5rem;
 }
 
-.book-outline .book-directory-content .markdown-prose > p a {
-	color: inherit;
-	text-decoration-color: var(--tw-prose-lead);
-	text-underline-offset: .16em;
-}
-
 .book-outline .book-supplement {
 	margin-block: .6rem .15rem;
 	border-block-start: 1px solid var(--outline-rule);
@@ -537,12 +531,6 @@
 	align-items: center;
 	gap: .5rem;
 	padding-block: .45rem;
-}
-
-.book-outline .book-directory-status button {
-	cursor: pointer;
-	text-decoration: underline;
-	text-underline-offset: .18em;
 }
 
 .book-outline .book-directory-spinner {
@@ -627,13 +615,10 @@
 	border-radius: .2rem;
 	color: var(--outline-link-ink, var(--tw-prose-body));
 	font-weight: inherit;
-	text-decoration: var(--outline-link-decoration, none);
-	text-underline-offset: .18em;
 }
 
 .book-outline .book-part-panel :is(.book-entries, .book-chapter) a:focus-visible {
 	--outline-link-ink: var(--markdown-accent);
-	--outline-link-decoration: underline;
 }
 
 .book-outline .book-entries > .book-entry-annotated {
@@ -688,7 +673,6 @@
 
 	.book-outline .book-part-panel :is(.book-entries, .book-chapter) a:hover {
 		--outline-link-ink: var(--markdown-accent);
-		--outline-link-decoration: underline;
 	}
 }
 
@@ -716,12 +700,8 @@
 			padding-inline: .75rem;
 
 			@media (hover: hover) {
-				&:hover:not(:focus-visible) {
-					--outline-link-decoration: none;
-
-					&:not([data-book-outline-title-hover]) {
-						--outline-link-ink: var(--tw-prose-body);
-					}
+				&:hover:not(:focus-visible, [data-book-outline-title-hover]) {
+					--outline-link-ink: var(--tw-prose-body);
 				}
 			}
 		}

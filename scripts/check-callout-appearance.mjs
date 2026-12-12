@@ -51,8 +51,45 @@ function command(method, params, sessionId) {
 	});
 }
 
+// A line on the anchor paints through its children even if the code itself
+// reports 'none'. Inspect both elements in the real light and dark samples.
+async function checkLinkDecoration(sessionId) {
+	const send = (method, params) => command(method, params, sessionId);
+	await send("DOM.enable");
+	await send("CSS.enable");
+	const { root } = await send("DOM.getDocument");
+	const { nodeIds } = await send("DOM.querySelectorAll", {
+		nodeId: root.nodeId,
+		selector: "#callout-fixtures a",
+	});
+	if (!nodeIds.length) throw new Error("缺少链接样本");
+	const states = [
+		[],
+		["hover"],
+		["focus", "focus-visible"],
+		["hover", "active"],
+		["focus"],
+		[],
+	];
+	for (const forcedPseudoClasses of states) {
+		for (const nodeId of nodeIds) {
+			await send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses });
+		}
+		const { result } = await send("Runtime.evaluate", {
+			expression: `Array.from(document.querySelectorAll("#callout-fixtures a, #callout-fixtures a *"))
+				.some(element => getComputedStyle(element).textDecorationLine.includes("underline"))`,
+			returnByValue: true,
+		});
+		if (result.value !== false) {
+			const state = forcedPseudoClasses.join("+") || "默认";
+			throw new Error(`链接或链接内代码存在下划线，状态为 ${state}`);
+		}
+	}
+	console.log("PASS 明暗主题下链接与代码在交互前后均无下划线");
+}
+
 try {
-	const response = await fetch(fixture, { signal: AbortSignal.timeout(8000) });
+	const response = await fetch(fixture, { signal: AbortSignal.timeout(30000) });
 	if (!response.ok) throw new Error("提示框样本返回 HTTP " + response.status);
 	await response.body?.cancel();
 
@@ -88,6 +125,7 @@ try {
 		return result?.value;
 	}, "浏览器未返回实测结果，请查看 " + fixture.href);
 	const { failures, minimumByTheme, coreFillByTheme } = JSON.parse(payload);
+	await checkLinkDecoration(sessionId);
 	if (failures.length) {
 		for (const failure of failures) console.error("FAIL " + failure);
 		process.exitCode = 1;

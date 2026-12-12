@@ -113,6 +113,13 @@
 					if (type === "IMPORTANT") {
 						coreFillByTheme[mode] = contrast(boxStyle.backgroundColor, [surface]).toFixed(2);
 					}
+					const linkedCode = box.querySelector(".markdown-callout-body a code");
+					if (linkedCode) {
+						const style = getComputedStyle(linkedCode);
+						if (style.outlineStyle !== "solid" || parseFloat(style.outlineWidth) < 2) {
+							failures.push(hint + " 代码链接在未悬停时应有 2 px 闭合描边");
+						}
+					}
 					for (const [name, selector, pseudo] of targets) {
 						const element = box.querySelector(selector);
 						if (!element) {

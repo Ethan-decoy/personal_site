@@ -11,6 +11,7 @@
 
 ## 架构与资源边界
 
+- **全站文字禁用下划线**，包括默认、悬停、键盘聚焦、按下、选中和访问后状态。不得用底边、阴影、渐变或伪元素模拟。改动文字交互时遵循[文字与链接](docs/DESIGN.md#文字与链接)，运行 `pnpm check:link-styles`。
 - [App.tsx](src/App.tsx) 管理 Hash 路由、关于页子视图和跨页状态。站内导航用 `history.replaceState`。切走再返回时保留工作面、生活面与娱乐子索引状态。
 - 首页同步进入首包，其他主要页面[懒加载并按需预取](src/page-modules.ts)。新增栏目时核对路由、页面模块、[导航](src/components.tsx)和[主题](src/themes.ts)。普通页面用 `getTheme`，关于页的 `personal` 和 `work` 分支用 `getAboutTheme`。
 - [笔记](src/notes/)正文按文件加载。下划线开头的目录排除在公开清单、搜索和生产正文之外。`_index.md` 是公开目录的索引，不能用文件名前缀隐藏草稿。

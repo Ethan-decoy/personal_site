@@ -1,60 +1,63 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { useI18n } from "../i18n";
-import type { Section, Theme, ThemeMode } from "../themes";
+import type { Theme } from "../themes";
+import "./contact.css";
 
 const TYPE_SPEED_MS = 20;
 const TYPE_PUNCTUATION_PAUSE_MS = 36;
 const TYPE_START_DELAY_MS = 460;
 
+const email = "decoy.thievish318@passinbox.com";
+const profile = "github.com/Ethan-decoy";
+const channels = [
+	{
+		label: "contact.email",
+		value: email,
+		href: `mailto:${email}`,
+		external: false,
+	},
+	{
+		label: "contact.github",
+		value: profile,
+		href: `https://${profile}`,
+		external: true,
+	},
+] as const;
+
 function nextCharacterDelay(character: string): number {
 	return /[./@-]/.test(character) ? TYPE_PUNCTUATION_PAUSE_MS : TYPE_SPEED_MS;
 }
 
-function TypingText({
-	text,
-	delay = 0,
-}: {
-	text: string;
-	delay?: number;
-}) {
+function TypingText({ text }: { text: string }) {
 	const [visible, setVisible] = useState(0);
-	const [started, setStarted] = useState(false);
 
 	useEffect(() => {
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+		if (reduced.matches) {
 			setVisible(text.length);
-			setStarted(false);
 			return;
 		}
-
-		setVisible(0);
-		setStarted(false);
-		let typingTimer: number | null = null;
-		const startTimer = window.setTimeout(() => {
-			setStarted(true);
-			let nextIndex = 0;
-
-			const revealNext = () => {
-				nextIndex += 1;
-				setVisible(nextIndex);
-				if (nextIndex < text.length) {
-					typingTimer = window.setTimeout(
-						revealNext,
-						nextCharacterDelay(text[nextIndex - 1]),
-					);
-				}
-			};
-
-			revealNext();
-		}, delay);
-
-		return () => {
-			window.clearTimeout(startTimer);
-			if (typingTimer !== null) window.clearTimeout(typingTimer);
+		let timer: number;
+		let index = 0;
+		const reveal = () => {
+			index++;
+			setVisible(index);
+			if (index < text.length)
+				timer = window.setTimeout(reveal, nextCharacterDelay(text[index - 1]));
 		};
-	}, [delay, text]);
+		const finish = () => {
+			window.clearTimeout(timer);
+			setVisible(text.length);
+		};
+		timer = window.setTimeout(reveal, TYPE_START_DELAY_MS);
+		reduced.addEventListener("change", finish, { once: true });
+		return () => {
+			window.clearTimeout(timer);
+			reduced.removeEventListener("change", finish);
+		};
+	}, [text]);
 
-	const caretVisible = started && visible < text.length;
+	const caretVisible = visible > 0 && visible < text.length;
 
 	return (
 		<span aria-hidden="true" className="contact-typing-line">
@@ -67,13 +70,7 @@ function TypingText({
 	);
 }
 
-export default function ContactPage({
-	theme,
-}: {
-	theme: Theme;
-	onNavigate: (s: Section) => void;
-	mode?: ThemeMode;
-}) {
+export default function ContactPage({ theme }: { theme: Theme }) {
 	const { t } = useI18n();
 	const contactStyle = {
 		"--contact-text": theme.text,
@@ -82,20 +79,6 @@ export default function ContactPage({
 		"--contact-accent-hover": theme.accentHover,
 		"--contact-border": theme.border,
 	} as CSSProperties;
-	const channels = [
-		{
-			label: t("contact.email"),
-			value: "decoy.thievish318@passinbox.com",
-			href: "mailto:decoy.thievish318@passinbox.com",
-			external: false,
-		},
-		{
-			label: t("contact.github"),
-			value: "github.com/Ethan-decoy",
-			href: "https://github.com/Ethan-decoy",
-			external: true,
-		},
-	] as const;
 
 	return (
 		<section
@@ -116,18 +99,17 @@ export default function ContactPage({
 							{channels.map((item) => (
 								<li key={item.href}>
 									<a
-										aria-label={`${item.label}: ${item.value}`}
+										aria-label={`${t(item.label)}: ${item.value}`}
 										className="contact-channel"
 										href={item.href}
 										rel={item.external ? "noreferrer" : undefined}
 										target={item.external ? "_blank" : undefined}
 									>
-										<span className="contact-channel-label">{item.label}</span>
+										<span className="contact-channel-label">
+											{t(item.label)}
+										</span>
 										<span className="contact-channel-value">
-											<TypingText
-												delay={TYPE_START_DELAY_MS}
-												text={item.value}
-											/>
+											<TypingText text={item.value} />
 										</span>
 									</a>
 								</li>

@@ -32,7 +32,73 @@ class FakeImage {
 	}
 }
 
+function checkIdlePreload(schedule) {
+	const page = new EventTarget();
+	const browser = new EventTarget();
+	const connection = {};
+	const idle = new Map();
+	let nextId = 0;
+	let runs = 0;
+	const task = () => runs++;
+	const flush = () => {
+		for (const [id, callback] of idle) {
+			idle.delete(id);
+			callback();
+		}
+	};
+	page.readyState = "loading";
+	page.visibilityState = "visible";
+	browser.navigator = { connection };
+	browser.requestIdleCallback = (callback) => {
+		idle.set(++nextId, callback);
+		return nextId;
+	};
+	browser.cancelIdleCallback = (id) => idle.delete(id);
+	globalThis.window = browser;
+	globalThis.document = page;
+	try {
+		const cancel = schedule(task);
+		cancel();
+		schedule(task);
+		assert.equal(idle.size, 0, "preloads wait for the page to load");
+		page.readyState = "complete";
+		browser.dispatchEvent(new Event("load"));
+		assert.equal(idle.size, 1);
+		page.visibilityState = "hidden";
+		flush();
+		assert.equal(runs, 0, "hidden pages must defer the work");
+		const cancelHidden = schedule(task);
+		cancelHidden();
+		page.visibilityState = "visible";
+		page.dispatchEvent(new Event("visibilitychange"));
+		flush();
+		assert.equal(runs, 1, "only the active task resumes");
+
+		const cancelIdle = schedule(task);
+		cancelIdle();
+		connection.effectiveType = "2g";
+		schedule(task);
+		connection.effectiveType = "4g";
+		assert.equal(idle.size, 0);
+		schedule(task);
+		connection.saveData = true;
+		flush();
+		assert.equal(runs, 1, "recheck network conditions when idle");
+	} finally {
+		Reflect.deleteProperty(globalThis, "window");
+		Reflect.deleteProperty(globalThis, "document");
+	}
+}
+
 try {
+	const { scheduleIdlePreload } = await vite.ssrLoadModule(
+		"/src/idle-preload.ts",
+	);
+	checkIdlePreload(scheduleIdlePreload);
+	console.log(
+		"PASS idle preloads respect page visibility, cancellation and data saving",
+	);
+
 	const { createImageResourceCache } = await vite.ssrLoadModule(
 		"/src/image-resources.ts",
 	);

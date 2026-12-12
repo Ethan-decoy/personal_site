@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
+import "./check-contribution-refresh.mjs";
 
 const vite = await createServer({
 	server: { middlewareMode: true },
@@ -10,15 +11,17 @@ const vite = await createServer({
 });
 
 try {
-	const [projectsSource, css, workflow, generatorSource] = await Promise.all([
-		readFile(new URL("../src/pages/projects.tsx", import.meta.url), "utf8"),
-		readFile(new URL("../src/index.css", import.meta.url), "utf8"),
+	const [calendarSource, css, workflow] = await Promise.all([
 		readFile(
-			new URL("../.github/workflows/deploy.yml", import.meta.url),
+			new URL("../src/pages/contribution-calendar.tsx", import.meta.url),
 			"utf8",
 		),
 		readFile(
-			new URL("./fetch-github-contributions.mjs", import.meta.url),
+			new URL("../src/pages/contribution-calendar.css", import.meta.url),
+			"utf8",
+		),
+		readFile(
+			new URL("../.github/workflows/deploy.yml", import.meta.url),
 			"utf8",
 		),
 	]);
@@ -43,7 +46,6 @@ try {
 			null,
 			React.createElement(ProjectsPage, {
 				theme: getTheme("github", "light"),
-				onNavigate: () => {},
 			}),
 		),
 	);
@@ -90,7 +92,7 @@ try {
 		},
 		{
 			name: "narrow screens start at the most recent contribution weeks",
-			pass: projectsSource.includes(
+			pass: calendarSource.includes(
 				"scroller.scrollLeft = scroller.scrollWidth",
 			),
 		},
@@ -99,16 +101,6 @@ try {
 			pass:
 				css.includes("@media (prefers-reduced-motion: reduce)") &&
 				css.includes(".github-contribution-week"),
-		},
-		{
-			name: "the generator prefers official GraphQL with a public fallback",
-			pass:
-				generatorSource.includes("https://api.github.com/graphql") &&
-				generatorSource.includes("fetchPublicProfileSnapshot"),
-		},
-		{
-			name: "a failed refresh preserves the last valid snapshot",
-			pass: generatorSource.includes("keeping the existing snapshot"),
 		},
 		{
 			name: "deployment refreshes contribution data before building",

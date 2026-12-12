@@ -94,8 +94,8 @@ const sectionTheme: Record<Section, ThemeKey> = {
 };
 
 function AppInner() {
-	const { locale, setLocale, t } = useI18n();
-	const { mode, setMode } = useThemeMode();
+	const { t } = useI18n();
+	const { mode } = useThemeMode();
 	const [route, setRoute] = useState(readRoute);
 	const active = route.section;
 	const [notesSearchMount, setNotesSearchMount] = useState<HTMLDivElement | null>(
@@ -204,7 +204,7 @@ function AppInner() {
 		);
 	} else {
 		const Page = sectionMap[route.section];
-		pageContent = <Page theme={theme} onNavigate={navigate} mode={mode} />;
+		pageContent = <Page theme={theme} mode={mode} />;
 	}
 
 	return (
@@ -226,8 +226,8 @@ function AppInner() {
 				notesSearchRef={setNotesSearchMount}
 			/>
 			<div className="fixed top-[18px] right-5 z-50 flex items-center gap-2">
-				<ThemeToggle mode={mode} setMode={setMode} theme={theme} />
-				<LangToggle locale={locale} setLocale={setLocale} theme={theme} />
+				<ThemeToggle theme={theme} />
+				<LangToggle theme={theme} />
 			</div>
 			<main className="flex-1">
 				<PageErrorBoundary

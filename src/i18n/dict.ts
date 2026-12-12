@@ -9,6 +9,10 @@ export const dict = {
 	"nav.projects": { zh: "项目", en: "Projects" },
 	"nav.notes": { zh: "笔记", en: "Notes" },
 	"nav.contact": { zh: "联系", en: "Contact" },
+	"nav.menu": { zh: "主导航", en: "Main navigation" },
+	"nav.toDark": { zh: "切换到深色模式", en: "Switch to dark mode" },
+	"nav.toLight": { zh: "切换到浅色模式", en: "Switch to light mode" },
+	"nav.switchLanguage": { zh: "切换到英文", en: "Switch to Chinese" },
 	"page.loading": { zh: "正在加载页面", en: "Loading page" },
 	"page.loadFailed": { zh: "这个页面暂时无法打开", en: "This page couldn’t be opened" },
 	"page.reload": { zh: "重新加载页面", en: "Reload page" },
@@ -27,6 +31,8 @@ export const dict = {
 	// About - view switcher
 	"about.view.work": { zh: "工作", en: "Work" },
 	"about.view.personal": { zh: "生活", en: "Personal" },
+	"about.switchToWork": { zh: "切换到工作", en: "Switch to Work" },
+	"about.switchToPersonal": { zh: "切换到生活", en: "Switch to Personal" },
 	"about.title": { zh: "关于", en: "About" },
 
 	// About - personal

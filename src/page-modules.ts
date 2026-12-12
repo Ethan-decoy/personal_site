@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import { scheduleIdlePreload } from "./idle-preload";
 import HomePage from "./pages/home";
 import type { Section } from "./themes";
 
@@ -32,53 +33,12 @@ export function preloadSection(section: Section): Promise<void> {
 	}
 }
 
-type NetworkAwareNavigator = Navigator & {
-	connection?: {
-		effectiveType?: string;
-		saveData?: boolean;
-	};
-};
-
-type IdleAwareWindow = Window & {
-	requestIdleCallback?: (
-		callback: () => void,
-		options?: { timeout: number },
-	) => number;
-	cancelIdleCallback?: (handle: number) => void;
-};
-
-export function scheduleCommonPagePreload(): () => void {
-	const connection = (navigator as NetworkAwareNavigator).connection;
-	if (
-		connection?.saveData ||
-		connection?.effectiveType === "slow-2g" ||
-		connection?.effectiveType === "2g"
-	) {
-		return () => undefined;
-	}
-
-	const idleWindow = window as IdleAwareWindow;
-	let cancelled = false;
-	let idleHandle: number | undefined;
-	let timeoutHandle: number | undefined;
-	const preload = () => {
-		if (cancelled || document.visibilityState !== "visible") return;
+export function scheduleCommonPagePreload() {
+	return scheduleIdlePreload(() => {
 		void Promise.allSettled([
 			preloadAboutPage(),
 			loadProjectsPage(),
 			loadContactPage(),
 		]);
-	};
-
-	if (idleWindow.requestIdleCallback) {
-		idleHandle = idleWindow.requestIdleCallback(preload, { timeout: 2_000 });
-	} else {
-		timeoutHandle = window.setTimeout(preload, 900);
-	}
-
-	return () => {
-		cancelled = true;
-		if (idleHandle !== undefined) idleWindow.cancelIdleCallback?.(idleHandle);
-		if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
-	};
+	});
 }

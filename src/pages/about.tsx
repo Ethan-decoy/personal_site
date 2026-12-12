@@ -1,17 +1,11 @@
-import {
-	type KeyboardEvent as ReactKeyboardEvent,
-	type ReactNode,
-	useEffect,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import type { Section, Theme } from "../themes";
 import PersonalLifePage, {
 	type EntertainmentSectionId,
 	type PersonalSectionId,
 } from "./about-personal";
+import { focusAdjacentTab } from "./about-tabs";
 
 export type {
 	EntertainmentSectionId,
@@ -21,9 +15,8 @@ export { preloadPersonalImages } from "./about-personal";
 
 type AboutView = "personal" | "work";
 
-type AboutTransitionPhase = "idle" | "exiting" | "entering";
+type AboutTransitionPhase = "idle" | "exiting" | "settling";
 
-// 转场原型：验证“原位收笔、冷暖换色、内容显影”能否统一工作与生活两种气质。
 const ABOUT_EXIT_DURATION = 90;
 const ABOUT_PERSONAL_ENTRY_DURATION = 230;
 const ABOUT_WORK_ENTRY_DURATION = 190;
@@ -44,8 +37,8 @@ function AboutViewHeader({
 	const [inkVisible, setInkVisible] = useState(false);
 	const currentLabel =
 		view === "work" ? t("about.view.work") : t("about.view.personal");
-	const nextLabel =
-		view === "work" ? t("about.view.personal") : t("about.view.work");
+	const switchLabel =
+		view === "work" ? t("about.switchToPersonal") : t("about.switchToWork");
 	const switchIcon = (
 		<svg
 			aria-hidden="true"
@@ -104,7 +97,7 @@ function AboutViewHeader({
 						backgroundColor: theme.bg,
 						border: `1px solid ${theme.border}`,
 					}}
-					aria-label={`切换到${nextLabel}`}
+					aria-label={switchLabel}
 				>
 					<span aria-hidden="true" className="relative z-0">
 						{switchIcon}
@@ -149,23 +142,18 @@ function AboutFaceTransition({
 		view === "personal"
 			? ABOUT_PERSONAL_ENTRY_DURATION
 			: ABOUT_WORK_ENTRY_DURATION;
-	const isVisible = phase === "idle";
+	const isVisible = phase !== "exiting";
 
 	return (
 		<div
 			aria-busy={isSwitching}
 			data-about-transition={phase}
+			className="motion-safe:transition-opacity motion-reduce:transition-none"
 			data-about-view={view}
 			style={{
 				opacity: isVisible ? 1 : 0,
 				pointerEvents: isSwitching ? "none" : undefined,
-				transitionDuration:
-					phase === "exiting"
-						? `${ABOUT_EXIT_DURATION}ms`
-						: phase === "entering"
-							? "0ms"
-							: `${entryDuration}ms`,
-				transitionProperty: "opacity",
+				transitionDuration: `${isVisible ? entryDuration : ABOUT_EXIT_DURATION}ms`,
 				transitionTimingFunction:
 					phase === "exiting"
 						? "cubic-bezier(0.4, 0, 1, 1)"
@@ -242,40 +230,6 @@ function EditorialWorkProfile({
 		return () => observer.disconnect();
 	}, [activeSection]);
 
-	const handleSectionKeyDown = (
-		event: ReactKeyboardEvent<HTMLButtonElement>,
-		sectionId: WorkSectionId,
-	) => {
-		const currentIndex = workSectionOrder.indexOf(sectionId);
-		let nextIndex: number | undefined;
-
-		switch (event.key) {
-			case "ArrowLeft":
-				nextIndex =
-					(currentIndex - 1 + workSectionOrder.length) %
-					workSectionOrder.length;
-				break;
-			case "ArrowRight":
-				nextIndex = (currentIndex + 1) % workSectionOrder.length;
-				break;
-			case "Home":
-				nextIndex = 0;
-				break;
-			case "End":
-				nextIndex = workSectionOrder.length - 1;
-				break;
-			default:
-				return;
-		}
-
-		event.preventDefault();
-		const nextSection = workSectionOrder[nextIndex];
-		onActiveSectionChange(nextSection);
-		requestAnimationFrame(() => {
-			document.getElementById(`work-tab-${nextSection}`)?.focus();
-		});
-	};
-
 	return (
 		<section className="about-work-profile">
 			<p
@@ -322,7 +276,7 @@ function EditorialWorkProfile({
 							}}
 							onFocus={() => onActiveSectionChange(sectionId)}
 							onClick={() => onActiveSectionChange(sectionId)}
-							onKeyDown={(event) => handleSectionKeyDown(event, sectionId)}
+							onKeyDown={focusAdjacentTab}
 							className="relative flex w-full min-w-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[2px] px-1 pt-1 pb-4 text-[13px] outline-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none sm:text-[15px]"
 							style={{
 								color: active ? theme.text : theme.textSec,
@@ -502,71 +456,33 @@ export default function AboutPage({
 }) {
 	const { t } = useI18n();
 	const view = aboutView ?? "work";
-	const [transitionPhase, setTransitionPhase] =
-		useState<AboutTransitionPhase>("idle");
-	const [isViewSwitching, setIsViewSwitching] = useState(false);
-	const switchInFlightRef = useRef(false);
-	const pendingViewRef = useRef<AboutView | null>(null);
-	const switchTimerRef = useRef<number | null>(null);
-	const finishTimerRef = useRef<number | null>(null);
-	const entryFrameRef = useRef<number | null>(null);
-
-	useEffect(
-		() => () => {
-			if (switchTimerRef.current !== null)
-				window.clearTimeout(switchTimerRef.current);
-			if (finishTimerRef.current !== null)
-				window.clearTimeout(finishTimerRef.current);
-			if (entryFrameRef.current !== null)
-				window.cancelAnimationFrame(entryFrameRef.current);
-			switchInFlightRef.current = false;
-			pendingViewRef.current = null;
-		},
-		[],
-	);
+	// Record navigation on click. Only the displayed face waits for the fade.
+	const [displayedView, setDisplayedView] = useState(view);
+	const [settling, setSettling] = useState(false);
+	const transitionPhase: AboutTransitionPhase =
+		displayedView !== view ? "exiting" : settling ? "settling" : "idle";
+	const isViewSwitching = transitionPhase !== "idle";
 
 	useLayoutEffect(() => {
-		if (pendingViewRef.current !== view) return;
-
-		setTransitionPhase("entering");
-		entryFrameRef.current = window.requestAnimationFrame(() => {
-			entryFrameRef.current = null;
-			setTransitionPhase("idle");
-
-			const entryDuration =
-				view === "personal"
-					? ABOUT_PERSONAL_ENTRY_DURATION
-					: ABOUT_WORK_ENTRY_DURATION;
-			finishTimerRef.current = window.setTimeout(
-				() => {
-					finishTimerRef.current = null;
-					pendingViewRef.current = null;
-					switchInFlightRef.current = false;
-					setIsViewSwitching(false);
-				},
-				Math.max(entryDuration, ABOUT_THEME_SETTLE_DURATION),
-			);
-		});
-	}, [view]);
-
-	const switchAboutView = () => {
-		if (switchInFlightRef.current) return;
-
-		const nextView = view === "work" ? "personal" : "work";
+		if (transitionPhase === "idle") return;
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			onNavigate("about", nextView);
+			setDisplayedView(view);
+			setSettling(false);
 			return;
 		}
+		const exiting = transitionPhase === "exiting";
+		const timer = window.setTimeout(() => {
+			if (exiting) setDisplayedView(view);
+			setSettling(exiting);
+		}, exiting ? ABOUT_EXIT_DURATION : ABOUT_THEME_SETTLE_DURATION);
+		return () => window.clearTimeout(timer);
+	}, [transitionPhase, view]);
 
-		switchInFlightRef.current = true;
-		pendingViewRef.current = nextView;
-		setIsViewSwitching(true);
-		setTransitionPhase("exiting");
-		switchTimerRef.current = window.setTimeout(() => {
-			switchTimerRef.current = null;
-			onNavigate("about", nextView);
-		}, ABOUT_EXIT_DURATION);
+	const switchAboutView = () => {
+		if (isViewSwitching) return;
+		onNavigate("about", view === "work" ? "personal" : "work");
 	};
+
 	const skills = [
 		{
 			label: t("about.skills.measurement"),
@@ -600,7 +516,7 @@ export default function AboutPage({
 				isSwitching={isViewSwitching}
 			/>
 			<AboutFaceTransition
-				view={view}
+				view={displayedView}
 				phase={transitionPhase}
 				isSwitching={isViewSwitching}
 				front={

@@ -1,6 +1,16 @@
-import type { ReactNode, Ref } from "react";
+import {
+	type CSSProperties,
+	type ReactNode,
+	type Ref,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
 import { useI18n } from "./i18n";
+import { useThemeMode } from "./theme-mode";
 import type { Section, Theme } from "./themes";
+import "./navigation.css";
 
 export function LoadingIndicator({
 	label,
@@ -52,6 +62,14 @@ export function SectionTitle({
 	);
 }
 
+const sections: readonly Section[] = [
+	"home",
+	"about",
+	"projects",
+	"notes",
+	"contact",
+];
+
 export function NavBar({
 	theme,
 	active,
@@ -66,51 +84,110 @@ export function NavBar({
 	notesSearchRef?: Ref<HTMLDivElement>;
 }) {
 	const { t } = useI18n();
-	const links: { key: Section; label: string }[] = [
-		{ key: "home", label: t("nav.home") },
-		{ key: "about", label: t("nav.about") },
-		{ key: "projects", label: t("nav.projects") },
-		{ key: "notes", label: t("nav.notes") },
-		{ key: "contact", label: t("nav.contact") },
-	];
+	const [expanded, setExpanded] = useState(false);
+	const linksId = useId();
+	const menu = useRef<HTMLDivElement>(null);
+	const trigger = useRef<HTMLButtonElement>(null);
+
+	useEffect(() => {
+		if (!expanded) return;
+		const close = () => setExpanded(false);
+		const closeOutside = (event: Event) => {
+			if (event.target instanceof Node && !menu.current?.contains(event.target))
+				close();
+		};
+		const dismiss = (event: KeyboardEvent) => {
+			if (event.key !== "Escape" || event.isComposing || event.defaultPrevented)
+				return;
+			close();
+			trigger.current?.focus({ preventScroll: true });
+		};
+		const desktop = window.matchMedia("(min-width: 48rem)");
+		desktop.addEventListener("change", close);
+		document.addEventListener("pointerdown", closeOutside);
+		document.addEventListener("focusin", closeOutside);
+		document.addEventListener("keydown", dismiss);
+		window.addEventListener("hashchange", close);
+		return () => {
+			desktop.removeEventListener("change", close);
+			document.removeEventListener("pointerdown", closeOutside);
+			document.removeEventListener("focusin", closeOutside);
+			document.removeEventListener("keydown", dismiss);
+			window.removeEventListener("hashchange", close);
+		};
+	}, [expanded]);
+
+	const navigate = (section: Section) => {
+		if (expanded) {
+			setExpanded(false);
+			trigger.current?.focus({ preventScroll: true });
+		}
+		onNavigate(section);
+	};
 
 	return (
 		<nav
-			className="fixed top-0 left-0 right-0 z-40 motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-out"
-			style={{ backgroundColor: `${theme.bg}ee`, backdropFilter: "blur(12px)" }}
+			aria-label={t("nav.menu")}
+			className="site-nav fixed top-0 left-0 right-0 z-40 motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-out"
+			style={
+				{
+					backgroundColor: `${theme.bg}ee`,
+					backdropFilter: "blur(12px)",
+					"--nav-bg": theme.bg,
+					"--nav-muted": theme.textSec,
+					"--nav-wash": theme.accentLight,
+					"--nav-border": theme.border,
+				} as CSSProperties
+			}
 		>
 			<div className="max-w-5xl mx-auto flex items-center justify-between px-4 md:px-8 py-4">
-				<span
-					className="text-base font-bold tracking-widest cursor-pointer select-none shrink-0"
-					style={{ color: theme.text }}
-					onClick={() => onNavigate("home")}
+				<button
+					type="button"
+					className="text-base font-bold tracking-widest cursor-pointer select-none shrink-0 max-[23rem]:text-sm max-[23rem]:tracking-normal"
+					aria-label={`Ethan C. · ${t("nav.home")}`}
+					onClick={() => navigate("home")}
 				>
 					ETHAN C.
-				</span>
+				</button>
 				{active === "notes" && (
 					<div className="notes-nav-search-slot" ref={notesSearchRef} />
 				)}
-				<div
-					className="flex gap-1 overflow-x-auto ml-2 mr-24 items-center"
-					style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
-				>
-					{links.map((l) => (
-						<button
-							key={l.key}
-							onPointerEnter={() => onPrefetch?.(l.key)}
-							onFocus={() => onPrefetch?.(l.key)}
-							onTouchStart={() => onPrefetch?.(l.key)}
-							className="px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ease-out relative whitespace-nowrap shrink-0"
-							style={{
-								color: active === l.key ? theme.text : theme.textSec,
-								backgroundColor:
-									active === l.key ? theme.accentLight : "transparent",
-							}}
-							onClick={() => onNavigate(l.key)}
+				<div className="ml-2 mr-24 max-[23rem]:mr-20 shrink-0" ref={menu}>
+					<button
+						type="button"
+						className="site-nav-trigger"
+						ref={trigger}
+						aria-controls={linksId}
+						aria-expanded={expanded}
+						aria-label={`${t("nav.menu")} · ${t(`nav.${active}`)}`}
+						onClick={() => setExpanded(!expanded)}
+					>
+						{t(`nav.${active}`)}
+						<svg
+							aria-hidden="true"
+							width="14"
+							height="14"
+							viewBox="0 0 16 16"
+							fill="none"
 						>
-							{l.label}
-						</button>
-					))}
+							<path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
+						</svg>
+					</button>
+					<div id={linksId} className="site-nav-links">
+						{sections.map((section) => (
+							<button
+								key={section}
+								type="button"
+								aria-current={active === section ? "page" : undefined}
+								onPointerEnter={() => onPrefetch?.(section)}
+								onFocus={() => onPrefetch?.(section)}
+								onTouchStart={() => onPrefetch?.(section)}
+								onClick={() => navigate(section)}
+							>
+								{t(`nav.${section}`)}
+							</button>
+						))}
+					</div>
 				</div>
 			</div>
 		</nav>
@@ -125,21 +202,19 @@ function ToggleButton({
 }: { onClick: () => void; icon: ReactNode; label: string; theme: Theme }) {
 	return (
 		<button
-			className="flex items-center justify-center w-8 h-8 rounded-full cursor-pointer transition-all duration-200 ease-out"
-			style={{
-				color: theme.textSec,
-				backgroundColor: `${theme.bg}ee`,
-				backdropFilter: "blur(12px)",
-				border: `1px solid ${theme.border}`,
-				boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-			}}
+			type="button"
+			className="site-toggle flex items-center justify-center w-8 h-8 rounded-full cursor-pointer motion-safe:transition-colors duration-200 ease-out"
+			style={
+				{
+					color: theme.textSec,
+					backgroundColor: `${theme.bg}ee`,
+					backdropFilter: "blur(12px)",
+					"--toggle-border": theme.border,
+					"--toggle-accent": theme.accent,
+					boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
+				} as CSSProperties
+			}
 			onClick={onClick}
-			onMouseEnter={(e) => {
-				e.currentTarget.style.borderColor = theme.accent;
-			}}
-			onMouseLeave={(e) => {
-				e.currentTarget.style.borderColor = theme.border;
-			}}
 			aria-label={label}
 		>
 			{icon}
@@ -147,18 +222,16 @@ function ToggleButton({
 	);
 }
 
-export function LangToggle({
-	locale,
-	setLocale,
-	theme,
-}: { locale: string; setLocale: (l: "zh" | "en") => void; theme: Theme }) {
+export function LangToggle({ theme }: { theme: Theme }) {
+	const { locale, setLocale, t } = useI18n();
 	return (
 		<ToggleButton
 			theme={theme}
-			label="Switch language"
+			label={t("nav.switchLanguage")}
 			onClick={() => setLocale(locale === "zh" ? "en" : "zh")}
 			icon={
 				<svg
+					aria-hidden="true"
 					width="14"
 					height="14"
 					viewBox="0 0 24 24"
@@ -177,23 +250,18 @@ export function LangToggle({
 	);
 }
 
-export function ThemeToggle({
-	mode,
-	setMode,
-	theme,
-}: {
-	mode: "light" | "dark";
-	setMode: (m: "light" | "dark") => void;
-	theme: Theme;
-}) {
+export function ThemeToggle({ theme }: { theme: Theme }) {
+	const { mode, setMode } = useThemeMode();
+	const { t } = useI18n();
 	return (
 		<ToggleButton
 			theme={theme}
-			label="Toggle theme"
+			label={t(mode === "light" ? "nav.toDark" : "nav.toLight")}
 			onClick={() => setMode(mode === "light" ? "dark" : "light")}
 			icon={
 				mode === "light" ? (
 					<svg
+						aria-hidden="true"
 						width="14"
 						height="14"
 						viewBox="0 0 24 24"
@@ -207,6 +275,7 @@ export function ThemeToggle({
 					</svg>
 				) : (
 					<svg
+						aria-hidden="true"
 						width="14"
 						height="14"
 						viewBox="0 0 24 24"
@@ -249,25 +318,20 @@ export function Footer({
 			className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-6 md:py-8"
 			style={{ borderTop: `1px solid ${theme.borderLight}` }}
 		>
-			<div className="flex justify-between items-center">
+			<div className="flex justify-between items-center gap-6">
 				<p className="text-xs tracking-wide" style={{ color: theme.textSec }}>
 					&copy; 2026 Ethan C.
 				</p>
-				<a
-					className="text-xs font-medium transition-all duration-200 ease-out cursor-pointer"
+				<button
+					type="button"
+					className="text-xs font-medium motion-safe:transition-colors duration-200 ease-out cursor-pointer hover:underline focus-visible:underline"
 					style={{ color: theme.textSec }}
 					onClick={() => onNavigate("contact")}
 					onPointerEnter={() => onPrefetch?.("contact")}
 					onFocus={() => onPrefetch?.("contact")}
-					onMouseEnter={(e) => {
-						e.currentTarget.style.color = theme.accent;
-					}}
-					onMouseLeave={(e) => {
-						e.currentTarget.style.color = theme.textSec;
-					}}
 				>
 					{t("footer.contact")}
-				</a>
+				</button>
 			</div>
 			{section === "notes" && (
 				<p className="mt-3 text-xs" style={{ color: theme.textSec }}>

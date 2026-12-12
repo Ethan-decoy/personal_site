@@ -1,19 +1,17 @@
 // 正式生活页：近来记录当下，相信承载价值，娱乐收纳正在玩的、看的与听的。
 import {
 	type CSSProperties,
-	type KeyboardEvent as ReactKeyboardEvent,
 	useEffect,
 	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
 import { type DictKey, useI18n } from "../i18n";
-import {
-	type ImageLoadPriority,
-	prepareImage,
-	scheduleImageWarmup,
-} from "../image-resources";
+import { prepareImage, scheduleImageWarmup } from "../image-resources";
+import { getPreferredScrollBehavior } from "../scroll-behavior";
 import type { Theme } from "../themes";
+import { focusAdjacentTab } from "./about-tabs";
+import GamePosterCarousel, { type GamePoster } from "./game-poster-carousel";
 
 const SERVE_PEOPLE_RED = "#D52B1E";
 
@@ -88,18 +86,6 @@ function resolvePersonalImage(path: string) {
 	return `${import.meta.env.BASE_URL}${path}`;
 }
 
-type PersonalLifeLabels = {
-	index: string;
-	beliefs: string;
-	recent: string;
-	entertainment: string;
-	entertainmentIndex: string;
-	playing: string;
-	watching: string;
-	listening: string;
-	back: string;
-};
-
 function ServePeopleMark({
 	color,
 	className = "",
@@ -135,23 +121,15 @@ function ServePeopleMark({
 	);
 }
 
-export type PersonalSectionId = "recent" | "beliefs" | "entertainment";
-export type EntertainmentSectionId = "playing" | "watching" | "listening";
+const personalSectionOrder = ["recent", "beliefs", "entertainment"] as const;
+const entertainmentSectionOrder = ["playing", "watching", "listening"] as const;
+
+export type PersonalSectionId = (typeof personalSectionOrder)[number];
+export type EntertainmentSectionId = (typeof entertainmentSectionOrder)[number];
 type LifePanelId =
 	| Exclude<PersonalSectionId, "entertainment">
 	| EntertainmentSectionId;
 type BeliefsLayer = "overview" | "service";
-
-const personalSectionOrder: readonly PersonalSectionId[] = [
-	"recent",
-	"beliefs",
-	"entertainment",
-];
-const entertainmentSectionOrder: readonly EntertainmentSectionId[] = [
-	"playing",
-	"watching",
-	"listening",
-];
 
 function isEntertainmentPanel(
 	panel: LifePanelId,
@@ -159,106 +137,38 @@ function isEntertainmentPanel(
 	return entertainmentSectionOrder.includes(panel as EntertainmentSectionId);
 }
 
-function focusAdjacentTab<T extends string>(
-	event: ReactKeyboardEvent<HTMLButtonElement>,
-	current: T,
-	order: readonly T[],
-	tabRefs: Record<T, HTMLButtonElement | null>,
-) {
-	const currentIndex = order.indexOf(current);
-	let nextIndex: number | undefined;
-
-	switch (event.key) {
-		case "ArrowLeft":
-			nextIndex = (currentIndex - 1 + order.length) % order.length;
-			break;
-		case "ArrowRight":
-			nextIndex = (currentIndex + 1) % order.length;
-			break;
-		case "Home":
-			nextIndex = 0;
-			break;
-		case "End":
-			nextIndex = order.length - 1;
-			break;
-		default:
-			return;
-	}
-
-	event.preventDefault();
-	const next = order[nextIndex];
-	if (!next) return;
-	requestAnimationFrame(() => tabRefs[next]?.focus());
-}
-
-type MagneticPoster = {
-	accent: string;
-	altKey: DictKey;
-	credit: string;
-	sourceUrl: string;
-	src: string;
-	title: string;
-};
-
-type MagneticTransition = {
-	from: MagneticPoster;
-	to: MagneticPoster;
-};
-
-const MAGNETIC_POSTERS: MagneticPoster[] = [
+const GAME_POSTERS: GamePoster[] = [
 	{
 		accent: "#C4473D",
 		altKey: "about.favorites.game.rainbowSixSiege",
 		credit: "Ubisoft Montréal",
 		sourceUrl:
 			"https://staticctf.ubisoft.com/J3yJr34U2pZ2Ieem48Dwy9uqj5PNUQTn/1lKKKfKHD5f84ViM2NHBOJ/b9c76f9a1e2356f1338d82122041282a/R6_KEYART_1920x1080.jpg",
-		src: "assets/favorites/games/rainbow-six-siege-key-art.webp",
+		src: resolvePersonalImage(
+			"assets/favorites/games/rainbow-six-siege-key-art.webp",
+		),
 		title: "Rainbow Six Siege",
 	},
 ];
 
-const MAGNETIC_PIXEL_SPREAD_MS = 280;
-const MAGNETIC_PIXEL_DURATION_MS = MAGNETIC_PIXEL_SPREAD_MS;
-const MAGNETIC_AUTOPLAY_DELAY_MS = 6_000;
-
-function resolvePosterSrc(poster: MagneticPoster) {
-	return `${import.meta.env.BASE_URL}${poster.src}`;
-}
-
-function loadPosterImage(
-	poster: MagneticPoster,
-	priority: ImageLoadPriority = "auto",
-) {
-	return prepareImage(resolvePosterSrc(poster), priority);
-}
-
-const PERSONAL_PANEL_IMAGES: Partial<Record<LifePanelId, string[]>> = {
+const PERSONAL_PANEL_IMAGES: Record<LifePanelId, string[]> = {
 	recent: [resolvePersonalImage(PERSONAL_IMAGE_PATHS.recent)],
 	beliefs: [resolvePersonalImage(PERSONAL_IMAGE_PATHS.beliefs)],
-	watching: WATCHING_COLLECTIONS[0]?.series
-		.slice(0, 1)
-		.map((series) => resolvePersonalImage(series.src)),
+	playing: GAME_POSTERS.map((poster) => poster.src),
+	watching:
+		WATCHING_COLLECTIONS[0]?.series
+			.slice(0, 1)
+			.map((series) => resolvePersonalImage(series.src)) ?? [],
 	listening: [resolvePersonalImage(PERSONAL_IMAGE_PATHS.listening)],
 };
 
-function preparePersonalPanel(panel: LifePanelId): Promise<void> {
-	if (panel === "playing") {
-		const [currentPoster, ...upcomingPosters] = MAGNETIC_POSTERS;
-		for (const poster of upcomingPosters) {
-			void loadPosterImage(poster, "low").catch(() => undefined);
-		}
-		return currentPoster
-			? loadPosterImage(currentPoster, "high").then(() => undefined)
-			: Promise.resolve();
-	}
-
-	const [current, ...upcoming] = PERSONAL_PANEL_IMAGES[panel] ?? [];
-	for (const source of upcoming) {
+async function preparePersonalPanel(panel: LifePanelId) {
+	const [first, ...remaining] = PERSONAL_PANEL_IMAGES[panel];
+	for (const source of remaining) {
 		void prepareImage(source, "low").catch(() => undefined);
 	}
-	return current
-		? prepareImage(current, "high").then(() => undefined)
-		: Promise.resolve();
+	// A failed preload must leave both tab activation and image retries available.
+	if (first) await prepareImage(first, "high").catch(() => undefined);
 }
 
 let personalImageWarmupStarted = false;
@@ -266,336 +176,41 @@ let personalImageWarmupStarted = false;
 export function preloadPersonalImages(): void {
 	if (personalImageWarmupStarted) return;
 	personalImageWarmupStarted = true;
-	scheduleImageWarmup([
-		...Object.values(PERSONAL_PANEL_IMAGES).flatMap((sources) => sources ?? []),
-		...MAGNETIC_POSTERS.map(resolvePosterSrc),
-	]);
+	scheduleImageWarmup(Object.values(PERSONAL_PANEL_IMAGES).flat());
 }
 
-function fillRandomSwitchPoints(points: Uint8Array) {
-	const maximumChunkSize = 65_536;
-	for (let offset = 0; offset < points.length; offset += maximumChunkSize) {
-		crypto.getRandomValues(
-			points.subarray(
-				offset,
-				Math.min(offset + maximumChunkSize, points.length),
-			),
-		);
-	}
-}
+const PANEL_EXIT_MS = 110;
 
-function MagneticPixelField({
-	transition,
-	onComplete,
-}: {
-	transition: MagneticTransition;
-	onComplete: () => void;
-}) {
-	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const onCompleteRef = useRef(onComplete);
+function useLifePanel(target: LifePanelId) {
+	const [displayedPanel, setDisplayedPanel] = useState(target);
+	const [readyPanel, setReadyPanel] = useState(target);
 
 	useEffect(() => {
-		onCompleteRef.current = onComplete;
-	}, [onComplete]);
+		let cancelled = false;
+		void preparePersonalPanel(target).then(() => {
+			if (!cancelled) setReadyPanel(target);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [target]);
 
+	// Returning to the displayed tab cancels its fade immediately, even mid-exit.
+	const fadingOut = target !== displayedPanel && readyPanel === target;
 	useLayoutEffect(() => {
-		const canvas = canvasRef.current;
-		if (!canvas) return;
-		let cancelled = false;
-		let animationFrame = 0;
-
-		const renderTransition = async () => {
-			try {
-				const [fromImage, toImage] = await Promise.all([
-					loadPosterImage(transition.from),
-					loadPosterImage(transition.to),
-				]);
-				if (cancelled) return;
-
-				const bounds = canvas.getBoundingClientRect();
-				const width = Math.max(1, Math.round(bounds.width));
-				const height = Math.max(1, Math.round(bounds.height));
-				const context = canvas.getContext("2d", { alpha: false });
-				if (!context) {
-					onCompleteRef.current();
-					return;
-				}
-
-				canvas.width = width;
-				canvas.height = height;
-
-				const sampleCanvas = document.createElement("canvas");
-				sampleCanvas.width = width;
-				sampleCanvas.height = height;
-				const sampleContext = sampleCanvas.getContext("2d", {
-					alpha: false,
-					willReadFrequently: true,
-				});
-				if (!sampleContext) {
-					onCompleteRef.current();
-					return;
-				}
-
-				sampleContext.imageSmoothingEnabled = true;
-				sampleContext.imageSmoothingQuality = "high";
-				sampleContext.drawImage(fromImage, 0, 0, width, height);
-				const fromPixels = sampleContext.getImageData(0, 0, width, height).data;
-				sampleContext.clearRect(0, 0, width, height);
-				sampleContext.drawImage(toImage, 0, 0, width, height);
-				const toPixels = sampleContext.getImageData(0, 0, width, height).data;
-
-				const output = context.createImageData(width, height);
-				const outputPixels = output.data;
-				const switchPoints = new Uint8Array(width * height);
-				fillRandomSwitchPoints(switchPoints);
-
-				const startedAt = performance.now();
-				const draw = (now: number) => {
-					const elapsed = now - startedAt;
-					const switchThreshold = Math.min(
-						255,
-						Math.floor((elapsed / MAGNETIC_PIXEL_SPREAD_MS) * 256),
-					);
-
-					for (
-						let index = 0, offset = 0;
-						index < switchPoints.length;
-						index++, offset += 4
-					) {
-						const source =
-							switchPoints[index] > switchThreshold ? fromPixels : toPixels;
-						outputPixels[offset] = source[offset];
-						outputPixels[offset + 1] = source[offset + 1];
-						outputPixels[offset + 2] = source[offset + 2];
-						outputPixels[offset + 3] = 255;
-					}
-
-					context.putImageData(output, 0, 0);
-					if (elapsed < MAGNETIC_PIXEL_DURATION_MS) {
-						animationFrame = window.requestAnimationFrame(draw);
-					} else {
-						onCompleteRef.current();
-					}
-				};
-
-				draw(startedAt);
-			} catch {
-				if (!cancelled) onCompleteRef.current();
-			}
-		};
-
-		void renderTransition();
-		return () => {
-			cancelled = true;
-			window.cancelAnimationFrame(animationFrame);
-		};
-	}, [transition]);
-
-	return (
-		<span
-			aria-hidden="true"
-			className="pointer-events-none absolute inset-0 block"
-		>
-			<img
-				src={resolvePosterSrc(transition.from)}
-				alt=""
-				className="absolute inset-0 block h-full w-full object-cover"
-				width={1440}
-				height={810}
-				decoding="async"
-			/>
-			<canvas
-				ref={canvasRef}
-				className="absolute inset-0 block h-full w-full [image-rendering:pixelated]"
-			/>
-		</span>
-	);
-}
-
-function GamePosterCarousel({
-	theme,
-	label,
-}: {
-	theme: Theme;
-	label: string;
-}) {
-	const { t } = useI18n();
-	const [currentIndex, setCurrentIndex] = useState(0);
-	const [transition, setTransition] = useState<MagneticTransition | null>(null);
-	const [postersReady, setPostersReady] = useState(false);
-	const [hasKeyboardFocusWithin, setHasKeyboardFocusWithin] = useState(false);
-	const [isInViewport, setIsInViewport] = useState(true);
-	const figureRef = useRef<HTMLElement>(null);
-	const current = MAGNETIC_POSTERS[currentIndex];
-	const hasMultiplePosters = MAGNETIC_POSTERS.length > 1;
-
-	useEffect(() => {
-		const figure = figureRef.current;
-		if (!figure || !("IntersectionObserver" in window)) return;
-
-		const observer = new IntersectionObserver(
-			([entry]) => setIsInViewport(entry?.isIntersecting ?? false),
-			{ threshold: 0.2 },
-		);
-		observer.observe(figure);
-		return () => observer.disconnect();
-	}, []);
-
-	useEffect(() => {
-		let cancelled = false;
-		void Promise.all(
-			MAGNETIC_POSTERS.map((poster) => loadPosterImage(poster, "low")),
-		)
-			.then(() => {
-				if (!cancelled) setPostersReady(true);
-			})
-			.catch(() => undefined);
-		return () => {
-			cancelled = true;
-		};
-	}, []);
-
-	const selectPoster = (nextIndex: number) => {
-		if (transition || nextIndex === currentIndex) return;
-		const next = MAGNETIC_POSTERS[nextIndex];
-		if (!next) return;
-
+		if (!fadingOut) return;
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setCurrentIndex(nextIndex);
+			setDisplayedPanel(target);
 			return;
 		}
+		const timer = window.setTimeout(
+			() => setDisplayedPanel(target),
+			PANEL_EXIT_MS,
+		);
+		return () => window.clearTimeout(timer);
+	}, [fadingOut, target]);
 
-		setTransition({ from: current, to: next });
-		setCurrentIndex(nextIndex);
-	};
-
-	const autoplayPaused =
-		!postersReady ||
-		transition !== null ||
-		hasKeyboardFocusWithin ||
-		!isInViewport;
-
-	useEffect(() => {
-		if (
-			!hasMultiplePosters ||
-			autoplayPaused ||
-			window.matchMedia("(prefers-reduced-motion: reduce)").matches
-		) {
-			return;
-		}
-
-		let timeout = 0;
-		const schedule = () => {
-			if (document.visibilityState !== "visible") return;
-			timeout = window.setTimeout(() => {
-				const nextIndex = (currentIndex + 1) % MAGNETIC_POSTERS.length;
-				const next = MAGNETIC_POSTERS[nextIndex];
-				if (!next) return;
-
-				setTransition({ from: current, to: next });
-				setCurrentIndex(nextIndex);
-			}, MAGNETIC_AUTOPLAY_DELAY_MS);
-		};
-		const handleVisibilityChange = () => {
-			window.clearTimeout(timeout);
-			schedule();
-		};
-
-		schedule();
-		document.addEventListener("visibilitychange", handleVisibilityChange);
-		return () => {
-			window.clearTimeout(timeout);
-			document.removeEventListener("visibilitychange", handleVisibilityChange);
-		};
-	}, [autoplayPaused, current, currentIndex, hasMultiplePosters]);
-
-	return (
-		<figure
-			ref={figureRef}
-			className="mx-auto w-full max-w-4xl"
-			aria-label={
-				hasMultiplePosters ? `${label} · ${t("about.playing.carousel")}` : label
-			}
-			data-source={current.sourceUrl}
-			onPointerDownCapture={() => setHasKeyboardFocusWithin(false)}
-			onFocusCapture={(event) =>
-				setHasKeyboardFocusWithin(
-					event.target instanceof Element &&
-						event.target.matches(":focus-visible"),
-				)
-			}
-			onBlurCapture={(event) => {
-				const nextTarget = event.relatedTarget;
-				if (
-					!(nextTarget instanceof Node) ||
-					!event.currentTarget.contains(nextTarget)
-				) {
-					setHasKeyboardFocusWithin(false);
-				}
-			}}
-		>
-			<div
-				className="relative isolate aspect-video w-full overflow-hidden rounded-[4px]"
-				style={{
-					backgroundColor: theme.bgDeep,
-					border: `1px solid ${theme.borderLight}`,
-				}}
-			>
-				<img
-					src={resolvePosterSrc(current)}
-					alt={t(current.altKey)}
-					className="block h-full w-full object-cover"
-					width={1440}
-					height={810}
-					decoding="async"
-					fetchPriority="high"
-					draggable={false}
-				/>
-				{transition && (
-					<MagneticPixelField
-						transition={transition}
-						onComplete={() => setTransition(null)}
-					/>
-				)}
-			</div>
-
-			{hasMultiplePosters && (
-				<div className="mt-5 flex items-center justify-center">
-					<div className="flex items-center justify-center gap-4">
-						{MAGNETIC_POSTERS.map((item, index) => {
-							const selected = index === currentIndex;
-							return (
-								<button
-									key={item.src}
-									type="button"
-									onClick={() => selectPoster(index)}
-									disabled={transition !== null}
-									aria-label={`${index + 1} · ${item.title}`}
-									aria-current={selected ? "true" : undefined}
-									className="h-3.5 w-3.5 cursor-pointer rounded-full outline-none disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-3"
-									style={{
-										backgroundColor: item.accent,
-										boxShadow: selected
-											? `0 0 0 2px ${theme.bg}, 0 0 0 3px ${theme.accent}`
-											: `0 0 0 1px ${theme.border}`,
-										outlineColor: theme.accent,
-										transform: selected ? "scale(1.12)" : undefined,
-									}}
-								/>
-							);
-						})}
-					</div>
-				</div>
-			)}
-
-			<figcaption
-				className="mt-4 text-center text-[10px] font-medium tracking-[0.13em] sm:text-[11px]"
-				style={{ color: theme.textSec }}
-			>
-				{current.title}&nbsp; · &nbsp;{current.credit}
-			</figcaption>
-		</figure>
-	);
+	return { displayedPanel, fadingOut };
 }
 
 function WatchingCollections({
@@ -815,59 +430,65 @@ function RecentLifeNotes({
 	);
 }
 
-function LifePrimaryIndex({
+function LifeTabs<T extends PersonalSectionId | EntertainmentSectionId>({
 	theme,
-	label,
-	sections,
+	order,
 	active,
+	secondary = false,
 	onActivate,
-	onKeyDown,
-	onTabRef,
 	onPrepare,
 }: {
 	theme: Theme;
-	label: string;
-	sections: { id: PersonalSectionId; label: string }[];
-	active: PersonalSectionId;
-	onActivate: (section: PersonalSectionId) => void;
-	onKeyDown: (
-		event: ReactKeyboardEvent<HTMLButtonElement>,
-		section: PersonalSectionId,
-	) => void;
-	onTabRef: (
-		section: PersonalSectionId,
-		element: HTMLButtonElement | null,
-	) => void;
-	onPrepare: (section: PersonalSectionId) => void;
+	order: readonly T[];
+	active: T;
+	secondary?: boolean;
+	onActivate: (id: T) => void;
+	onPrepare: (id: T) => void;
 }) {
+	const { t } = useI18n();
+	const prefix = secondary ? "life-entertainment" : "life";
 	return (
 		<div
 			role="tablist"
-			aria-label={label}
-			data-index-treatment="wash"
-			className="grid w-full grid-cols-3 pb-8"
+			aria-label={t(
+				secondary
+					? "about.personal.entertainment.index"
+					: "about.personal.index",
+			)}
+			data-index-treatment={secondary ? undefined : "wash"}
+			className={
+				secondary
+					? "mx-auto grid w-full max-w-sm grid-cols-3 gap-2"
+					: "grid w-full grid-cols-3 pb-8"
+			}
 		>
-			{sections.map((section) => {
-				const selected = active === section.id;
-				const anchor = section.id === "beliefs";
+			{order.map((id) => {
+				const selected = active === id;
+				const anchor = id === "beliefs";
+				const prepare = () => onPrepare(id);
 
 				return (
 					<button
-						key={section.id}
-						id={`life-tab-${section.id}`}
+						key={id}
+						id={`${prefix}-tab-${id}`}
 						type="button"
 						role="tab"
 						aria-selected={selected}
-						aria-controls="life-panel"
+						aria-controls={`${prefix}-panel`}
 						tabIndex={selected ? 0 : -1}
-						ref={(element) => onTabRef(section.id, element)}
-						onPointerEnter={() => onPrepare(section.id)}
-						onFocus={() => onPrepare(section.id)}
-						onTouchStart={() => onPrepare(section.id)}
-						onClick={() => onActivate(section.id)}
-						onKeyDown={(event) => onKeyDown(event, section.id)}
-						className={`flex min-h-10 min-w-0 w-[88%] max-w-[13rem] cursor-pointer items-center justify-center justify-self-center rounded-full px-2 text-xs tracking-[0.045em] outline-none transition-[background-color,color] duration-[180ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none sm:w-[78%] sm:text-[13px] ${
-							selected || anchor ? "font-semibold" : "font-medium"
+						onPointerEnter={prepare}
+						onFocus={prepare}
+						onTouchStart={prepare}
+						onClick={() => onActivate(id)}
+						onKeyDown={focusAdjacentTab}
+						className={`flex min-w-0 cursor-pointer items-center justify-center rounded-full outline-none transition-[background-color,color] duration-[180ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none ${
+							secondary
+								? "min-h-9 px-3 text-[11px] tracking-[0.06em] sm:text-xs"
+								: "min-h-10 w-[88%] max-w-[13rem] justify-self-center px-2 text-xs tracking-[0.045em] sm:w-[78%] sm:text-[13px]"
+						} ${
+							!secondary && (selected || anchor)
+								? "font-semibold"
+								: "font-medium"
 						} ${
 							selected
 								? "bg-[var(--life-index-active)] text-[var(--life-index-accent)]"
@@ -875,87 +496,17 @@ function LifePrimaryIndex({
 						}`}
 						style={
 							{
-								"--life-index-active": theme.accentLight,
-								"--life-index-hover": theme.bgDeep,
+								"--life-index-active": secondary
+									? theme.bgDeep
+									: theme.accentLight,
+								"--life-index-hover": secondary ? theme.bgCard : theme.bgDeep,
 								"--life-index-accent": theme.accent,
 								"--life-index-idle": anchor ? theme.text : theme.textSec,
 								outlineColor: theme.accent,
 							} as CSSProperties
 						}
 					>
-						<span className="truncate">{section.label}</span>
-					</button>
-				);
-			})}
-		</div>
-	);
-}
-
-function EntertainmentIndex({
-	theme,
-	label,
-	sections,
-	active,
-	onActivate,
-	onKeyDown,
-	onTabRef,
-	onPrepare,
-}: {
-	theme: Theme;
-	label: string;
-	sections: { id: EntertainmentSectionId; label: string }[];
-	active: EntertainmentSectionId;
-	onActivate: (section: EntertainmentSectionId) => void;
-	onKeyDown: (
-		event: ReactKeyboardEvent<HTMLButtonElement>,
-		section: EntertainmentSectionId,
-	) => void;
-	onTabRef: (
-		section: EntertainmentSectionId,
-		element: HTMLButtonElement | null,
-	) => void;
-	onPrepare: (section: EntertainmentSectionId) => void;
-}) {
-	return (
-		<div
-			role="tablist"
-			aria-label={label}
-			className="mx-auto grid w-full max-w-sm grid-cols-3 gap-2"
-		>
-			{sections.map((section) => {
-				const selected = active === section.id;
-
-				return (
-					<button
-						key={section.id}
-						id={`life-entertainment-tab-${section.id}`}
-						type="button"
-						role="tab"
-						aria-selected={selected}
-						aria-controls="life-entertainment-panel"
-						tabIndex={selected ? 0 : -1}
-						ref={(element) => onTabRef(section.id, element)}
-						onPointerEnter={() => onPrepare(section.id)}
-						onFocus={() => onPrepare(section.id)}
-						onTouchStart={() => onPrepare(section.id)}
-						onClick={() => onActivate(section.id)}
-						onKeyDown={(event) => onKeyDown(event, section.id)}
-						className={`flex min-h-9 min-w-0 cursor-pointer items-center justify-center rounded-full px-3 text-[11px] font-medium tracking-[0.06em] outline-none transition-[background-color,color] duration-[180ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none sm:text-xs ${
-							selected
-								? "bg-[var(--life-subindex-active)] text-[var(--life-subindex-accent)]"
-								: "bg-transparent text-[var(--life-subindex-idle)] hover:bg-[var(--life-subindex-hover)] hover:text-[var(--life-subindex-accent)] focus-visible:bg-[var(--life-subindex-hover)] focus-visible:text-[var(--life-subindex-accent)]"
-						}`}
-						style={
-							{
-								"--life-subindex-active": theme.bgDeep,
-								"--life-subindex-hover": theme.bgCard,
-								"--life-subindex-accent": theme.accent,
-								"--life-subindex-idle": theme.textSec,
-								outlineColor: theme.accent,
-							} as CSSProperties
-						}
-					>
-						<span className="truncate">{section.label}</span>
+						<span className="truncate">{t(`about.personal.tab.${id}`)}</span>
 					</button>
 				);
 			})}
@@ -977,17 +528,6 @@ export default function PersonalLifePage({
 	onEntertainmentSectionChange: (section: EntertainmentSectionId) => void;
 }) {
 	const { t } = useI18n();
-	const labels: PersonalLifeLabels = {
-		index: t("about.personal.index"),
-		beliefs: t("about.personal.tab.beliefs"),
-		recent: t("about.personal.tab.recent"),
-		entertainment: t("about.personal.tab.entertainment"),
-		entertainmentIndex: t("about.personal.entertainment.index"),
-		playing: t("about.personal.tab.playing"),
-		watching: t("about.personal.tab.watching"),
-		listening: t("about.personal.tab.listening"),
-		back: t("about.personal.back"),
-	};
 	const principleGroups = [
 		{
 			title: t("about.personal.group.together"),
@@ -1040,40 +580,9 @@ export default function PersonalLifePage({
 	};
 	const targetPanel: LifePanelId =
 		activeSection === "entertainment" ? entertainmentSection : activeSection;
-	const [displayedPanel, setDisplayedPanel] =
-		useState<LifePanelId>(targetPanel);
+	const { displayedPanel, fadingOut } = useLifePanel(targetPanel);
 	const [beliefsLayer, setBeliefsLayer] = useState<BeliefsLayer>("overview");
-	const [panelVisible, setPanelVisible] = useState(true);
 	const panelRef = useRef<HTMLElement>(null);
-	const initialPanelRef = useRef(true);
-	const initialTargetPanelRef = useRef(targetPanel);
-	const primaryTabRefs = useRef<
-		Record<PersonalSectionId, HTMLButtonElement | null>
-	>({
-		recent: null,
-		beliefs: null,
-		entertainment: null,
-	});
-	const entertainmentTabRefs = useRef<
-		Record<EntertainmentSectionId, HTMLButtonElement | null>
-	>({
-		playing: null,
-		watching: null,
-		listening: null,
-	});
-	const primarySections: { id: PersonalSectionId; label: string }[] = [
-		{ id: "recent", label: labels.recent },
-		{ id: "beliefs", label: labels.beliefs },
-		{ id: "entertainment", label: labels.entertainment },
-	];
-	const entertainmentSections: {
-		id: EntertainmentSectionId;
-		label: string;
-	}[] = [
-		{ id: "playing", label: labels.playing },
-		{ id: "watching", label: labels.watching },
-		{ id: "listening", label: labels.listening },
-	];
 	const displayedPrimarySection: PersonalSectionId = isEntertainmentPanel(
 		displayedPanel,
 	)
@@ -1095,86 +604,17 @@ export default function PersonalLifePage({
 	const showBeliefsLayer = (layer: BeliefsLayer) => {
 		setBeliefsLayer(layer);
 		window.requestAnimationFrame(() => {
+			panelRef.current?.focus({ preventScroll: true });
 			panelRef.current?.scrollIntoView({
-				behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-					? "auto"
-					: "smooth",
+				behavior: getPreferredScrollBehavior(),
 				block: "start",
 			});
 		});
 	};
 
-	const handlePrimaryTabKeyDown = (
-		event: ReactKeyboardEvent<HTMLButtonElement>,
-		sectionId: PersonalSectionId,
-	) => {
-		focusAdjacentTab(
-			event,
-			sectionId,
-			personalSectionOrder,
-			primaryTabRefs.current,
-		);
-	};
-	const handleEntertainmentTabKeyDown = (
-		event: ReactKeyboardEvent<HTMLButtonElement>,
-		sectionId: EntertainmentSectionId,
-	) =>
-		focusAdjacentTab(
-			event,
-			sectionId,
-			entertainmentSectionOrder,
-			entertainmentTabRefs.current,
-		);
-
 	useEffect(() => {
-		void preparePersonalPanel(initialTargetPanelRef.current).catch(
-			() => undefined,
-		);
 		preloadPersonalImages();
 	}, []);
-
-	useEffect(() => {
-		if (targetPanel === displayedPanel) return;
-		let cancelled = false;
-		let timeout: number | undefined;
-
-		void preparePersonalPanel(targetPanel)
-			.catch(() => undefined)
-			.then(() => {
-				if (cancelled) return;
-				if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-					setDisplayedPanel(targetPanel);
-					setPanelVisible(true);
-					return;
-				}
-
-				setPanelVisible(false);
-				timeout = window.setTimeout(() => {
-					if (!cancelled) setDisplayedPanel(targetPanel);
-				}, 110);
-			});
-
-		return () => {
-			cancelled = true;
-			if (timeout !== undefined) window.clearTimeout(timeout);
-		};
-	}, [targetPanel, displayedPanel]);
-
-	useLayoutEffect(() => {
-		if (panelRef.current)
-			panelRef.current.dataset.activeSection = displayedPanel;
-		if (initialPanelRef.current) {
-			initialPanelRef.current = false;
-			return;
-		}
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setPanelVisible(true);
-			return;
-		}
-
-		const frame = requestAnimationFrame(() => setPanelVisible(true));
-		return () => cancelAnimationFrame(frame);
-	}, [displayedPanel]);
 
 	useEffect(() => {
 		if (displayedPanel !== "beliefs") setBeliefsLayer("overview");
@@ -1182,10 +622,9 @@ export default function PersonalLifePage({
 
 	return (
 		<div className="pb-20">
-			<LifePrimaryIndex
+			<LifeTabs
 				theme={theme}
-				label={labels.index}
-				sections={primarySections}
+				order={personalSectionOrder}
 				active={activeSection}
 				onActivate={activatePrimarySection}
 				onPrepare={(section) =>
@@ -1193,10 +632,6 @@ export default function PersonalLifePage({
 						section === "entertainment" ? entertainmentSection : section,
 					)
 				}
-				onKeyDown={handlePrimaryTabKeyDown}
-				onTabRef={(section, element) => {
-					primaryTabRefs.current[section] = element;
-				}}
 			/>
 
 			<section
@@ -1207,20 +642,17 @@ export default function PersonalLifePage({
 				aria-busy={targetPanel !== displayedPanel}
 				aria-live="polite"
 				data-active-section={displayedPanel}
-				className="mt-9 min-h-[31rem] sm:mt-11"
+				tabIndex={-1}
+				className="mt-9 min-h-[31rem] scroll-mt-20 sm:mt-11"
 			>
 				{displayedPrimarySection === "entertainment" && (
-					<EntertainmentIndex
+					<LifeTabs
+						secondary
 						theme={theme}
-						label={labels.entertainmentIndex}
-						sections={entertainmentSections}
+						order={entertainmentSectionOrder}
 						active={entertainmentSection}
 						onActivate={onEntertainmentSectionChange}
 						onPrepare={preparePersonalPanel}
-						onKeyDown={handleEntertainmentTabKeyDown}
-						onTabRef={(section, element) => {
-							entertainmentTabRefs.current[section] = element;
-						}}
 					/>
 				)}
 
@@ -1242,8 +674,8 @@ export default function PersonalLifePage({
 						displayedPrimarySection === "entertainment" ? "mt-8" : ""
 					}`}
 					style={{
-						opacity: panelVisible ? 1 : 0,
-						transitionDuration: panelVisible ? "240ms" : "110ms",
+						opacity: fadingOut ? 0 : 1,
+						transitionDuration: fadingOut ? `${PANEL_EXIT_MS}ms` : "240ms",
 					}}
 				>
 					{displayedPanel === "recent" && (
@@ -1322,7 +754,7 @@ export default function PersonalLifePage({
 									</blockquote>
 									<button
 										type="button"
-										aria-label={labels.back}
+										aria-label={t("about.personal.back")}
 										onClick={() => showBeliefsLayer("overview")}
 										className="mx-auto mt-auto flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border outline-none transition-colors duration-150 ease-out hover:bg-[var(--belief-back-hover-bg)] hover:text-[var(--belief-back-hover-color)] focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none"
 										style={
@@ -1357,11 +789,18 @@ export default function PersonalLifePage({
 					)}
 
 					{displayedPanel === "playing" && (
-						<GamePosterCarousel theme={theme} label={labels.playing} />
+						<GamePosterCarousel
+							posters={GAME_POSTERS}
+							theme={theme}
+							label={t("about.personal.tab.playing")}
+						/>
 					)}
 
 					{displayedPanel === "watching" && (
-						<WatchingCollections theme={theme} label={labels.watching} />
+						<WatchingCollections
+							theme={theme}
+							label={t("about.personal.tab.watching")}
+						/>
 					)}
 
 					{displayedPanel === "listening" && (

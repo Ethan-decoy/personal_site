@@ -1,0 +1,63 @@
+@keyframes home-avatar-blink {
+	0% {
+		transform: scaleY(1);
+		animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+	}
+	27.9% {
+		transform: scaleY(0.04);
+		animation-timing-function: linear;
+	}
+	33.2% {
+		transform: scaleY(0.04);
+		animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+	}
+	100% {
+		transform: scaleY(1);
+	}
+}
+
+.home-avatar-eyes-blinking {
+	/* 71.5 ms closing + 13.7 ms closed + 171.5 ms reopening. */
+	animation: home-avatar-blink 257ms linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.home-avatar-eyes-blinking {
+		animation: none;
+	}
+}
+
+.home-hero-composition {
+	/* Preserve the wide-layout 88:400 title-to-avatar visual ratio. */
+	--home-title-size: clamp(3.75rem, 8.59375vw, 5.5rem);
+	--home-avatar-size: clamp(17.045455rem, 39.0625vw, 25rem);
+
+	position: relative;
+	isolation: isolate;
+}
+
+.home-hero-copy {
+	position: relative;
+	z-index: 1;
+	max-width: 32rem;
+}
+
+.home-hero-title {
+	font-size: var(--home-title-size);
+}
+
+.home-avatar-stage {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-end: 0;
+	z-index: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transform: translateY(-50%);
+}
+
+.home-avatar-mark {
+	width: var(--home-avatar-size);
+	height: var(--home-avatar-size);
+}

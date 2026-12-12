@@ -36,6 +36,7 @@ const plainText = (html) => decodeHtml(html.replace(/<[^>]*>/g, "")).trim();
 export async function checkNoteLinks({
 	subject,
 	label,
+	validateNote,
 	args = process.argv.slice(2),
 }) {
 	const reportIndex = args.indexOf("--report");
@@ -111,6 +112,9 @@ export async function checkNoteLinks({
 						resolveNoteHref(href, file) !== null),
 			);
 			const result = { file, title: note.title, headings, ids, links };
+			if (file.startsWith(`./${subject}/`)) {
+				validateNote?.({ file, note, headings });
+			}
 			rendered.set(file, result);
 			return result;
 		}

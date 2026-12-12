@@ -4,12 +4,15 @@ import {
 	copyFile,
 	mkdir,
 	mkdtemp,
+	readFile,
 	realpath,
 	rm,
 	writeFile,
 } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
 import { createServer } from "vite";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -21,10 +24,12 @@ const bootstrap = await createServer({
 	logLevel: "silent",
 });
 let notesManifestPlugin;
+let noteTextContent;
 try {
 	({ notesManifestPlugin } = await bootstrap.ssrLoadModule(
 		"/scripts/notes-manifest-plugin.ts",
 	));
+	({ noteTextContent } = await bootstrap.ssrLoadModule("/src/note-markdown.ts"));
 } finally {
 	await bootstrap.close();
 }
@@ -81,6 +86,73 @@ async function writeNote(note) {
 	return absolutePath;
 }
 
+async function writeManuscriptTemplates() {
+	const source = await readFile(path.join(root, "docs/note-templates.md"), "utf8");
+	const { children } = unified().use(remarkParse).parse(source);
+	const roles = ["outline", "chapter", "article", "draft"];
+	const samples = {};
+	for (const block of children) {
+		if (block.type !== "code" || !block.meta?.startsWith("note=")) continue;
+		const marker = /^note=(\w+) file=src\/notes\/((?:[\w-]+\/)+[\w-]+\.md)$/.exec(block.meta);
+		assert(block.lang === "markdown" && marker, `Invalid manuscript fence: ${block.meta}`);
+		const [, role, relative] = marker;
+		assert(roles.includes(role), `Unknown manuscript role: ${role}`);
+		assert(!samples[role], `Duplicate manuscript role: ${role}`);
+		samples[role] = { file: `./${relative}`, raw: block.value };
+	}
+	for (const role of roles) {
+		assert(samples[role], `Missing manuscript example: ${role}`);
+		const { file, raw } = samples[role];
+		const absolutePath = path.join(notesRoot, file);
+		await mkdir(path.dirname(absolutePath), { recursive: true });
+		await writeFile(absolutePath, `${raw}\n`, { flag: "wx" });
+	}
+	return samples;
+}
+
+function* elements(node) {
+	if (node.type === "element") yield node;
+	for (const child of node.children ?? []) yield* elements(child);
+}
+
+// The complete example uses three levels. Other books may follow their source edition.
+function checkManuscriptTitles(pages) {
+	function checkTopic(topic) {
+		assert.match(topic, /^\S/u, "Expected a topic without leading space");
+		assert.doesNotMatch(topic, /^(?:第\s*[一二三四五六七八九十百零〇\d]+\s*[卷篇章节]|\d+(?:\.\d+)*\s)/u);
+	}
+
+	for (const page of Object.values(pages)) {
+		const blocks = page.documentTree.children;
+		const heading = blocks.find((node) => node.tagName === "h1");
+		assert(heading, `Missing heading in ${page.file}`);
+		assert.equal(noteTextContent(heading), page.title, `Title mismatch in ${page.file}`);
+		if (page === pages.outline) {
+			checkTopic(page.title);
+			continue;
+		}
+		for (const node of blocks) {
+			if (node.tagName === "h2" || node.tagName === "h3") checkTopic(noteTextContent(node));
+		}
+	}
+
+	const counters = [];
+	for (const node of elements(pages.outline.documentTree)) {
+		const level = ["h2", "h3", "li"].indexOf(node.tagName);
+		if (level < 0) continue;
+		assert(level <= counters.length, "Missing parent in the manuscript outline");
+		counters[level] = (counters[level] ?? 0) + 1;
+		counters.length = level + 1;
+		const number = counters.join(".");
+		const title = noteTextContent(node).trim();
+		const anchor = [...elements(node)].find((child) => child.tagName === "span");
+		assert.equal(anchor?.properties.id, number, `Incorrect outline anchor for ${title}`);
+		assert.equal(noteTextContent(anchor), number, `Incorrect outline number for ${title}`);
+		assert(title.startsWith(`${number} `), `Missing number before ${title}`);
+		checkTopic(title.slice(number.length + 1));
+	}
+}
+
 try {
 	await writeNote(first);
 	await writeNote(overview);
@@ -133,7 +205,7 @@ try {
 			assert.equal(note?.title, title);
 			assert.equal(note?.content, markdownBody(entry));
 			const highlights = note?.codeHighlights;
-			const highlightKey = code ? "js\0" + code : undefined;
+			const highlightKey = code ? `js\0${code}` : undefined;
 			assert.deepEqual(
 				Object.keys(highlights ?? {}),
 				highlightKey ? [highlightKey] : [],
@@ -209,21 +281,14 @@ try {
 	const plainOutline = await (await reloadedNotes).loadNote(previewOutline.file);
 	assert(plainOutline.content.includes(outlineLine));
 
-	const previewPath = path.join(notesRoot, preview.file);
-	await mkdir(path.dirname(previewPath), { recursive: true });
-	await writeFile(
-		previewPath,
-		"---\ntitle: " + preview.title +
-			"\ndate: 2026-11-13\npreviewAt: 1.2.1\n---\n\n" +
-			markdownBody(preview),
-	);
+	const previewPath = await writeNote({ ...preview, fields: ["previewAt: 1.2.1"] });
 	reloadedNotes = undefined;
 	server.watcher.emit("add", previewPath);
 	assert(reloadedNotes, "Adding a draft preview reloads the development outline");
 	const withPreview = await reloadedNotes;
 	const previewHref = "_drafts/first-program.md";
 	const linkedOutline = await withPreview.loadNote(previewOutline.file);
-	assert(linkedOutline.content.includes("](" + previewHref + ")"));
+	assert(linkedOutline.content.includes(`](${previewHref})`));
 	assert.equal(withPreview.resolveNoteHref(previewHref, previewOutline.file)?.file, preview.file);
 	assert.equal((await withPreview.loadNote(preview.file))?.content, markdownBody(preview));
 	assert.equal(withPreview.notesIndex.notesByFile[preview.file], undefined);
@@ -291,6 +356,56 @@ try {
 	assert.equal(appendixMatch?.file, appendixArticle);
 	assert.equal(appendixMatch?.category, "分组书稿 › 示例篇 › 第二章 › 附章");
 	console.log("PASS grouped outlines keep chapter order, appendix position, lazy loading and search paths");
+
+	const samples = await writeManuscriptTemplates();
+	reloadedNotes = undefined;
+	server.watcher.emit("add", path.join(notesRoot, samples.outline.file));
+	const templates = await reloadedNotes;
+	const { default: loadSearchIndex } = await server.ssrLoadModule("virtual:notes-search-index");
+	const indexed = new Set((await loadSearchIndex()).map(({ file }) => file));
+	const pages = {};
+	for (const [role, { file }] of Object.entries(samples)) {
+		const page = await templates.loadNote(file);
+		assert.equal(page?.file, file, `Cannot load template ${file}`);
+		const published = role !== "draft";
+		assert.equal(Boolean(templates.notesIndex.notesByFile[file]), published, file);
+		assert.equal(indexed.has(file), published, file);
+		const results = await templates.searchNotes(page.title);
+		assert.equal(results.some((hit) => hit.file === file), published, file);
+		pages[role] = page;
+	}
+	const { outline, chapter: chapterIndex, article, draft: trial } = pages;
+	checkManuscriptTitles(pages);
+	const book = templates.getSidebarTree().find((node) => node.indexFile === outline.file);
+	assert.equal(book?.noteCount, 1);
+	assert.equal(book.children.length, 1);
+	const [group] = book.children;
+	assert.equal(group.isGroup, true);
+	assert.equal(group.children[0]?.indexFile, chapterIndex.file);
+	assert.equal(group.children[0].children[0]?.file, article.file);
+
+	function expectLink(from, to) {
+		for (const node of elements(from.documentTree)) {
+			if (node.tagName !== "a") continue;
+			const href = node.properties.href;
+			const target = templates.resolveNoteHref(href, from.file);
+			if (target?.file !== to.file) continue;
+			if (from === outline || from === chapterIndex) {
+				assert.equal(noteTextContent(node), to.title, `Link title mismatch for ${to.file}`);
+			}
+			if (to === trial) assert(!samples.outline.raw.includes(href), "Only development links the draft");
+			return target;
+		}
+		assert.fail(`Missing template link from ${from.file} to ${to.file}`);
+	}
+	expectLink(outline, chapterIndex);
+	expectLink(outline, article);
+	expectLink(chapterIndex, article);
+	expectLink(outline, trial);
+	const { anchor } = expectLink(trial, article);
+	assert(anchor && [...elements(article.documentTree)].some((node) => node.properties.id === anchor),
+		`Missing draft link target in ${article.file}#${anchor}`);
+	console.log("PASS manuscript templates keep outline numbers, titles and development-only draft links consistent");
 } finally {
 	await server?.close();
 	const resolvedFixture = await realpath(fixture);

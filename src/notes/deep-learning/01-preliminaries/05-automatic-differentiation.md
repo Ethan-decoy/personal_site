@@ -6,17 +6,21 @@ order: 5
 
 # 自动微分<span id="sec-autograd"></span>
 
-在 [1.4 节](04-calculus.md) 中，手工推导两参数直线模型的梯度 $\nabla_{\mathbf{w}} L = \mathbf{X}^\top (2\mathbf{r}) = (2, 4)$ 轻而易举；但若面对几十层网络和数十亿个参数，手工推导就无能为力了。现代深度学习框架通过*自动微分*（*autograd*）实现这一过程的自动化：在程序计算标量损失的同时，框架将基本运算追踪记录成一张*计算图*，再反向遍历该图（*反向传播*）机械地套用链式法则。令人惊叹的是，无论模型有两个参数还是十亿个参数，单次反向扫描就能以仅相当于前向传播开销常数倍的代价，算出关于*所有*参数的精确梯度。
+在[链式法则的直线模型](04-calculus.md#sec-calculus-chain-rule)里，两个参数取 $\mathbf{w} = (1, 0)$ 时，损失是 $1$，损失对这两个参数的梯度是 $(2, 4)$。这次沿用同一组数据，让 PyTorch 算出这两个数，再和手算结果核对。
+
+我们要写的是从参数算出损失的程序。程序向前计算时，PyTorch 把需要求导的运算记录成一张**计算图**。从损失出发，沿图往回应用链式法则，就能算出损失对每个参数的偏导数。这种求导方式叫**反向模式自动微分**。
+
+参数再多，标量损失对各个参数的梯度也可以在一次反向传播中一起求出。代价是需要保留反向计算用到的中间结果。
 
 ```python
 import torch
 ```
 
-## 1.5.1 计算梯度<span id="计算梯度"></span>
+## 计算梯度<span id="151-计算梯度"></span>
 
-### 1.5.1.1 前向传播<span id="前向传播"></span>
+### 前向传播<span id="1511-前向传播"></span>
 
-我们首先用框架张量搭出 [1.4 节](04-calculus.md) 中在 $\mathbf{w} = (1, 0)$ 处的直线模型 $L(\mathbf{w}) = \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2$，只编写前向传播代码：
+矩阵 $\mathbf{X}$ 的每一行代表一个样本。第一列全是 $1$，第二列是输入值 $0, 1, 2$。参数 `w` 依次给出截距和斜率。函数 `loss` 先算预测值，再减去对应的真实值 $\mathbf{y}$，最后把每个差值的平方加起来。
 
 ```python
 X = torch.tensor([[1.0, 0.0], [1.0, 1.0], [1.0, 2.0]])  # [1, input]
@@ -27,9 +31,7 @@ def loss(w):
     return ((X @ w - y) ** 2).sum()
 ```
 
-由于记录运算和保存中间激活值会占用内存，框架只追踪依赖于显式标记为需要梯度的参数的运算。
-
-调用 `w.requires_grad_(True)` 原地标记 `w`，使 PyTorch 追踪涉及 `w` 的运算并将所得梯度存入 `w.grad`：
+这里要求损失对 `w` 的梯度。先调用 `w.requires_grad_(True)`，让 PyTorch 从这一步起追踪涉及 `w` 的运算。`X` 和 `y` 在这个例子中保持不变。
 
 ```python
 w.requires_grad_(True)
@@ -39,7 +41,7 @@ w.requires_grad_(True)
 tensor([1., 0.], requires_grad=True)
 ```
 
-现在我们计算 `L = loss(w)`，PyTorch 会自动记录将 `w` 连接到 `L` 的运算序列：
+接着调用 `loss(w)`。注意返回结果中的数值和 `grad_fn`。
 
 ```python
 L = loss(w)
@@ -50,7 +52,7 @@ L
 tensor(1., grad_fn=<SumBackward0>)
 ```
 
-注意 `L` 上的 `grad_fn=<SumBackward0>`，它记录了计算图中的最后一步运算。
+截距为 $1$、斜率为 $0$，三个预测值都是 $1$。减去真实值 $(1, 1, 0)$，得到残差 $(0, 0, 1)$，所以损失是 $0^2 + 0^2 + 1^2 = 1$。输出中的 `grad_fn=<SumBackward0>` 对应最后一步求和。
 
 记录下来的轨迹构成了 [图 1.5.1](#fig-autograd-graph) 所示的*计算图*，将损失拆解为四项基本运算：$\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$、$\mathbf{r} = \hat{\mathbf{y}} - \mathbf{y}$、$\mathbf{s} = \mathbf{r} \odot \mathbf{r}$ 以及 $L = \sum_i s_i$。
 
@@ -66,9 +68,9 @@ tensor(1., grad_fn=<SumBackward0>)
 
 </figure>
 
-### 1.5.1.2 反向传播<span id="反向传播"></span>
+### 反向传播<span id="1512-反向传播"></span>
 
-触发反向传播会从输出端的 $\partial L/\partial L = 1$ 出发，经由每个节点的局部求导法则将灵敏度反向传播回 $\mathbf{w}$：
+沿着[计算图](#fig-autograd-graph)从右往左看。损失对自身的导数是 $1$。求和时，每个平方项对总和的贡献系数都是 $1$。再经过平方这一步，对残差的梯度就变成了 $2\mathbf{r}$。
 
 <span id="eq-autograd-auto-1"></span>
 
@@ -76,9 +78,9 @@ tensor(1., grad_fn=<SumBackward0>)
 \nabla_{\mathbf{s}} L = \mathbf{1} \to \nabla_{\mathbf{r}} L = 2\mathbf{r} \to \nabla_{\hat{\mathbf{y}}} L = 2\mathbf{r} \to \nabla_{\mathbf{w}} L = \mathbf{X}^\top(2\mathbf{r}), \tag{1.5.1}
 ```
 
-从而复现 $(2, 4)$：
+代入刚才的残差，$2\mathbf{r} = (0, 0, 2)$。只有第三个样本的这一项非零。它在 $\mathbf{X}$ 中对应的行是 $(1, 2)$，所以截距的偏导数是 $2 \times 1 = 2$，斜率的偏导数是 $2 \times 2 = 4$。
 
-`L.backward()` 执行反向传播，并将梯度存入 `w.grad`。
+执行 `L.backward()` 后，查看 `w.grad` 中这两个分量的顺序和值。
 
 ```python
 L.backward()
@@ -103,7 +105,7 @@ tensor([2., 4.])
 
 </figure>
 
-### 1.5.1.3 重复反向传播<span id="重复反向传播"></span>
+### 重复反向传播<span id="1513-重复反向传播"></span>
 
 如果在同一参数向量 $\mathbf{w}$ 处第二次计算梯度，会发生什么？
 
@@ -119,7 +121,7 @@ tensor([4., 8.])
 
 在 PyTorch 中，`w.grad` 变成了 `(4, 8)`，因为 PyTorch 默认将每次新算出的梯度*累加*进 `w.grad`——这在跨微批量或多个损失项求和时十分方便。在标准训练循环中，进入下一步前务必调用 `w.grad.zero_()` 清零缓冲区。
 
-### 1.5.1.4 向量值函数<span id="向量值函数"></span>
+### 向量值函数<span id="1514-向量值函数"></span>
 
 当一个运算从 $n$ 个输入 $\mathbf{x} \in \mathbb{R}^n$ 生成包含 $m$ 个输出的向量 $\mathbf{u} \in \mathbb{R}^m$（对应 $m \times n$ 雅可比矩阵 $\mathbf{J}$）时，以权重向量 $\mathbf{v} \in \mathbb{R}^m$ 为起点启动反向传播，可在不物化 $\mathbf{J}$ 的情况下直接算出转置的*向量雅可比积* $\mathbf{J}^\top \mathbf{v} = \nabla_{\mathbf{x}}(\mathbf{v}^\top \mathbf{u})$。对逐样本平方误差 $(r_1^2, r_2^2, r_3^2)$ 传入 $\mathbf{v} = \mathbf{1}$ 等价于对它们的和求导：
 
@@ -136,9 +138,9 @@ w.grad
 tensor([2., 4.])
 ```
 
-## 1.5.2 控制计算图<span id="控制计算图"></span>
+## 控制计算图<span id="152-控制计算图"></span>
 
-### 1.5.2.1 分离计算<span id="分离计算"></span>
+### 分离计算<span id="1521-分离计算"></span>
 
 *分离*一个张量会创建一个数值相同、但与计算图中祖先节点断开连接的视图或拷贝，从而让反向传播将其视作常数。考虑在 $\mathbf{x} = (0, 1, 2, 3)$ 上计算 $u = x^2$ 与 $z = u x$（[图 1.5.3](#fig-autograd-detach)）：当 $u$ 保持连接时，梯度沿两条路径流回，得到 $\partial z/\partial x = 3x^2$；当 $u$ 被分离为 $c$ 时，对 $z = c x$ 求导会把 $c$ 视作常数，得到 $\partial z/\partial x = c = x^2$（每当网络计算自身的自举目标时，例如深度 Q 学习 [15.4 节](https://zh.d2l.ai/chapter_deep-reinforcement-learning/dqn.html)，这一操作不可或缺）。
 
@@ -182,7 +184,7 @@ x.grad
 tensor([ 0.,  3., 12., 27.])
 ```
 
-### 1.5.2.2 禁用梯度追踪<span id="禁用梯度追踪"></span>
+### 禁用梯度追踪<span id="1522-禁用梯度追踪"></span>
 
 在验证、推理或执行参数更新 $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$ 时，我们禁用梯度追踪，以避免将这些操作记录进损失计算图：
 
@@ -201,9 +203,9 @@ w, L
 
 与 [1.4 节](04-calculus.md) 中一致，取 $\eta = 0.1$ 更新一步后，$\mathbf{w}$ 从 $(1, 0)$ 移至 $(0.8, -0.4)$，损失从 $1$ 降至 $0.4$。
 
-## 1.5.3 对程序求导<span id="对程序求导"></span>
+## 对程序求导<span id="153-对程序求导"></span>
 
-### 1.5.3.1 控制流<span id="sec-autograd-control-flow"></span>
+### 控制流<span id="sec-autograd-control-flow"></span><span id="1531-控制流"></span>
 
 由于自动微分记录的是在给定输入上*实际执行*的基本运算序列，它可以直接对包含数据相关 `while` 循环与 `if`/`else` 分支的 Python 函数求导：
 
@@ -249,7 +251,7 @@ a = -0.75   f(a) / a = 204800   gradient = 204800
 
 需要牢记，自动微分求导的对象是*已执行的轨迹*，而非抽象的数学函数：在循环次数发生跳变的阈值点，$f(a)$ 是不连续的，但自动微分仍会返回实际运行的那个分支的斜率。
 
-## 1.5.4 前向模式与反向模式<span id="sec-autograd-fwd-rev"></span>
+## 前向模式与反向模式<span id="sec-autograd-fwd-rev"></span><span id="154-前向模式与反向模式"></span>
 
 对于具有 $m \times n$ 雅可比矩阵 $\mathbf{J}$ 的映射 $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$，链式法则可以沿任意方向遍历（[图 1.5.5](#fig-autograd-fwd-rev)；见 [Wengert (1964年)](https://zh.d2l.ai/references.html#ref-Wengert.1964); [Linnainmaa (1970年)](https://zh.d2l.ai/references.html#ref-Linnainmaa.1970) 与 [34.5 节](https://zh.d2l.ai/chapter_mdl-calculus/mdl-matrix-calculus-autodiff.html)）：
 
@@ -272,15 +274,15 @@ PyTorch 提供 `torch.func.vjp`、`torch.func.jvp`、`torch.func.jacrev` 与 `to
 
 标量损失函数有 $m = 1$ 个输出和 $n$ 个参数，因此其雅可比矩阵是单行向量 $\nabla_{\mathbf{w}} L^\top$。反向模式（*反向传播*）只需*一次扫描*即可算出梯度的全部 $n$ 个分量，而前向模式则需要 $n$ 次扫描——这正是反向模式在深度网络训练中占据统治地位的原因。
 
-## 1.5.5 小结<span id="小结"></span>
+## 小结<span id="155-小结"></span>
 
 自动微分将前向传播的基本运算追踪记录成计算图，并反向套用局部求导法则计算精确梯度，无需手写导数代码即可在直线模型上复现 $\nabla_{\mathbf{w}} L = (2, 4)$。分离中间值会切断其计算历史，使反向传播将其视作常数；禁用梯度追踪则将参数更新与推理求值排除在计算图之外，避免缓存前向激活值。由于计算图记录的是给定输入上实际执行的运算，自动微分能够无缝穿透 Python 循环与条件分支求导。最后，单次前向模式扫描计算雅可比向量积 $\mathbf{J}\mathbf{d}$（每个基种子对应一列），单次反向模式扫描计算向量雅可比积 $\mathbf{J}^\top\mathbf{v}$（每个基种子对应一行），因此对于标量损失（$m = 1$），一次反向扫描即可求得全部 $n$ 个参数的梯度。
 
-## 1.5.6 练习<span id="练习"></span>
+## 练习<span id="156-练习"></span>
 
 1. \[code\] **分离中间变量**。令 `u = x * x` 且 `c = u.detach()`，考虑 `z = c * c`、`z = u * c` 与 `z = u * u`。对每个 `z`，重新计算 `u` 和 `c`，重置 `x.grad`，并对 `z` 各元素之和调用 `backward`。在运行代码之前，先预测每次调用的结果（包括所得的 `x.grad`）。检验你的预测，并解释 `z = u * c` 与 `z = u * u` 梯度之间的比例关系。
 2. \[code\] **手动参数更新**。在 `torch.no_grad()` 之外将本节的梯度更新步写为 `w = w - 0.1 * w.grad`，并检查 `w.requires_grad`、`w.grad_fn`、`w.is_leaf` 与 `w.grad`。解释这次更新对计算图造成了什么影响，预测第二次前向和反向传播后 `w.grad` 中会留下什么，然后运行代码验证。
-3. \[code\] **从标量输入到向量输入**。将 [1.5.3.1 节](#sec-autograd-control-flow) 中定义的函数 `f` 的标量输入 `a` 替换为长度为 5 的随机向量，并对 `fa = f(a)` 各元素之和关于 `a` 求导。
+3. \[code\] **从标量输入到向量输入**。将 [控制流](#sec-autograd-control-flow)中定义的函数 `f` 的标量输入 `a` 替换为长度为 5 的随机向量，并对 `fa = f(a)` 各元素之和关于 `a` 求导。
 
    1. 用 `a` 表示 `f(a)`，并给出 `f` 在 `a` 处的雅可比矩阵以及 `fa` 元素之和的梯度。
    2. 用自动微分计算该梯度，检查它是否仍然按元素等于 `fa / a`。
@@ -289,7 +291,7 @@ PyTorch 提供 `torch.func.vjp`、`torch.func.jvp`、`torch.func.jacrev` 与 `to
 
    1. 函数 $|x|$ 与 $\sqrt{x^2}$ 数学上相等。使用框架的绝对值和平方根函数，通过自动微分分别计算两者在 $x = 0$ 处的导数。从所涉及运算的局部导数出发解释两个结果。两个函数在 $0$ 处都不可导；这两个结果中哪一个在训练中危害更大，为什么？
    2. 编写一个对所有输入 $x$ 都返回 $x^2$、但其在 $x = 0$ 处的自动微分导数为 $1$ 而非 $0$ 的程序。解释为何自动微分无法察觉这一差异。
-5. **二阶导数的开销**。● [1.5.4 节](#sec-autograd-fwd-rev) 中的计数论证将含 $n$ 个参数的标量损失的梯度开销定为一次反向扫描。用同样的论证，以函数求值次数为单位，估算完整海森矩阵（$n \times n$ 二阶导数矩阵）的开销以及单次海森–向量积的开销，并解释两者开销差异的原因。
+5. **二阶导数的开销**。● [前向模式与反向模式](#sec-autograd-fwd-rev)中的计数论证将含 $n$ 个参数的标量损失的梯度开销定为一次反向扫描。用同样的论证，以函数求值次数为单位，估算完整海森矩阵（$n \times n$ 二阶导数矩阵）的开销以及单次海森–向量积的开销，并解释两者开销差异的原因。
 
 [讨论](https://d2l.discourse.group/t/1759)
 

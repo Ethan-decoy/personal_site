@@ -24,9 +24,9 @@ order: 4
 
 本节借助一个规模小到每个数字都能手工验算的贯穿线性回归示例，依次展开导数、梯度与链式法则。在 [1.5 节](05-automatic-differentiation.md) 中，我们将看到深度学习框架如何对任意程序自动完成这些计算。
 
-## 1.4.1 导数<span id="导数"></span>
+## 导数<span id="141-导数"></span>
 
-### 1.4.1.1 作为极限的导数<span id="作为极限的导数"></span>
+### 作为极限的导数<span id="1411-作为极限的导数"></span>
 
 假设一个单参数模型对每个样本都预测常数 $w$，我们在标签分别为 $1$、$1$ 和 $0$ 的三个训练样本上评估它。将平方误差求和得到
 
@@ -94,7 +94,7 @@ f'(x) = \lim_{h \rightarrow 0} \frac{f(x+h) - f(x)}{h}. \tag{1.4.2}
 
 </figure>
 
-### 1.4.1.2 微分法则<span id="微分法则"></span>
+### 微分法则<span id="1412-微分法则"></span>
 
 给定 $y = f(x)$，我们记 $f'(x) = y' = \frac{dy}{dx} = \frac{df}{dx} = \frac{d}{dx} f(x) = Df(x)$。常见初等函数的导数为
 
@@ -128,7 +128,7 @@ f'(x) = \lim_{h \rightarrow 0} \frac{f(x+h) - f(x)}{h}. \tag{1.4.2}
 
 </figure>
 
-### 1.4.1.3 一阶线性近似与极小值<span id="一阶线性近似与极小值"></span>
+### 一阶线性近似与极小值<span id="1413-一阶线性近似与极小值"></span>
 
 将 $\frac{f(x+h) - f(x)}{h} \approx f'(x)$ 两边同乘 $h$，得到*一阶线性近似*
 
@@ -152,9 +152,9 @@ d2l.plot(w, [loss(w), 2 * w - 1], 'w', 'L(w)',
 
 </figure>
 
-## 1.4.2 偏导数与梯度<span id="sec-calculus-grad"></span>
+## 偏导数与梯度<span id="sec-calculus-grad"></span><span id="142-偏导数与梯度"></span>
 
-### 1.4.2.1 偏导数<span id="偏导数"></span>
+### 偏导数<span id="1421-偏导数"></span>
 
 现在为这三个样本配上标量输入 $0$、$1$ 和 $2$（对应标签 $1$、$1$ 和 $0$），并拟合仿射直线 $w_1 + w_2 \cdot \textrm{input}$：
 
@@ -226,7 +226,7 @@ array([2.000003, 4.000005])
 
 注意，对 $n$ 个参数，`numerical_gradient` 需要额外计算 $n$ 次 $f$，当 $n = 10^8$ 时这一开销完全无法承受。
 
-### 1.4.2.2 有限差分的数值精度极限<span id="有限差分的数值精度极限"></span>
+### 有限差分的数值精度极限<span id="1422-有限差分的数值精度极限"></span>
 
 当 $h$ 过小时，有限差分还会遭遇浮点相消问题。在有限精度下（`float64` 的机器精度 $\epsilon \approx 2.2 \times 10^{-16}$，`float32` 为 $\epsilon \approx 1.2 \times 10^{-7}$），两个几乎相等的数相减 $f(x+h) - f(x)$ 会消去高位有效数字（*灾难性相消*），并将 $\sim \epsilon$ 量级的舍入残差除以 $h$。因此*截断误差*（$\propto h$）与*舍入误差*（$\propto \epsilon / h$）彼此抗衡：
 
@@ -262,7 +262,7 @@ d2l.plot(h, [quotient_error(loss, 1, 2, h), quotient_error(loss, 1, 2, h32),
 
 令 $3h \approx \epsilon / h$ 平衡两项误差，可得最优步长 $h^* \approx \sqrt{\epsilon / 3}$，损失了该浮点格式一半的有效位数（`float64` 在 $h \approx 10^{-8}$ 处取得最佳误差 $\sim 10^{-8}$，`float32` 在 $h \approx 10^{-4}$ 处取得最佳误差 $\sim 10^{-4}$）。基于链式法则的解析微分既避免了 $O(n)$ 的计算代价，又避免了 $\sqrt{\epsilon}$ 的精度损失，从而把 `float64` 有限差分专门留给单元测试中的梯度检验。
 
-### 1.4.2.3 梯度与最速下降<span id="梯度与最速下降"></span>
+### 梯度与最速下降<span id="1423-梯度与最速下降"></span>
 
 将 $f: \mathbb{R}^n \to \mathbb{R}$ 的全部 $n$ 个偏导数连结起来，便构成*梯度*向量 $\nabla_{\mathbf{x}} f(\mathbf{x}) = (\frac{\partial f}{\partial x_1}, \ldots, \frac{\partial f}{\partial x_n})^\top$（与 $\mathbf{x}$ 形状一致），它将 [式 1.4.3](#eq-calculus-linear-1d) 推广到了同时施加扰动 $\mathbf{h} \in \mathbb{R}^n$ 的情形：
 
@@ -288,7 +288,7 @@ f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \ma
 
 这正是*梯度下降* $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$ 的出发点：从 $\mathbf{w} = (1, 0)$ 出发，取学习率 $\eta = 0.1$，一步便移动到 $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$，使损失从 $1.0$ 降至 $0.4$。为什么 [图 1.4.6](#fig-calc-gradient-field) 中的最速下降会在山谷里呈之字形振荡，而不直指全局极小值 $\mathbf{w}^* = (7/6, -1/2)$？因为“最速”是按单位欧几里得步长 $\|\mathbf{h}\|_2$ 衡量的，而它依赖于各坐标的量纲：拉伸某一特征轴会压扁其等值线，使 $-\nabla L$ 偏离极小值点。正因如此，特征标准化（[1.2 节](02-data-preprocessing.md)）与曲率预条件（[第 9 章](https://zh.d2l.ai/chapter_optimization/index.html)）在实践中至关重要。
 
-### 1.4.2.4 矩阵微积分恒等式<span id="矩阵微积分恒等式"></span>
+### 矩阵微积分恒等式<span id="1424-矩阵微积分恒等式"></span>
 
 三条向量梯度恒等式（[34.4 节](https://zh.d2l.ai/chapter_mdl-calculus/mdl-matrix-calculus.html)）使我们无需展开坐标即可直接对向量表达式求导：
 
@@ -310,7 +310,7 @@ f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \ma
 
 用语言表述，梯度的每个分量等于 $\mathbf{X}$ 对应特征列与残差向量 $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$ 点积的两倍；在最优点 $\nabla L(\mathbf{w}^*) = \mathbf{0}$ 处，预测误差与每一个特征都正交。
 
-## 1.4.3 链式法则<span id="sec-calculus-chain-rule"></span>
+## 链式法则<span id="sec-calculus-chain-rule"></span><span id="143-链式法则"></span>
 
 深度网络将许多嵌套层复合在一起，$y = f_L(f_{L-1}(\cdots f_1(\mathbf{x})\cdots))$；在不展开复合表达式的前提下对其求导，依赖的正是*链式法则*。
 
@@ -352,11 +352,11 @@ array([2., 4.])
 
 *前向传播*计算 $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$ 与 $L = \mathbf{r}^\top\mathbf{r}$；*反向传播*将 $2\mathbf{r}$ 左乘 $\mathbf{X}^\top$，以大约相当于一次前向求值的开销算出关于全部参数的精确梯度。在 [1.5 节](05-automatic-differentiation.md) 中，我们将这一机械的反向传播过程交给框架的自动微分引擎来完成。
 
-## 1.4.4 小结<span id="小结"></span>
+## 小结<span id="144-小结"></span>
 
 导数 $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ 给出了切线斜率与局部线性近似 $f(x+h) \approx f(x) + f'(x)h$。对于 $f: \mathbb{R}^n \to \mathbb{R}$，梯度 $\nabla_{\mathbf{x}} f(\mathbf{x})$ 汇集了全部偏导数，满足 $f(\mathbf{x}+\mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \mathbf{h}$，并指向最速上升方向（垂直于等值面），由此引出梯度下降 $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$。有限差分需要 $O(n)$ 次求值且会因灾难性相消损失精度（$\sim \sqrt{\epsilon}$），与之不同，多元链式法则 $\nabla_{\mathbf{x}} z = \mathbf{J}^\top \nabla_{\mathbf{u}} z$ 仅需单次反向扫描即可将精确梯度从损失反向传播至所有参数（*反向传播*）。
 
-## 1.4.5 练习<span id="练习"></span>
+## 练习<span id="145-练习"></span>
 
 1. **当底数与指数同时变化时对 $x^x$ 求导**。对于 $x > 0$，考虑函数 $f(x) = x^x$，其中 $x$ 同时出现在底数和指数位置。
 

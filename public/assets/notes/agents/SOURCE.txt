@@ -8,19 +8,27 @@ Simplified Chinese translations: units/zh-CN/
 Chinese translators: XiaXiao (ShawnSiao), Jiaming Huang, and contributors to the localized course.
 License: Apache License, Version 2.0 (see LICENSE.txt).
 
-These pages adapt the lessons on agents and large language models and Quick
-Quiz 1 from the official Simplified Chinese translation and matching English
-revision. The course illustrations are omitted, and the explanations and
-examples are revised. The closing summary of "What is an Agent?" replaces the
-adapted Quick Quiz 1.
+Changes in this copy: course illustrations are omitted. Notebook image badges
+are text links. Embedded videos, external tests, datasets, and demos link to
+their original services. Framework tabs, heading anchors, and course navigation use
+this site's Markdown format. The LangGraph introduction links to its quiz.
+The reading edition uses the official Simplified Chinese translation. Missing
+or outdated passages are translated from the matching English lesson revision.
+The original fenced code and outputs are generally retained. In "What is an
+Agent?", the email example is rewritten to show a structured tool request and
+how its result reaches the model. The Chinese course navigation, headings, and
+embedded media labels are adapted to this site. Earlier heading anchors are
+retained. The seven in-lesson self-tests keep the original choices in order,
+with topic headings and collapsible answers. The Unit 1 self-test adds reasons
+for three answers. The coffee and weather examples, Unit 1 recap, framework
+comparison, code and multi-agent walkthroughs, email routing and function
+fine-tuning explanations include new examples or reworked transitions.
+The site introduction is original. Unit 1 includes the practical setup from
+the original Unit 0.
 
-Course files in the revision above
-  units/en/unit1/what-are-agents.mdx
-  units/zh-CN/unit1/what-are-agents.mdx
-  units/en/unit1/what-are-llms.mdx
-  units/zh-CN/unit1/what-are-llms.mdx
-  units/en/unit1/quiz1.mdx
-  units/zh-CN/unit1/quiz1.mdx
+The closing summary of "What is an Agent?" replaces the adapted Quick Quiz 1.
+The original quiz is in units/en/unit1/quiz1.mdx and
+units/zh-CN/unit1/quiz1.mdx.
 
 References for "What is an Agent?"
 

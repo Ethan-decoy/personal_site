@@ -1,0 +1,66 @@
+---
+title: LlamaHub 简介
+date: 2026-12-08
+order: 2
+source: https://github.com/huggingface/agents-course/blob/cab39fb8dc2e9ea60fa356040c7e8f6e5bbd196a/units/en/unit2/llama-index/llama-hub.mdx
+translation-source: https://github.com/huggingface/agents-course/blob/cab39fb8dc2e9ea60fa356040c7e8f6e5bbd196a/units/zh-CN/unit2/llama-index/llama-hub.mdx
+license: Apache-2.0
+changes: 采用简体中文译稿，依据同版本英文原文补齐译稿缺漏，适配本站标题、组件与链接，省略课程图片。
+---
+
+# LlamaHub 简介
+
+**LlamaHub 是一个包含数百个集成组件、智能体和工具的注册中心，这些资源均可用于LlamaIndex框架。**
+
+
+
+在本课程中我们将使用多种集成组件，因此让我们首先了解LlamaHub及其如何助力开发。
+
+接下来我们将学习如何查找和安装所需组件的依赖项。
+
+## 安装 LlamaHub 集成包<span id="安装"></span>
+
+LlamaIndex的安装说明可通过结构清晰的**[LlamaHub官网](https://llamahub.ai/)**获取。
+初次接触可能会感到有些复杂，但大多数**安装命令都遵循易于记忆的格式**：
+
+```bash
+pip install llama-index-{component-type}-{framework-name}
+```
+
+让我们尝试使用 [Hugging Face 推理 API 集成](https://llamahub.ai/l/llms/llama-index-llms-huggingface-api?from=llms) 安装 LLM 组件的依赖项。
+
+```bash
+pip install llama-index-llms-huggingface-api llama-index-embeddings-huggingface
+```
+
+## 使用集成组件<span id="用法"></span>
+
+安装后，我们可以看到使用模式。您会注意到导入路径跟在安装命令后面！
+下面，我们可以看到**LLM 组件的 Hugging Face 推理 API** 的使用示例。
+
+```python
+from llama_index.llms.huggingface_api import HuggingFaceInferenceAPI
+import os
+from dotenv import load_dotenv
+
+# Load the .env file
+load_dotenv()
+
+# Retrieve HF_TOKEN from the environment variables
+hf_token = os.getenv("HF_TOKEN")
+
+llm = HuggingFaceInferenceAPI(
+    model_name="Qwen/Qwen2.5-Coder-32B-Instruct",
+    temperature=0.7,
+    max_tokens=100,
+    token=hf_token,
+    provider="auto"
+)
+
+response = llm.complete("Hello, how are you?")
+print(response)
+# I am good, how can I help you today?
+```
+
+太棒了，我们现在知道如何查找、安装和使用我们所需组件的集成。
+**让我们深入了解这些组件**，看看如何使用它们来构建我们自己的智能体。

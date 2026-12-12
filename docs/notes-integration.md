@@ -1,6 +1,6 @@
 # 笔记接入
 
-本页说明 Markdown 文件如何进入书架、侧栏、全文搜索与阅读页。写作、审阅和页面设计见[笔记维护入口](notes.md)。
+本页说明 Markdown 文件如何进入书架、侧栏、全文搜索与阅读页。起稿时复制[书稿模板](note-templates.md)，内容取舍见[通用写作规范](notes-authoring.md)。书架和阅读页的外观与交互由[设计指南](DESIGN.md#笔记阅读与导航)维护。
 
 ## 公开边界与目录接入
 
@@ -19,7 +19,11 @@
 
 公开文件以元数据区（frontmatter）开头，首尾各用一行 `---`，中间每行写一对 `字段: 值`。解析器按第一个冒号分隔键值，会保留引号。填写 `title` 和 `date`，日期用 `YYYY-MM-DD`。正文可用数字 `order` 指定顺序。[实例](../src/notes/deep-learning/01-preliminaries/01-data-manipulation.md)
 
-目录与搜索使用 `title`。正文小节链接使用实际标题生成的锚点，总纲编号可用 `<span id="1.2.1">1.2.1</span>` 显式指定。
+目录与搜索使用 `title`。正文另写一个可见的一级标题。两处按[标题与编号](notes-authoring.md#标题与编号)填写，`order` 和文件名前缀不会自动补入标题。只有全书总纲会在首块缺少一级标题时自动补书名。
+
+元数据在[生成正文](../scripts/notes-highlighting.ts)时移除。搜索索引包含源文件文字，内部备注不要写入公开文件。
+
+译稿按本书要求在元数据区填写原文版本链接 `source`、译文版本链接 `translation-source`、许可 `license` 和改动说明 `changes`，参见 [Agents 译稿](../src/notes/agents/unit1/quiz2.md)。读者需要看到的署名另在正文或[公开来源说明](asset-sources.md#课程与教材)中提供。
 
 ### 阅读顺序
 
@@ -59,11 +63,26 @@
 
 总纲的呈现与交互见设计指南。[书籍总纲](DESIGN.md#书籍总纲)
 
+### 刊载与迁移
+
+1. **确定位置。** 选定书、章与正文路径，核对公开边界。首次创建书目时核对[书架信息](#书架信息)。尚未刊载的内容按[开发预览](#开发预览)处理。
+2. **发布正文。** 试稿移入公开目录后移除 `previewAt`，核对字段、相对链接和资源。补上章索引和总纲中相应的阅读链接。使用自动篇目列表的书无需手写相同清单。
+3. **调整顺序。** 按[阅读顺序](#阅读顺序)更新实际决定排序的字段、目录名或分组。核对总纲展开前后、章索引和侧栏的相邻篇目。资料表和专题推荐列表可按用途独立编排。
+4. **维护引用。** 移动、拆合、撤下或改标题时，反查原路径、标题与锚点，修复受影响的入口和正文回指。来源、改编和示例验证按[本书要求](notes.md#书稿专题规范)更新。最后完成[站点检查](#验证)。
+
 ### 开发预览
 
 用 `pnpm dev` 从全书总纲进入试稿。将普通 Markdown 文件直接放在该书的 `_drafts/` 下，文件名避开点号和下划线开头。填写 `previewAt: 1.2.1` 和 `title: 1.2.1 小节标题`，在全书 `_index.md` 中用顶格的 `- <span id="1.2.1">1.2.1</span> 小节标题` 匹配。总纲条目的编号与标题文字须与试稿一致。预览链接只在开发时生成，试稿仍排除在公开侧栏、全文搜索和生产正文之外。[试稿匹配](../scripts/notes-manifest-plugin.ts)
 
 ## Markdown 扩展
+
+可直接复制的片段见[常用正文写法](note-templates.md#常用正文写法)。
+
+### 标题与锚点
+
+本节提纲读取[正文顶层的二、三级标题](../src/pages/notes-section-tools.tsx)。正文小节链接使用渲染标题生成的锚点，总纲编号可用 `<span id="1.2.1">1.2.1</span>` 显式指定。标题内的显式锚点定位该节，图、公式等非标题锚点定位相应内容块。
+
+跨篇引用公式时，把 `id` 放在包住 `math` 代码块的容器上，让[速览](DESIGN.md#笔记引用速览)能摘出公式。[公式与编号示例](note-templates.md#公式与编号)
 
 ### 标签页
 
@@ -81,7 +100,7 @@
 
 ### 参考解答
 
-在题目所属的列表项内缩进引用块，首行写 `> [!ANSWER]`，解答写在同一个引用块中。
+引用块首行写 `> [!ANSWER]`，解答和理由放在同一个引用块中。题目是列表项时，把解答缩进该项。题目独占一节时，在选项列表后留一空行，顶格写解答，避免它落在最后一个选项里。[练习示例](note-templates.md#练习与参考解答)
 
 ## 验证
 
@@ -89,9 +108,10 @@
 
 | 检查 | 覆盖范围 |
 | --- | --- |
-| `pnpm check:notes-manifest` | [公开清单与开发预览](../scripts/check-notes-manifest.mjs)，包括新增、移除与排除的内容 |
+| `pnpm check:notes-manifest` | [公开清单与开发预览](../scripts/check-notes-manifest.mjs)。按[完整书稿示例](note-templates.md#完整书稿示例)代码围栏上的 `note` 和 `file` 标记在隔离目录中还原四份文件，核对分级编号、目录与正文标题、搜索和试稿入口 |
 | `pnpm check:sidebar` | [侧栏结构、顺序与归属](../scripts/check-notes-sidebar.mjs)，以及[公开总纲和章索引的相对链接目标](../scripts/check-book-outline.mjs)。以 `/` 结尾的相对目录链接须能解析到 `_index.md` |
 | `pnpm check:cpp-links`、`pnpm check:python-links`、`pnpm check:deep-learning-links` | 分别核对对应书稿的[站内链接与渲染后锚点](../scripts/check-note-links.mjs) |
+| `pnpm check:agents-links` | 核对 Agents 的站内链接与渲染后锚点，以及[题名、课内自测选项和折叠解答](../scripts/check-agents-links.mjs) |
 | `pnpm check:markdown` | [Markdown 渲染样例](../scripts/check-markdown-renderer.mjs)。提示框实页配色另按[设计指南](DESIGN.md#提示框与行内代码)复测 |
 
 其他书稿改动正文链接或标题时，逐项打开受影响的链接，核对落点。侧栏检查中的链接验证只覆盖索引目标，不能替代正文锚点检查。涉及目录调整时，还要对照总纲和侧栏顺序。

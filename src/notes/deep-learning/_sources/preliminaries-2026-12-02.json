@@ -1670,6 +1670,21 @@
         "site": "The deep-learning link check passed in an isolated copy. Rendered the Markdown sample, Data Manipulation, and Data Preprocessing with the site parser. Verified each local citation, its list item, and the original source links. After moving the template into the writing guide, verified the same sample, its relative link, and its anchors.",
         "browser": "Clicked McKinney (2010) in the running local preview and confirmed that navigation brought the References list item into view with its direct PDF link."
       }
+    },
+    {
+      "date": "2026-12-13",
+      "checkedOn": "2026-12-13",
+      "siteFiles": [
+        "01-preliminaries/00-introduction.md",
+        "01-preliminaries/04-calculus.md",
+        "01-preliminaries/05-automatic-differentiation.md",
+        "01-preliminaries/06-probability-and-statistics.md"
+      ],
+      "change": "Link the chapter guide to specific operations, calculations and sampling questions. Use unnumbered internal headings throughout sections 1.4–1.6 and retain the earlier fragment IDs. In section 1.5, trace the existing straight-line example from predictions to residuals, the scalar loss and both gradient components, so that readers can check the output by hand.",
+      "verification": {
+        "examples": "Recomputed the residual (0, 0, 1), loss 1 and gradient (2, 4) from the published tensors and checked the gradient by central differences for this quadratic. Code and output blocks are unchanged. No PyTorch rerun.",
+        "site": "Checked the retained IDs, equation numbers and figure markup against the preceding site copy. The production build and deep-learning link check passed."
+      }
     }
   ]
 }

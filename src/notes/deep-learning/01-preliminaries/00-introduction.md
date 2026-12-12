@@ -32,6 +32,13 @@ order: 0
 
 用一批没参与训练的图来测试，认对的比例就是这批图上的准确率。模型没变，按同样的方式重新抽一批图，这个比例也可能变。标准误（standard error）衡量这种抽样波动通常有多大。[1.6 概率与统计](06-probability-and-statistics.md)
 
-## 怎样读本章
+## 按任务选读<span id="怎样读本章"></span>
 
-第一次读，可以跟着数据操作的例子从张量里取出一张图，读到自动微分时，再用 PyTorch 核对一次手算的梯度。已经熟悉数组操作、线性代数或多元微积分的话，可以略读对应的小节。以后看到两次实验的准确率有差别，可以回来查估计误差，看看抽样波动会怎样影响这个比较。[自动微分](05-automatic-differentiation.md) · [估计误差](06-probability-and-statistics.md#估计误差)
+第一次读，可以从[数据操作](01-data-manipulation.md)开始，先跟着例子取出一张图，再看怎样一次处理整批图。读到[自动微分](05-automatic-differentiation.md)时，用 PyTorch 核对一次手算的梯度。熟悉数组操作、线性代数或多元微积分的部分可以略读。
+
+如果你正在查一个具体问题，可以从最接近手头数据或输出的地方读起。
+
+- 只想取出某张图的一部分，先看[索引与切片](01-data-manipulation.md#索引与切片)。给整批图减去同一个向量时，用[广播机制](01-data-manipulation.md#sec-broadcasting)核对维度。
+- 房间数有空缺，先看[缺失值的处理](02-data-preprocessing.md#缺失值)。屋顶材料用文字记录，再看[类别特征的编码](02-data-preprocessing.md#类别特征)。
+- 想核对 `w.grad` 里的两个数，先看[链式法则](04-calculus.md#sec-calculus-chain-rule)，再对照[反向传播的计算](05-automatic-differentiation.md#反向传播)。
+- 换一批测试图后准确率变了，可以用[频率的标准误](06-probability-and-statistics.md#频率的标准误)估计抽样波动的大小。

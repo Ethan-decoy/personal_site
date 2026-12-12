@@ -1,6 +1,6 @@
 # Ethan C. 的个人主页
 
-本站展示个人经历、生活近况、开源项目、学习笔记和联系方式。使用 TypeScript、React 19、Vite 和 Tailwind CSS v4，部署到 GitHub Pages。站点域名见 [CNAME](public/CNAME)。
+本站展示个人经历、生活近况、开源项目、学习笔记和联系方式。使用 TypeScript、React 19、Vite 和 Tailwind CSS v4，部署到 GitHub Pages。[CNAME](public/CNAME) 记录预期域名，配置与验收见[站点发布](docs/maintenance.md#站点发布)。
 
 ## 本地运行
 

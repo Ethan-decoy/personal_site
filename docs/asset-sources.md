@@ -4,14 +4,20 @@
 
 ## 资源接入
 
-资源存放在 [public/assets/](../public/assets/)。添加或替换时核对文件名大小写、实际引用、尺寸与压缩结果，并在对应类别记录来源和处理方式。引用路径省略 `public/`。
+公开素材放在 [public/assets/](../public/assets/)。添加或替换时核对文件名大小写、实际引用、尺寸与压缩结果，在对应类别记录出处和处理方式。引用路径省略 `public/`。
 
 | 使用位置 | 仓库中的写法 |
 | --- | --- |
 | [页面脚本](../src/pages/about-personal.tsx) | 用 `import.meta.env.BASE_URL` 拼接 `assets/…` |
 | [HTML 入口](../index.html) | `%BASE_URL%assets/favicon.svg` |
 | [样式表](../src/index.css) | `url("/assets/fonts/…")` |
-| [笔记图组](notes-integration.md#重点提示与图组) | Markdown 或 HTML 引用 `/assets/notes/…` |
+| [笔记图组](notes-integration.md#图组)与[配套资料](note-templates.md#课程资料) | 图片和资料链接从 `/assets/notes/…` 写起。[阅读器](../src/notes-renderer.tsx)按部署基础路径补齐图片 `src` 和链接 `href` |
+
+### 公开范围与撤下
+
+**放在 `public/` 里的文件会随站点发布，即使没有页面引用。** [Vite 构建](https://vite.dev/guide/assets.html#the-public-directory)会把这些文件复制到 `dist/`。将文章移入 `_drafts/` 只改变[笔记的公开范围](notes-integration.md#公开边界)。仅供内部使用的原图、草稿附件和取材记录留在书稿的 `_sources/` 等内部目录。
+
+撤下或迁移篇目时，按原资源路径反查正文、索引、页面和独立课程资料。仍有公开引用或需要保留外链时，保留可访问地址并记录用途。确认只供内部使用后，将文件移出 `public/`，同步内部引用、来源记录与公开署名。构建后核对原路径和保留的入口。
 
 ## 课程与教材
 
@@ -20,7 +26,11 @@
 - [Agents 课程来源与译稿说明](../public/assets/notes/agents/SOURCE.txt)
 - [深度学习教材署名与许可](../public/assets/notes/deep-learning/NOTICE-D2L-ZH.txt)
 
+《深度学习》的 `introduction/`、`linear-networks/` 和 `preliminaries/` 仍在[公开资源目录](../public/assets/notes/deep-learning/)中。站内只查到内部稿引用，是否需要保留原有外链待核实。现行《预备知识》使用 `preliminaries-2026/`。
+
 ## 笔记字体
+
+Inter 与 JetBrains Mono 由 [Fontsource 依赖](../package.json)提供，使用的字重见[全站样式](../src/index.css)。
 
 笔记与关于页工作面共用 HarmonyOS Sans SC 的原版常规体与粗体。字体文件和许可同放在 `public/assets/fonts/harmonyos-sans-sc/`，文件保留原样。© 2021 Huawei Device Co., Ltd. [OpenHarmony 字体来源](https://github.com/openharmony/utils_system_resources/tree/4d96c1c7158103732b687e9ea47f4454f6df3ea4/fonts) · [字体许可](../public/assets/fonts/harmonyos-sans-sc/LICENSE.txt)
 
@@ -38,7 +48,7 @@
 
 [《高等数学》](../public/assets/notes/bookplates/higher-mathematics.webp)的题图是一段居中的正弦曲线，画出一个完整周期。两层阴影共用左端点，标出宽度分别为 $h$ 和 $h/2$ 的积分区间。短箭头表示右端点向左端点靠近。
 
-[《深度学习》](../public/assets/notes/bookplates/deep-learning.webp)的题图取意于[旧稿《引言》](../src/notes/deep-learning/_shelved/zh-v2/01-introduction/01-introduction.md)对表示学习的说明，用两层卷积表现局部线索的逐层组合。两层都使用 `3 × 3` 卷积核，步幅为 1，无填充。左侧加深的九格对应中间特征图的中心一格，中间九格再共同产生右侧的一个输出。这个输出在原输入上的感受野是 `5 × 5`。
+[《深度学习》](../public/assets/notes/bookplates/deep-learning.webp)的题图取意于《动手学深度学习》旧版《引言》对表示学习的说明，用两层卷积表现局部线索的逐层组合。两层都使用 `3 × 3` 卷积核，步幅为 1，无填充。左侧加深的九格对应中间特征图的中心一格，中间九格再共同产生右侧的一个输出。这个输出在原输入上的感受野是 `5 × 5`。
 
 [《随笔》](../public/assets/notes/bookplates/essays.webp)的题图是一页略微倾斜的手稿。题字「留心各样的事情，多看看」在逗号后换行，沿用页面底色与主题墨色。[鲁迅《答北斗杂志社问》原文](https://zh.wikisource.org/zh-hans/答北斗雜誌社問)
 
@@ -46,14 +56,18 @@
 
 ## 关于页海报
 
-[海报清单](../src/pages/about-personal.tsx)维护页面引用、尺寸与原图地址。布局和顺序见[关于页](DESIGN.md#关于页)。
+[生活面清单](../src/pages/about-personal.tsx)维护页面引用和影视海报尺寸。游戏海报的显示比例见[轮播组件](../src/pages/game-poster-carousel.tsx)。作品页用于核对出处，原图直链另行标明。布局和顺序见[关于页](DESIGN.md#关于页)。
 
 | 站内海报 | 来源与处理 |
 | --- | --- |
-| [Rainbow Six Siege](../public/assets/favorites/games/rainbow-six-siege-key-art.webp) | Ubisoft Montréal 主视觉，原图地址见海报清单 |
+| [Rainbow Six Siege](../public/assets/favorites/games/rainbow-six-siege-key-art.webp) | Ubisoft Montréal 主视觉，原图直链见生活面清单的 `GAME_POSTERS` |
 | [Rick and Morty](../public/assets/favorites/series-rick-and-morty.webp) | [Adult Swim 官方作品页](https://www.adultswim.com/rick-and-morty)的横向主视觉，压缩为 WebP |
 | [Just Because!](../public/assets/favorites/series-just-because.webp) | [官方网站](https://justbecause.jp/)的站台主视觉，压缩为 WebP |
-| [Modern Family](../public/assets/favorites/series-modern-family.jpg) | 沿用仓库最初的阶梯群像海报 |
+| [Modern Family](../public/assets/favorites/series-modern-family.jpg) | 沿用仓库最初的阶梯群像海报，原始出处待核实 |
+
+### 其他生活面素材
+
+[近况照片](../public/assets/recent/cat-portrait.jpg)、[题字蒙版](../public/assets/mao-style-serve-the-people.png)和[《Home to Mama》封面](../public/assets/favorites/song-home-to-mama-justin-bieber-cody-simpson.jpg)由生活面清单的 `PERSONAL_IMAGE_PATHS` 引用。三者的原始出处待核实。题字使用 PNG 蒙版，由页面着色。
 
 ## 项目标志
 
@@ -61,4 +75,4 @@
 
 DSH 使用 [DeepSeek 鲸鱼标志](../public/assets/projects/deepseek-whale.svg)与 `#4D6BFE` 蓝色。[官方标志](https://github.com/deepseek-ai/DeepSeek-V2/blob/main/figures/logo.svg)
 
-Try 使用项目 v1.0.0 的「跃点」标志，本地文件保留原始来源和 MIT 许可。[原标志](https://github.com/Ethan-decoy/Try/blob/v1.0.0/assets/app_icon.svg) · [本站资源](../public/assets/projects/try-app-icon.svg)
+Try 使用「跃点」标志。[本站资源](../public/assets/projects/try-app-icon.svg)保留 MIT 许可。原记录指向的 v1.0.0 链接已失效，SVG 图形内容与 [v1.1.1 对应提交中的标志](https://github.com/Ethan-decoy/Try/blob/2725d09c7e23421d114448de543f3f0528c8f9fb/assets/app_icon.svg)一致。

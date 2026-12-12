@@ -1,31 +1,30 @@
 # 笔记维护入口
 
-笔记文件位于 `src/notes/`。草稿与内部规范放在 `_drafts/`、`_guidelines/` 等以下划线开头的目录，这些目录排除在公开清单、搜索和生产正文之外。[公开边界与目录规则](notes-integration.md#公开边界与目录接入)
+[书稿目录](../src/notes/)同时收录公开笔记、试稿、来源材料与归档。先按任务查站点约定，再查本书的专题规范。`_shelved/` 下的规范只用于回顾相应版本，`_sources/` 中的固定快照用于核对来源。
 
 ## 按任务查阅
 
-| 当前任务 | 规范入口 |
+| 当前任务 | 维护依据 |
 | --- | --- |
-| 刊载或迁移笔记，设置文件字段与目录分组 | [目录接入](notes-integration.md#公开边界与目录接入) |
-| 配置书架主题、英文书名或题图 | [书架信息](notes-integration.md#书架信息) |
-| 编排全书总纲或预览试稿 | [全书总纲](notes-integration.md#全书总纲) · [开发预览](notes-integration.md#开发预览) |
-| 选用和撰写提示块 | [提示块规范](note-callouts.md) |
-| 使用标签页、图组或参考解答 | [Markdown 扩展](notes-integration.md#markdown-扩展) |
-| 新建或整理书稿规范 | [书稿规范模板](note-guidelines-template.md) |
-| 写作或审阅某本书的内容和示例 | [各书专题规范](#书稿专题规范) |
+| 判断文件是否公开，设置标题、日期与目录分组 | [公开边界与目录接入](notes-integration.md#公开边界与目录接入) |
+| 编排篇章，核对侧栏顺序 | [全书总纲](notes-integration.md#全书总纲) · [阅读顺序](notes-integration.md#阅读顺序) |
+| 配置书架主题、英文书名与题图 | [书架信息](notes-integration.md#书架信息) · [题图来源](asset-sources.md#笔记题图) |
+| 从总纲试读未刊稿 | [开发预览](notes-integration.md#开发预览) |
+| 选用提示块，编排标签页、图组或参考解答 | [提示块规范](note-callouts.md) · [Markdown 扩展](notes-integration.md#markdown-扩展) |
+| 编写或审阅正文、代码与实验 | [书稿专题规范](#书稿专题规范) · [课程与教材来源](asset-sources.md#课程与教材) |
+| 建立或整理本书规范 | [书稿规范模板](note-guidelines-template.md) |
 | 调整书架、总纲或阅读页的排版与交互 | [笔记阅读与导航](DESIGN.md#笔记阅读与导航) |
-| 确定本次改动的验证范围 | [验证](#验证) |
 
 ## 书稿专题规范
 
-设有专题规范的书稿从各自的 `_guidelines/authoring.md` 进入，按任务查阅本书的约定。已刊目录和阅读顺序以各书总纲和下级索引为准。
+各书用 `_guidelines/authoring.md` 维护本书特有的规则。未设专题规范的书稿沿用站点约定。
 
-- [C++](../src/notes/cpp/_guidelines/authoring.md)
-- [深度学习](../src/notes/deep-learning/_guidelines/authoring.md)
-- [算法](../src/notes/algorithms/_guidelines/authoring.md)
+| 维护入口 | 适用内容 |
+| --- | --- |
+| [C++](../src/notes/cpp/_guidelines/authoring.md) | 分级编号、延伸阅读、语言标准与示例验证 |
+| [深度学习](../src/notes/deep-learning/_guidelines/authoring.md) | 教材迁移、来源记录、图表与实验 |
+| [算法](../src/notes/algorithms/_guidelines/authoring.md) | 例题选择、解法推导与算例验证 |
 
 ## 验证
 
-公开笔记、站点逻辑与内部规范的改动，按接入说明选择适用的构建、侧栏与链接检查。[站点检查](notes-integration.md#验证)
-
-正文、示例和实验按各书约定核对。[书稿专题规范](#书稿专题规范)
+按[站点检查](notes-integration.md#验证)确定构建和链接检查范围。涉及知识结论、示例或实验时，另按[本书要求](#书稿专题规范)核对依据和结果。

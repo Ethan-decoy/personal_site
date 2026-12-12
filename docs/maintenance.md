@@ -1,32 +1,38 @@
 # 维护与交付
 
-仓库级约束与任务入口见 [AGENTS.md](../AGENTS.md)。
+首次运行见 [README](../README.md#本地运行)。本页说明如何选择验证范围、交付改动和核对部署结果。
 
 ## 开发与验证
 
-在仓库根目录安装依赖并启动开发服务。
+先用 `git status --short` 区分本次改动与已有改动。需要构建、启动服务或运行会写入文件的命令时，先确认[隔离范围](#隔离验证)。命令在对应检出的仓库根目录执行。
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-```
+| 改动范围 | 如何验证 |
+| --- | --- |
+| 仅维护文档或书稿内部规范 | 核对标题层级、表格、代码围栏、相对路径的大小写和锚点。改名、合并或移动后反查旧路径与旧标题，更新引用方。模板中的链接按复制后的目录验证 |
+| 应用、构建配置或公开笔记 | 运行 `pnpm build`，保留类型检查、项目检查和生产构建。笔记的专项检查与覆盖范围见[站点检查](notes-integration.md#验证) |
+| 页面呈现或交互 | 构建后用 `pnpm preview` 预览 `dist/`，按[设计指南](DESIGN.md)核对受影响的入口、宽窄屏、明暗主题及键盘操作 |
 
-Node.js 与 pnpm 版本以 [部署工作流](../.github/workflows/deploy.yml) 为准。
+用 `git diff --check` 和 `git diff --cached --check` 分别检查未暂存与已暂存的空白问题。另查 `git status --short` 列出的未跟踪文件，两个命令都不会检查它们。
 
-- 应用、笔记加载、渲染或构建改动提交前运行 `pnpm build`，保留全部内置检查。
-- 仅修改维护文档时，检查 Markdown、相对链接和锚点。用 `git diff --check` 和 `git diff --cached --check` 分别检查未暂存和已暂存改动的空白问题。
-- `pnpm lint` 会自动修改 `src/`，执行前确认范围。
+[项目脚本](../package.json)中的 `pnpm lint` 与 `pnpm format` 都会写入整个 `src/`。只检查指定源码时可用 `pnpm exec biome check <文件路径>`，省略 `--write`。
 
 ### 隔离验证
 
 - 完整项目副本、临时 worktree 及其产物默认放在仓库外，避开已有服务的扫描与监听。
 - 验证已有提交时，优先用 `git worktree add --detach <临时路径> <提交>`。需要用分支承载临时改动时，命名为 `tmp/<用途>`，例如 `tmp/verify-notes`。
+- 验证工作区时，干净检出缺少未提交改动。用当前工作区的副本，纳入本次需要的未跟踪文件，核实已删除的文件没有被带回。使用独立的输出目录和缓存。
 - 隔离范围以工具实际的扫描、监听与共享行为为准。确认共享依赖或缓存能保留运行中服务的状态，隔离受限时先解决再验证。
 - 保留用户改动，验证结束后清理本次创建的临时分支和其他临时资源。可能影响已有服务时，操作前核对服务状态，清理后在原环境复测入口和受影响资源。发现故障须恢复并重新验证。
 
+### 贡献快照
+
+`pnpm build` 读取[本地快照](../src/data/github-contributions.json)。单独运行 `pnpm fetch:contributions` 会请求 GitHub 并在成功时写入该文件。只验证刷新和回退逻辑时，运行 `node scripts/check-contribution-refresh.mjs` 即可，[项目页检查](../scripts/check-projects-page.mjs)也会调用它。
+
+[刷新脚本](../scripts/fetch-github-contributions.mjs)按目标用户取数。有令牌时先请求 GraphQL，未配置令牌或请求失败时尝试公开资料页。两种来源共用[快照校验](../src/contribution-snapshot.mjs)。若无法获取新数据，[回退逻辑](../scripts/refresh-contributions.mjs)只接受当前检出中属于目标用户的有效快照，否则报错退出。
+
 ## 提交与推送
 
-阶段性修改通过验证后，可提醒站点所有者提交。提交和推送均按[仓库授权约定](../AGENTS.md#工作区与验证)执行。
+阶段性修改通过验证后，可提醒站点所有者提交。提交与推送权限见[工作区与验证](../AGENTS.md#工作区与验证)。
 
 ### 本地提交
 
@@ -65,6 +71,8 @@ Node.js 与 pnpm 版本以 [部署工作流](../.github/workflows/deploy.yml) �
 
 ## 站点发布
 
-日常上线用 `main` 的提交 SHA 和对应的 Pages 部署记录追溯。验收时核对同一 SHA 的构建和部署结果，以该次部署产物检查线上入口。涉及公开 Hash 页面入口、笔记链接、浏览器交互或部署配置的变更，核对受影响的场景，记录影响和必要操作。
+推送到 `main` 后，[Pages 工作流](../.github/workflows/deploy.yml)按锁文件安装依赖，刷新[贡献快照](#贡献快照)，以 `BASE_URL=/` 构建并发布 `dist/`。刷新发生在工作流的检出中，不会自动回写仓库。自定义域名由 [CNAME](../public/CNAME) 指定。
+
+验收时按同一提交 SHA 核对构建和部署记录。打开受影响的线上 Hash 地址并刷新，复测涉及的笔记链接、交互或静态资源，记录影响和必要操作。
 
 线上回退时，从部署记录定位最后可用的提交，用新的回退提交恢复对应状态。部署后复测受影响的入口，记录影响和恢复结果。

@@ -48,15 +48,19 @@ function calendarLabels(locale: Locale) {
 			: [],
 	);
 	const formatDate = (value: string) => date.format(Date.parse(value));
+	const weeks = calendar.weeks.map(({ firstDay, days }) => ({
+		firstDay,
+		days: days.map((day) => day && { ...day, label: formatDate(day.date) }),
+	}));
 	return {
 		total: calendar.totalContributions.toLocaleString(language),
 		range: `${formatDate(calendar.from)} — ${formatDate(calendar.to)}`,
 		months,
 		weekdays,
-		weeks: calendar.weeks.map(({ firstDay, days }) => ({
-			firstDay,
-			days: days.map((day) => day && { ...day, label: formatDate(day.date) }),
-		})),
+		weeks,
+		newestFirst: weeks
+			.flatMap((week) => week.days.filter((day) => day !== null))
+			.reverse(),
 	};
 }
 
@@ -100,6 +104,8 @@ export default function ContributionCalendar({ theme }: { theme: Theme }) {
 				: "projects.activity.contributions",
 		);
 	const unit = contributionWord(calendar.totalContributions);
+	const dayLabel = ({ label, count }: { label: string; count: number }) =>
+		`${label} · ${count === 0 ? t("projects.activity.none") : `${count} ${contributionWord(count)}`}`;
 	const calendarStyle = {
 		borderColor: theme.borderLight,
 		color: theme.textSec,
@@ -207,11 +213,7 @@ export default function ContributionCalendar({ theme }: { theme: Theme }) {
 												data-contribution-day={day.date}
 												data-level={day.level}
 												className="github-contribution-day"
-												title={`${day.label} · ${
-													day.count === 0
-														? t("projects.activity.none")
-														: `${day.count} ${contributionWord(day.count)}`
-												}`}
+												title={dayLabel(day)}
 											/>
 										) : (
 											<span
@@ -227,11 +229,25 @@ export default function ContributionCalendar({ theme }: { theme: Theme }) {
 				</div>
 			</div>
 
-			{scrollable && (
-				<p id={hintId} className="mt-4 text-xs">
-					{t("projects.activity.scrollHint")}
-				</p>
-			)}
+			<div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+				<select
+					aria-label={t("projects.activity.daily")}
+					className="min-h-9 min-w-0 max-w-full cursor-pointer rounded-lg border px-2 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-[3px]"
+					style={{
+						color: theme.text,
+						backgroundColor: theme.bg,
+						borderColor: theme.border,
+						outlineColor: theme.accent,
+					}}
+				>
+					{labels.newestFirst.map((day) => (
+						<option key={day.date} value={day.date}>
+							{dayLabel(day)}
+						</option>
+					))}
+				</select>
+				{scrollable && <p id={hintId}>{t("projects.activity.scrollHint")}</p>}
+			</div>
 		</section>
 	);
 }

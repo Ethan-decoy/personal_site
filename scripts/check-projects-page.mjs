@@ -51,6 +51,24 @@ try {
 	);
 	const renderedDayCount =
 		renderedHtml.split("data-contribution-day=").length - 1;
+	const pickers = Array.from(
+		renderedHtml.matchAll(
+			/<select\b[^>]*aria-label="(每日贡献|Daily contributions)"[^>]*>([\s\S]*?)<\/select>/g,
+		),
+	);
+	const [picker] = pickers;
+	const dailyOptions = Array.from(
+		picker?.[2].matchAll(
+			/<option\b[^>]*value="([^"]+)"[^>]*>([^<]+)<\/option>/g,
+		) ?? [],
+	);
+	const chinese = picker?.[1] === "每日贡献";
+	const dateFormat = new Intl.DateTimeFormat(chinese ? "zh-CN" : "en-US", {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+		timeZone: "UTC",
+	});
 	const refreshStep = workflow.indexOf("pnpm fetch:contributions");
 	const buildStep = workflow.indexOf("pnpm build");
 	const checks = [
@@ -71,6 +89,31 @@ try {
 		{
 			name: "every contribution day is rendered by the local calendar",
 			pass: renderedDayCount === days.length,
+		},
+		{
+			name: "one labeled selector lists every date and count, newest first",
+			pass:
+				pickers.length === 1 &&
+				!/^<select\b[^>]*\s(?:disabled|tabindex="-1")/i.test(picker[0]) &&
+				!/<(?=[^>]*data-contribution-day=)[^>]*tabindex="\d+"/i.test(
+					renderedHtml,
+				) &&
+				dailyOptions.length === days.length &&
+				dailyOptions.every(([, value, label], index) => {
+					const day = days[days.length - 1 - index];
+					const date = dateFormat.format(Date.parse(day.date));
+					const unit = chinese
+						? "次贡献"
+						: day.count === 1
+							? "contribution"
+							: "contributions";
+					const count = day.count
+						? `${day.count} ${unit}`
+						: chinese
+							? "无贡献"
+							: "No contributions";
+					return value === day.date && label === `${date} · ${count}`;
+				}),
 		},
 		{
 			name: "the projects page uses local images and no remote chart",

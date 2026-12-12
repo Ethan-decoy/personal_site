@@ -79,7 +79,7 @@ export function NavBar({
 }: {
 	theme: Theme;
 	active: Section;
-	onNavigate: (s: Section) => void;
+	onNavigate: (s: Section, fromMenu: boolean) => void;
 	onPrefetch?: (s: Section) => void;
 	notesSearchRef?: Ref<HTMLDivElement>;
 }) {
@@ -118,11 +118,8 @@ export function NavBar({
 	}, [expanded]);
 
 	const navigate = (section: Section) => {
-		if (expanded) {
-			setExpanded(false);
-			trigger.current?.focus({ preventScroll: true });
-		}
-		onNavigate(section);
+		setExpanded(false);
+		onNavigate(section, expanded);
 	};
 
 	return (

@@ -4,6 +4,7 @@ import {
 	Suspense,
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
@@ -111,12 +112,21 @@ function AppInner() {
 	const [entertainmentSection, setEntertainmentSection] =
 		useState<EntertainmentSectionId>("playing");
 	const navigationRequestRef = useRef(0);
+	const contentRef = useRef<HTMLElement>(null);
+	const focusTarget = useRef<Route | null>(null);
 	const theme =
 		active === "about"
 			? getAboutTheme(aboutView, mode)
 			: getTheme(sectionTheme[active], mode);
 
 	useEffect(() => scheduleCommonPagePreload(), []);
+
+	useLayoutEffect(() => {
+		if (focusTarget.current === route) {
+			contentRef.current?.focus({ preventScroll: true });
+		}
+		focusTarget.current = null;
+	}, [route]);
 
 	const showRoute = useCallback((next: Route) => {
 		setRoute(next);
@@ -146,7 +156,7 @@ function AppInner() {
 	}, []);
 
 	const navigate = useCallback(
-		(section: Section, sub?: AboutView) => {
+		(section: Section, sub?: AboutView, focusContent = false) => {
 			const requestId = ++navigationRequestRef.current;
 			const next: Route =
 				section === "about"
@@ -156,6 +166,7 @@ function AppInner() {
 						: { section };
 			const commitNavigation = () => {
 				if (requestId !== navigationRequestRef.current) return;
+				if (focusContent) focusTarget.current = next;
 				replaceRoute(next);
 				window.scrollTo({ top: 0, behavior: "instant" });
 			};
@@ -217,12 +228,13 @@ function AppInner() {
 			<NavBar
 				theme={theme}
 				active={active}
-				onNavigate={(section) => {
+				onNavigate={(section, fromMenu) => {
 					if (active === "notes" && section === "notes") {
 						navigationRequestRef.current++;
+						if (fromMenu) contentRef.current?.focus({ preventScroll: true });
 						return;
 					}
-					navigate(section);
+					navigate(section, undefined, fromMenu);
 				}}
 				onPrefetch={prefetch}
 				notesSearchRef={setNotesSearchMount}
@@ -231,7 +243,12 @@ function AppInner() {
 				<ThemeToggle theme={theme} />
 				<LangToggle theme={theme} />
 			</div>
-			<main className="flex-1">
+			<main
+				ref={contentRef}
+				tabIndex={-1}
+				aria-label={t(`nav.${active}`)}
+				className="flex-1"
+			>
 				<PageErrorBoundary
 					key={active}
 					fallback={

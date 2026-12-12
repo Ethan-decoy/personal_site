@@ -1,6 +1,6 @@
-# Markdown 提示块
+# Markdown 提示块（归档）
 
-本页统一约定提示块的成框依据、类型取舍与写法。内容范围与掌握要求分别遵循 [C++ 写作规范](./writing-style.md#掌握要求)或 [Python 写作规范](../../../python/_guidelines/writing-style.md#掌握要求)。
+本页保留旧版 C++ 与 Python 笔记的提示块约定。旧稿的内容范围见 [C++ 写作规范](./writing-style.md#掌握要求)。现行选型与标题写法见[站点提示块规范](../../../../../docs/note-callouts.md)。
 
 ## 内容与选型
 

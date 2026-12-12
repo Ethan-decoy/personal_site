@@ -26,7 +26,7 @@ ROS2 中的 <kbd>Node</kbd>（节点），相信学过 C++ 的朋友比较好理
 
 通常通过三种类型的接口进行通信：<kbd>Topics</kbd> 、<kbd>Services</kbd> 、<kbd>Actions</kbd> 。
 
-ROS 2 使用[接口定义语言（IDL）](./wiki.md#idl)来描述这些接口，便于工具自动为多种语言生成源代码。
+ROS 2 使用接口定义语言（IDL）来描述这些接口，便于工具自动为多种语言生成源代码。
 
 >本质是<strong>跨进程/跨语言的数据契约</strong>。解决内存隔离无法传指针的问题，让工具自动生成各语言的‘打包/解包（序列化）’代码，运行时零文件 IO。
 
@@ -38,7 +38,7 @@ ROS 2 使用[接口定义语言（IDL）](./wiki.md#idl)来描述这些接口，
 
 ### Server
 
-其实 ROS 2 中的 <kbd>Service</kbd> 类似于经典的 [C/S 架构](./wiki.md#cs-架构)，不过 ROS 2 中的 <kbd>Server</kbd> 不会因为 <strong>Server</strong> 瘫痪而导致全体瘫痪。
+其实 ROS 2 中的 <kbd>Service</kbd> 类似于经典的 C/S 架构，不过 ROS 2 中的 <kbd>Server</kbd> 不会因为 <strong>Server</strong> 瘫痪而导致全体瘫痪。
 
 在使用时，我们不需要过度聚焦于底层的网络通信细节。ROS 2 已经将底层复杂的 DDS 通信协议进行了完美封装
 
@@ -65,7 +65,7 @@ ROS 2 使用[接口定义语言（IDL）](./wiki.md#idl)来描述这些接口，
 
   这是 ROS 2 <strong>Topic</strong> 相比 ROS 1 最直观、最重要的新东西。
 
-  在 ROS 1 中，Topic 发送数据就像发[平信](./wiki.md#平信)，发出去就不管了（尽力而为，<strong>Best Effort</strong>），如果网络拥堵，丢包就丢了。
+  在 ROS 1 中，Topic 发送数据就像发平信，发出去就不管了（尽力而为，<strong>Best Effort</strong>），如果网络拥堵，丢包就丢了。
   <br>但在 ROS 2 中，在创建 <strong>Publisher</strong> 和 <strong>Subscriber</strong> 时，必须为 <kbd>Topic</kbd> 配置 <kbd>QoS</kbd> 策略。
 
   <strong>ROS 2 QoS</strong> (服务质量) 核心策略

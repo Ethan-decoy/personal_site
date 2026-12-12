@@ -39,20 +39,32 @@ type SidebarGroup = {
 	groups?: SidebarGroup[];
 };
 
-function sidebarChapterDirectory(href: string, file: string): string {
-	const target = /^(?:\.\/)?([^/]+)\/_index\.md$/.exec(href);
+function sidebarChapterDirectory(
+	href: string,
+	file: string,
+	mode: "outline" | "headings",
+): string {
+	let directory = /^(?:\.\/)?([^/]+)\/_index\.md$/.exec(href)?.[1];
+	// Only the outline parser reads a URL from rendered Markdown. Headings use raw paths.
+	if (mode === "outline" && directory?.includes("%")) {
+		try {
+			directory = decodeURIComponent(directory);
+		} catch {
+			// Keep malformed escapes literal, as resolveNoteHref does.
+		}
+	}
 	if (
-		!target ||
-		target[1] === "." ||
-		target[1] === ".." ||
-		target[1].startsWith("_") ||
-		/[:\\?#]/.test(target[1])
+		!directory ||
+		directory === "." ||
+		directory === ".." ||
+		directory.startsWith("_") ||
+		/[:/\\?#]/.test(directory)
 	) {
 		throw new Error(
 			`Invalid sidebar group link ${href} in ${file}: use a direct child directory index`,
 		);
 	}
-	return path.posix.join(path.posix.dirname(file), target[1]);
+	return path.posix.join(path.posix.dirname(file), directory);
 }
 
 export function parseOutlineGroups(body: string, file: string): SidebarGroup[] {
@@ -69,7 +81,7 @@ export function parseOutlineGroups(body: string, file: string): SidebarGroup[] {
 			const part = groups.at(-1);
 			if (!part) throw new Error(`Chapter link without a part heading in ${file}`);
 			part.directories.push(
-				sidebarChapterDirectory(String(link.properties.href), file),
+				sidebarChapterDirectory(String(link.properties.href), file, "outline"),
 			);
 		}
 	}
@@ -123,7 +135,7 @@ export function parseSidebarGroups(body: string, file: string): SidebarGroup[] {
 				`Invalid sidebar group link ${item[2]} in ${file}: use a level-two or level-three heading`,
 			);
 		}
-		const directory = sidebarChapterDirectory(item[2], file);
+		const directory = sidebarChapterDirectory(item[2], file, "headings");
 		if (directories.has(directory)) {
 			throw new Error(
 				`Duplicate sidebar group directory ${directory} in ${file}`,

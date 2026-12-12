@@ -409,8 +409,17 @@ try {
 		].join("\n"),
 		"./cpp/_index.md",
 	);
+	const encodedOutline = parseOutlineGroups(
+		[
+			"## 数据基础",
+			"### [平均数](01-平均数/_index.md)",
+			"### [分组数据](./02-分组%20数据/_index.md)",
+			"### [字面百分号](03-%2520/_index.md)",
+		].join("\n"),
+		"./demo/_index.md",
+	);
 	const parsedGroups = parseSidebarGroups(
-		"## First part\n2. [Second](02-second/_index.md)\n1. [First](01-first/_index.md)\n## Next part\n- [Third](03-third/_index.md)",
+		"## First part\n2. [Second](02-second/_index.md)\n1. [First](01-first/_index.md)\n## Next part\n- [Third](03-%20/_index.md)",
 		"./cpp/_index.md",
 	);
 	const nestedGroups = parseSidebarGroups(
@@ -445,16 +454,28 @@ try {
 			"## Main\n- [A](01-a/_index.md)\n### Part\n- [B](02-b/_index.md)",
 		],
 		["unsupported heading depth", "## Main\n#### Part\n- [A](01-a/_index.md)"],
+		...[
+			["encoded parent", "%2E%2E"],
+			["encoded slash", "01-a%2Fsub"],
+			["encoded backslash", "01-a%5Csub"],
+			["encoded private directory", "%5Fdrafts"],
+		].map(([name, directory]) => [
+			name,
+			`## Part\n### [Chapter](${directory}/_index.md)`,
+			parseOutlineGroups,
+		]),
 	];
-	const invalidGroupChecks = invalidGroupFixtures.map(([name, body]) => {
-		let rejected = false;
-		try {
-			parseSidebarGroups(body, "./cpp/_index.md");
-		} catch {
-			rejected = true;
-		}
-		return { name: `sidebar grouping rejects ${name}`, pass: rejected };
-	});
+	const invalidGroupChecks = invalidGroupFixtures.map(
+		([name, body, parse = parseSidebarGroups]) => {
+			let rejected = false;
+			try {
+				parse(body, "./cpp/_index.md");
+			} catch {
+				rejected = true;
+			}
+			return { name: `sidebar grouping rejects ${name}`, pass: rejected };
+		},
+	);
 	const groupedCatalogHtml = renderToStaticMarkup(
 		React.createElement(SidebarCatalog, {
 			...catalogProps,
@@ -523,7 +544,18 @@ try {
 				]),
 		},
 		{
-			name: "sidebar grouping reads heading and link order from Markdown",
+			name: "outline chapter paths decode Unicode, spaces and literal percent escapes exactly once",
+			pass:
+				JSON.stringify(encodedOutline) ===
+				JSON.stringify([
+					{
+						title: "数据基础",
+						directories: ["demo/01-平均数", "demo/02-分组 数据", "demo/03-%20"],
+					},
+				]),
+		},
+		{
+			name: "heading groups preserve raw directory names and link order",
 			pass:
 				JSON.stringify(parsedGroups) ===
 				JSON.stringify([
@@ -531,7 +563,7 @@ try {
 						title: "First part",
 						directories: ["cpp/02-second", "cpp/01-first"],
 					},
-					{ title: "Next part", directories: ["cpp/03-third"] },
+					{ title: "Next part", directories: ["cpp/03-%20"] },
 				]),
 		},
 		{

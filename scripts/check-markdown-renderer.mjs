@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 
 const vite = await createServer({
+	base: "/reader-test/",
 	server: { middlewareMode: true },
 	appType: "custom",
 	logLevel: "silent",
@@ -124,6 +125,18 @@ try {
 	);
 	const externalImageHtml = renderMarkdown(
 		"![External diagram](https://example.com/diagram.svg)",
+	);
+	const attachmentHtml = renderMarkdown(
+		[
+			"[Handout](/assets/notes/handout.pdf?v=2#page=5)",
+			'<a href="/assets/notes/data.csv" download>Data</a>',
+			"[Source](https://example.com/assets/notes/handout.pdf)",
+		].join("\n\n"),
+		{
+			resolveNoteHref: () => {
+				throw new Error("Attachments must bypass note navigation");
+			},
+		},
 	);
 	const calloutHtml = [
 		["NOTE", "说明"],
@@ -454,6 +467,17 @@ try {
 				illustrationHtml.includes('loading="lazy"') &&
 				illustrationHtml.includes('decoding="async"') &&
 				externalImageHtml.includes('src="https://example.com/diagram.svg"'),
+		},
+		{
+			name: "attachment links use the deployment base and preserve queries, fragments and external links",
+			pass:
+				attachmentHtml.includes(
+					'href="/reader-test/assets/notes/handout.pdf?v=2#page=5"',
+				) &&
+				attachmentHtml.includes('href="/reader-test/assets/notes/data.csv"') &&
+				attachmentHtml.includes(
+					'href="https://example.com/assets/notes/handout.pdf"',
+				),
 		},
 		{
 			name: "anchored excerpts preserve full-document duplicate slugs for inline and setext headings",

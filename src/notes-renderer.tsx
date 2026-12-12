@@ -825,6 +825,12 @@ function isPlainLinkClick(event: MouseEvent<HTMLAnchorElement>) {
 	);
 }
 
+function noteAssetUrl(url: string | undefined) {
+	if (url?.startsWith("/assets/")) {
+		return `${import.meta.env.BASE_URL}${url.slice(1)}`;
+	}
+}
+
 /* ---- Components factory (avoids TS type conflict with custom Plot) ---- */
 function makeComponents(
 	dark: boolean,
@@ -845,6 +851,14 @@ function makeComponents(
 		},
 		a: ({ node: _node, href, children, ...props }) => {
 			if (!href) return <span>{children}</span>;
+			const assetUrl = noteAssetUrl(href);
+			if (assetUrl) {
+				return (
+					<a {...props} href={assetUrl}>
+						{children}
+					</a>
+				);
+			}
 			if (
 				noteLinks.excerptIdPrefix &&
 				href.startsWith(`#${noteLinks.excerptIdPrefix}`)
@@ -948,11 +962,7 @@ function makeComponents(
 		img: ({ node: _node, src, alt, ...props }) => (
 			<img
 				{...props}
-				src={
-					src?.startsWith("/assets/")
-						? `${import.meta.env.BASE_URL}${src.slice(1)}`
-						: src
-				}
+				src={noteAssetUrl(src) ?? src}
 				alt={alt ?? ""}
 				loading={props.loading ?? "lazy"}
 				decoding={props.decoding ?? "async"}

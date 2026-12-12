@@ -332,7 +332,7 @@ function EditorialWorkProfile({
 										<div className="grid gap-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8">
 											<div>
 												<p
-												className="text-[11px] leading-5"
+													className="text-[11px] leading-5"
 													style={{ color: theme.accent }}
 												>
 													{experience.period}
@@ -346,7 +346,7 @@ function EditorialWorkProfile({
 											</div>
 											<div>
 												<h4
-												className="text-lg font-bold leading-6"
+													className="text-lg font-bold leading-6"
 													style={{ color: theme.text }}
 												>
 													{experience.projectTitle}
@@ -367,7 +367,7 @@ function EditorialWorkProfile({
 													<li>
 														{experience.measurement}
 														<strong
-														className="font-bold"
+															className="font-bold"
 															style={{ color: theme.text }}
 														>
 															{experience.rmseReduction}
@@ -405,7 +405,7 @@ function EditorialWorkProfile({
 											}}
 										>
 											<p
-											className="text-[11px] uppercase tracking-[0.08em]"
+												className="text-[11px] uppercase tracking-[0.08em]"
 												style={{ color: theme.accent }}
 											>
 												{category.label}
@@ -471,10 +471,13 @@ export default function AboutPage({
 			return;
 		}
 		const exiting = transitionPhase === "exiting";
-		const timer = window.setTimeout(() => {
-			if (exiting) setDisplayedView(view);
-			setSettling(exiting);
-		}, exiting ? ABOUT_EXIT_DURATION : ABOUT_THEME_SETTLE_DURATION);
+		const timer = window.setTimeout(
+			() => {
+				if (exiting) setDisplayedView(view);
+				setSettling(exiting);
+			},
+			exiting ? ABOUT_EXIT_DURATION : ABOUT_THEME_SETTLE_DURATION,
+		);
 		return () => window.clearTimeout(timer);
 	}, [transitionPhase, view]);
 

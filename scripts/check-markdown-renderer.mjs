@@ -106,15 +106,21 @@ try {
 			}),
 		),
 	);
-	const illustrationHtml = renderMarkdown(
-		[
-			'<figure class="markdown-illustration">',
-			'<div class="markdown-illustration-scroll" tabindex="0" role="region" aria-label="Diagram states">',
-			'<img src="/assets/notes/diagram.svg" alt="Diagram states" width="760" height="470" />',
-			"</div>",
-			"<figcaption>Diagram states and their conditions.</figcaption>",
-			"</figure>",
-		].join("\n"),
+	const renderIllustration = (hint = "") =>
+		renderMarkdown(
+			[
+				'<figure class="markdown-illustration">',
+				'<div class="markdown-illustration-scroll" tabindex="0" role="region" aria-label="Diagram states">',
+				'<img src="/assets/notes/diagram.svg" alt="Diagram states" width="760" height="470" />',
+				"</div>",
+				hint,
+				"<figcaption>Diagram states and their conditions.</figcaption>",
+				"</figure>",
+			].join("\n"),
+		);
+	const illustrationHtml = renderIllustration();
+	const customHintHtml = renderIllustration(
+		'<p class="markdown-illustration-hint">Scroll to see both states.</p>',
 	);
 	const externalImageHtml = renderMarkdown(
 		"![External diagram](https://example.com/diagram.svg)",
@@ -204,15 +210,23 @@ try {
 		"> [!NOTE]",
 		"> COMPLETE_CALLOUT_BODY",
 		"",
-		"### Nested detail",
+		'### Nested detail<span id="sec-detail"></span>',
 		"",
-		'<span id="term">TERM_DEFINITION</span>',
+		'Before <span id="term">TERM_DEFINITION</span> after.',
 		"",
 		'<a href="#term" aria-describedby="term" aria-labelledby="term">Local reference</a>',
 		"",
 		"[Nested reference](#nested-detail)",
 		"",
 		"[Outside reference](#following)",
+		"",
+		"#### Detail example",
+		"",
+		"DETAIL_EXAMPLE_BODY",
+		"",
+		"### Peer detail",
+		"",
+		"PEER_DETAIL_BODY",
 		"",
 		"## Following",
 		"",
@@ -222,6 +236,10 @@ try {
 		renderMarkdown(body, { excerpt: { anchor, idPrefix } });
 	const preparedExcerpt = await prepareNoteBody(excerptSource);
 	const anchoredExcerpt = renderExcerpt(preparedExcerpt, "repeated-value-1");
+	const detailExcerpt = renderExcerpt(preparedExcerpt, "nested-detail");
+	const linkedSection = readNoteLocation("chapter.md?anchor=sec-detail");
+	const linkedExcerpt = renderExcerpt(preparedExcerpt, linkedSection?.anchor);
+	const termExcerpt = renderExcerpt(preparedExcerpt, "term");
 	const fullExcerptSource = renderMarkdown(preparedExcerpt);
 	const introductorySource = [
 		"# Introduction",
@@ -313,8 +331,23 @@ try {
 		{ html: renderExcerpt(tabSource, "search-example"), selected: 1 },
 		{ html: renderMarkdown(tabSource.replace(tabDefault, "")), selected: 0 },
 	];
+	const partLabels = ["1 数据基础", "02 · 数据应用", "附录"];
+	const partHtml = renderMarkdown([
+		'<div data-note-tabs="章目" data-book-part-picker="章目">',
+		...partLabels.map((label) => `<div data-note-tab="${label}">正文</div>`),
+		"</div>",
+	].join("\n"));
+	const partTabs = [...partHtml.matchAll(/<button\b[^>]*role="tab"[^>]*>(.*?)<\/button>/g)];
 
 	const checks = [
+		{
+			name: "book tabs and compact selects preserve authored part numbers and titles",
+			pass: partTabs.length === partLabels.length && partLabels.every((label, index) =>
+				partTabs[index][1].replace(/<[^>]+>/g, "") === label &&
+				partTabs[index][0].includes(`aria-label="${label}"`) &&
+				partHtml.includes(`>${label}</option>`),
+			),
+		},
 		{
 			name: "rendered note links round-trip the public URL with a Unicode path and fragment",
 			pass:
@@ -393,6 +426,13 @@ try {
 				!html.includes('aria-label="固定代码"'),
 		},
 		{
+			name: "figures have one scroll hint and preserve custom instructions",
+			pass:
+				(illustrationHtml.match(/class="markdown-illustration-hint"/g) ?? []).length === 1 &&
+				(customHintHtml.match(/class="markdown-illustration-hint"/g) ?? []).length === 1 &&
+				customHintHtml.includes("Scroll to see both states."),
+		},
+		{
 			name: "textbook figures preserve the keyboard scroll region, dimensions, alternative text and caption",
 			pass:
 				illustrationHtml.includes('<figure class="markdown-illustration">') &&
@@ -429,6 +469,26 @@ try {
 				anchoredExcerpt.includes('id=":preview:nested-detail"') &&
 				!anchoredExcerpt.includes("EXCLUDED_NEXT_SECTION") &&
 				!anchoredExcerpt.includes('id=":preview:following"'),
+		},
+		{
+			name: "a cross-note anchor inside a heading selects the same section as its generated slug",
+			pass:
+				linkedExcerpt === detailExcerpt &&
+				linkedExcerpt.includes('id=":preview:sec-detail"') &&
+				linkedExcerpt.includes("TERM_DEFINITION") &&
+				linkedExcerpt.includes("DETAIL_EXAMPLE_BODY") &&
+				!linkedExcerpt.includes("SECOND_SECTION_BODY") &&
+				!linkedExcerpt.includes("PEER_DETAIL_BODY") &&
+				!linkedExcerpt.includes("EXCLUDED_NEXT_SECTION"),
+		},
+		{
+			name: "an inline anchor outside a heading selects only its complete paragraph",
+			pass:
+				termExcerpt.includes(
+					'Before <span id=":preview:term">TERM_DEFINITION</span> after.',
+				) &&
+				!termExcerpt.includes("Nested detail") &&
+				!termExcerpt.includes("Local reference"),
 		},
 		{
 			name: "heading-like code does not truncate excerpts and code, tables, math, and callouts remain whole",

@@ -97,6 +97,7 @@ function AppInner() {
 	const { t } = useI18n();
 	const { mode } = useThemeMode();
 	const [route, setRoute] = useState(readRoute);
+	const [readingFile, setReadingFile] = useState<string | null>(null);
 	const active = route.section;
 	const [notesSearchMount, setNotesSearchMount] = useState<HTMLDivElement | null>(
 		null,
@@ -199,6 +200,7 @@ function AppInner() {
 				mode={mode}
 				location={route.note}
 				searchMount={notesSearchMount}
+				onReadingFileChange={setReadingFile}
 				onLocationChange={navigateToNote}
 			/>
 		);
@@ -269,7 +271,9 @@ function AppInner() {
 			</main>
 			<Footer
 				theme={theme}
-				section={active}
+				showFontNotice={
+					active === "notes" && readingFile === "./essays/_index.md"
+				}
 				onNavigate={navigate}
 				onPrefetch={prefetch}
 			/>

@@ -1,35 +1,25 @@
+import { type NoteDocument, noteTextContent } from "./note-markdown";
+
 export interface NoteExcerptOptions {
 	anchor: string | null;
 	idPrefix: string;
 }
 
-interface MarkdownNode {
-	type: string;
-	value?: string;
-	tagName?: string;
-	properties?: Record<string, unknown>;
-	children?: MarkdownNode[];
-}
+type DocumentChild = NoteDocument["children"][number];
+type DocumentElement = Extract<DocumentChild, { type: "element" }>;
 
-function headingLevel(node: MarkdownNode): number {
-	return /^h[1-6]$/.test(node.tagName ?? "")
-		? Number(node.tagName?.slice(1))
+function headingLevel(node: DocumentChild): number {
+	return node.type === "element" && /^h[1-6]$/.test(node.tagName)
+		? Number(node.tagName.slice(1))
 		: 0;
 }
 
-function textLength(node: MarkdownNode): number {
-	return node.type === "text"
-		? (node.value?.length ?? 0)
-		: (node.children ?? []).reduce((sum, child) => sum + textLength(child), 0);
-}
-
-function findId(node: MarkdownNode, id: string): MarkdownNode | undefined {
-	if (node.properties?.id === id) return node;
-	for (const child of node.children ?? []) {
-		const found = findId(child, id);
-		if (found) return found;
-	}
-	return undefined;
+function containsAnchor(node: DocumentChild, id: string): boolean {
+	return (
+		node.type === "element" &&
+		(node.properties.id === id ||
+			node.children.some((child) => containsAnchor(child, id)))
+	);
 }
 
 function decodeAnchor(anchor: string): string {
@@ -41,7 +31,7 @@ function decodeAnchor(anchor: string): string {
 }
 
 /** A soft size budget: keep complete blocks even when one code block is long. */
-function introductoryBlocks(children: MarkdownNode[]): MarkdownNode[] {
+function introductoryBlocks(children: DocumentChild[]): DocumentChild[] {
 	let blockCount = 0;
 	let length = 0;
 	let end = children.length;
@@ -59,14 +49,13 @@ function introductoryBlocks(children: MarkdownNode[]): MarkdownNode[] {
 			break;
 		}
 		if (isContent) blockCount++;
-		length += textLength(child);
+		if (child.type !== "doctype") length += noteTextContent(child).length;
 	}
 	// Do not end on a heading whose body was excluded by the budget.
-	while (
-		end > 0 &&
-		(headingLevel(children[end - 1]) > 0 ||
-			(children[end - 1].type === "text" && !children[end - 1].value?.trim()))
-	) {
+	while (end > 0) {
+		const last = children[end - 1];
+		const whitespace = last.type === "text" && !last.value.trim();
+		if (!headingLevel(last) && !whitespace) break;
 		end--;
 	}
 	return children.slice(0, end || children.length);
@@ -85,20 +74,24 @@ const ID_REFERENCE_PROPERTIES = [
 	"htmlFor",
 ];
 
-export function namespaceNoteIds(tree: MarkdownNode, prefix: string): void {
+export function namespaceNoteIds(tree: NoteDocument, prefix: string): void {
 	const ids = new Set<string>();
-	function visit(node: MarkdownNode, apply: (node: MarkdownNode) => void) {
-		apply(node);
-		for (const child of node.children ?? []) visit(child, apply);
+	function visit(
+		nodes: DocumentChild[],
+		apply: (node: DocumentElement) => void,
+	) {
+		for (const node of nodes) {
+			if (node.type !== "element") continue;
+			apply(node);
+			visit(node.children, apply);
+		}
 	}
-	visit(tree, (node) => {
-		const id = node.properties?.id;
+	visit(tree.children, (node) => {
+		const id = node.properties.id;
 		if (typeof id === "string") ids.add(id);
 	});
 	const mapId = (id: string) => (ids.has(id) ? `${prefix}${id}` : id);
-	visit(tree, (node) => {
-		const properties = node.properties;
-		if (!properties) return;
+	visit(tree.children, ({ properties }) => {
 		if (typeof properties.id === "string") {
 			properties.id = mapId(properties.id);
 		}
@@ -124,15 +117,15 @@ export function namespaceNoteIds(tree: MarkdownNode, prefix: string): void {
 
 /** Run after rehypeSlug so repeated headings keep their full-document anchors. */
 export function rehypeNoteExcerpt(options: NoteExcerptOptions) {
-	return (tree: MarkdownNode) => {
-		const children = tree.children ?? [];
+	return (tree: NoteDocument) => {
+		const { children } = tree;
 		const anchor = options.anchor ? decodeAnchor(options.anchor) : null;
 		const start = anchor
-			? children.findIndex((child) => findId(child, anchor))
+			? children.findIndex((child) => containsAnchor(child, anchor))
 			: -1;
-		if (start >= 0 && anchor) {
-			const target = findId(children[start], anchor);
-			const level = target ? headingLevel(target) : 0;
+		if (start >= 0) {
+			// An explicit ID inside a heading names the same section as its slug.
+			const level = headingLevel(children[start]);
 			let end = start + 1;
 			if (level) {
 				while (end < children.length) {

@@ -303,12 +303,12 @@ export function ThemeToggle({ theme }: { theme: Theme }) {
 
 export function Footer({
 	theme,
-	section,
+	showFontNotice,
 	onNavigate,
 	onPrefetch,
 }: {
 	theme: Theme;
-	section: Section;
+	showFontNotice: boolean;
 	onNavigate: (s: Section) => void;
 	onPrefetch?: (s: Section) => void;
 }) {
@@ -333,15 +333,15 @@ export function Footer({
 					{t("footer.contact")}
 				</button>
 			</div>
-			{section === "notes" && (
-				<p className="mt-3 text-xs" style={{ color: theme.textSec }}>
+			{showFontNotice && (
+				<p className="mt-3 text-sm" style={{ color: theme.textSec }}>
 					<a
 						className="text-action"
 						href={`${import.meta.env.BASE_URL}assets/fonts/harmonyos-sans-sc/LICENSE.txt`}
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						{t("footer.notesFont")}
+						{t("footer.fontNotice")}
 					</a>
 				</p>
 			)}

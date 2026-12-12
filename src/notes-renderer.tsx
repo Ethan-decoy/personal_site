@@ -1,11 +1,17 @@
 import {
-	type ComponentPropsWithoutRef,
 	type CSSProperties,
+	Children,
+	type ComponentPropsWithoutRef,
+	type HTMLAttributes,
 	type MouseEvent,
+	type ReactElement,
 	type ReactNode,
+	cloneElement,
+	isValidElement,
 	useCallback,
 	useEffect,
 	useId,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -76,6 +82,68 @@ interface CodeElementProps {
 function InlineCode({ className, children }: CodeElementProps) {
 	return (
 		<code className={className || "markdown-inline-code"}>{children}</code>
+	);
+}
+
+function Illustration({
+	children,
+	...props
+}: ComponentPropsWithoutRef<"figure">) {
+	const { t } = useI18n();
+	const figure = useRef<HTMLElement>(null);
+	const defaultId = useId();
+	const [overflow, setOverflow] = useState(false);
+
+	useLayoutEffect(() => {
+		const viewport = figure.current?.querySelector<HTMLElement>(
+			":scope > .markdown-illustration-scroll",
+		);
+		if (!viewport) return;
+		const measure = () =>
+			setOverflow(viewport.scrollWidth > viewport.clientWidth);
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(viewport);
+		for (const image of viewport.querySelectorAll("img"))
+			observer.observe(image);
+		return () => observer.disconnect();
+	}, []);
+
+	const parts = Children.toArray(children);
+	const findPart = (name: string) =>
+		parts.find(
+			(part): part is ReactElement<HTMLAttributes<HTMLElement>> =>
+				isValidElement<HTMLAttributes<HTMLElement>>(part) &&
+				part.props.className?.split(/\s+/).includes(name) === true,
+		);
+	const viewport = findPart("markdown-illustration-scroll");
+	if (viewport) {
+		const hint = findPart("markdown-illustration-hint");
+		const id = hint?.props.id || defaultId;
+		const hintProps = { id, hidden: !overflow };
+		const describedBy = viewport.props["aria-describedby"];
+		const index = parts.indexOf(viewport);
+		if (overflow && !describedBy?.split(/\s+/).includes(id)) {
+			parts[index] = cloneElement(viewport, {
+				"aria-describedby": describedBy ? `${describedBy} ${id}` : id,
+			});
+		}
+		if (hint) {
+			parts[parts.indexOf(hint)] = cloneElement(hint, hintProps);
+		} else {
+			parts.splice(
+				index + 1,
+				0,
+				<p key={id} {...hintProps} className="markdown-illustration-hint">
+					{t("notes.illustrationScroll")}
+				</p>,
+			);
+		}
+	}
+	return (
+		<figure {...props} ref={figure}>
+			{parts}
+		</figure>
 	);
 }
 
@@ -871,6 +939,12 @@ function makeComponents(
 				</a>
 			);
 		},
+		figure: ({ node: _node, ...props }) =>
+			props.className?.split(/\s+/).includes("markdown-illustration") ? (
+				<Illustration {...props} />
+			) : (
+				<figure {...props} />
+			),
 		img: ({ node: _node, src, alt, ...props }) => (
 			<img
 				{...props}

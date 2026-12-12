@@ -14,15 +14,7 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
-import {
-	type BookOutlinePosition,
-	bookOutlineLabels,
-	buildBookOutline,
-	hiddenOutlineContent,
-	outlinePosition,
-	restoreOutlinePosition,
-	revealOutlineTarget,
-} from "../book-outline";
+import { bookOutlineLabels, buildBookOutline } from "../book-outline";
 import "../book-outline.css";
 import {
 	CodeReferenceProvider,
@@ -31,12 +23,12 @@ import {
 } from "../code-reference";
 import { LoadingIndicator } from "../components";
 import { useI18n } from "../i18n";
-import { hiddenNoteTabPanel, revealNoteTab } from "../markdown-tabs";
 import {
 	type NestedTreeNode,
 	type NoteContent,
 	type NoteLinkTarget,
 	type SearchResult,
+	getAdjacentNotes,
 	getInitialExpandedKeys,
 	getSidebarTree,
 	isDirectoryNode,
@@ -53,12 +45,25 @@ import { getPreferredScrollBehavior } from "../scroll-behavior";
 import type { Theme, ThemeMode } from "../themes";
 import { useNotePeek } from "../use-note-peek";
 import NotesHome, { NotesSearch } from "./notes-home";
+import {
+	type ReadingPosition,
+	findSearchHit,
+	readingPosition,
+	restoreReadingPosition,
+	revealReaderTarget,
+	scrollToNoteSection,
+	sectionScrollTop,
+} from "./notes-reader-position";
 import NotesSectionTools, { type SectionScroll } from "./notes-section-tools";
 
 const sidebarTree = getSidebarTree();
 const HOME_TOPICS_STORAGE_KEY = "notes-home-expanded-topics";
 const SIDEBAR_BRANCH_TRANSITION_MS = 180;
 const SIDEBAR_BRANCH_UNMOUNT_BUFFER_MS = 80;
+const readingArrow = {
+	previous: "m11 6-6 6 6 6M5 12h14",
+	next: "m13 6 6 6-6 6M19 12H5",
+};
 type NoteRenderer = MemoExoticComponent<
 	typeof import("../notes-renderer").MarkdownPreview
 >;
@@ -397,13 +402,6 @@ export function SidebarCatalog({
 	);
 }
 
-type ReadingPosition = {
-	location: NoteLocation;
-	offsetFromReaderTop: number;
-	outline?: BookOutlinePosition;
-	sectionAnchor?: string;
-};
-
 type ReadingDirection = "back" | "forward";
 type ReaderPanel = "notes-book-catalog" | "notes-section-outline";
 const emptyReadingHistory: Record<ReadingDirection, ReadingPosition[]> = {
@@ -426,120 +424,19 @@ function requestedSection(location: NoteLocation, options: OpenNoteOptions) {
 	return options.codeIndex === undefined ? location.anchor : null;
 }
 
-function sectionScrollTop(heading: Element) {
-	const bounds = heading.getBoundingClientRect();
-	const opening = heading.nextElementSibling?.getBoundingClientRect();
-	const openingBottom = opening
-		? Math.max(bounds.bottom, Math.min(opening.bottom, opening.top + 64))
-		: bounds.bottom;
-	const readingTop =
-		Number.parseFloat(getComputedStyle(heading).scrollMarginTop) || 0;
-	const current = window.scrollY;
-	const viewport = window.innerHeight;
-	if (bounds.top >= readingTop - 1 && openingBottom <= viewport) return current;
-	const maxScroll = (document.scrollingElement?.scrollHeight ?? viewport) - viewport;
-	return Math.max(0, Math.min(maxScroll, current + bounds.top - readingTop));
-}
-
-function scrollToNoteSection(
-	heading: Element,
-	content: HTMLElement,
-	selection: SectionScroll,
-	isCurrent: () => boolean,
-) {
-	const start = selection.scrollY;
-	const target = sectionScrollTop(heading);
-	const distance = Math.abs(target - start);
-	const viewport = window.innerHeight;
-	const distant = distance > viewport;
-	const animate = getPreferredScrollBehavior() === "smooth";
-	let frame = 0;
-	let headingArrival: Animation | undefined;
-	let contentArrival: Animation | undefined;
-
-	const move = (top: number) => {
-		window.scrollTo({ top, behavior: "instant" });
-		// The outline follows scroll changes from outside this transition.
-		selection.scrollY = window.scrollY;
-	};
-	const highlightHeading = () => {
-		const style = getComputedStyle(heading);
-		const accent = style.getPropertyValue("--reader-tool-accent");
-		headingArrival = heading.animate(
-			[{ color: accent }, { color: style.color }],
-			{ duration: 320, easing: "ease-out" },
-		);
-	};
-
-	if (animate && distance > 1 && !distant) {
-		const duration = 180 + 60 * (distance / viewport);
-		const started = performance.now();
-		const tick = (now: number) => {
-			if (!isCurrent() || Math.abs(window.scrollY - selection.scrollY) > 1) return;
-			const progress = Math.min(1, Math.max(0, (now - started) / duration));
-			const eased = 1 - (1 - progress) ** 3;
-			move(start + (target - start) * eased);
-			if (progress < 1) frame = requestAnimationFrame(tick);
-			else highlightHeading();
-		};
-		frame = requestAnimationFrame(tick);
-	} else {
-		if (distance > 1) move(target);
-		if (animate) {
-			if (distant) {
-				contentArrival = content.animate([{ opacity: 0.76 }, { opacity: 1 }], {
-					duration: 160,
-					easing: "ease-out",
-				});
-			}
-			highlightHeading();
-		}
-	}
-
-	return () => {
-		cancelAnimationFrame(frame);
-		headingArrival?.cancel();
-		contentArrival?.cancel();
-	};
-}
-
-function findSearchHit(content: HTMLElement, query: string) {
-	const term = query.trim().toLowerCase();
-	if (!term) return null;
-
-	const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
-	let hiddenMatch: HTMLElement | null = null;
-	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-		const parent = node.parentElement;
-		if (
-			!parent ||
-			parent.closest('[aria-hidden="true"]') ||
-			!node.textContent?.toLowerCase().includes(term)
-		)
-			continue;
-		if (
-			!hiddenNoteTabPanel(parent) &&
-			!hiddenOutlineContent(parent) &&
-			!parent.closest(".markdown-answer:not([open])")
-		) {
-			return parent;
-		}
-		hiddenMatch ??= parent;
-	}
-	return hiddenMatch;
-}
-
 export default function NotesPage({
 	theme,
 	mode,
 	location,
 	searchMount,
+	onReadingFileChange,
 	onLocationChange,
 }: {
 	theme: Theme;
 	mode?: ThemeMode;
 	location: NoteLocation | null;
 	searchMount?: HTMLDivElement | null;
+	onReadingFileChange?: (file: string | null) => void;
 	onLocationChange: (location: NoteLocation | null) => void;
 }) {
 	const { t, locale } = useI18n();
@@ -560,11 +457,22 @@ export default function NotesPage({
 	} | null>(null);
 	const selectedNote = reading?.note ?? null;
 	const selectedNoteFile = selectedNote?.file ?? null;
+	useLayoutEffect(() => {
+		onReadingFileChange?.(selectedNoteFile);
+		return () => onReadingFileChange?.(null);
+	}, [onReadingFileChange, selectedNoteFile]);
 	const currentBook = sidebarTree.find((node) =>
 		selectedNoteFile?.startsWith(`./${node.key}/`),
 	);
 	const book =
 		currentBook?.indexFile === selectedNoteFile ? currentBook : undefined;
+	const adjacentNotes = useMemo(
+		() =>
+			currentBook && selectedNoteFile
+				? getAdjacentNotes(currentBook, selectedNoteFile)
+				: null,
+		[currentBook, selectedNoteFile],
+	);
 	const readerRef = useRef<HTMLDivElement>(null);
 	const sectionScroll = useRef<SectionScroll | null>(null);
 	const currentReadingLocation = useRef<NoteLocation | null>(null);
@@ -705,15 +613,9 @@ export default function NotesPage({
 		const options = requested?.options ?? {};
 		const sourceLocation = currentReadingLocation.current;
 		const sourceReader = readerRef.current;
-		const source = sourceLocation &&
-			sourceReader && {
-				location: sourceLocation,
-				offsetFromReaderTop: -sourceReader.getBoundingClientRect().top,
-				outline: outlinePosition(sourceReader),
-				sectionAnchor: sectionScroll.current?.location === sourceLocation
-					? sectionScroll.current.anchor
-					: undefined,
-			};
+		const source = sourceLocation && sourceReader
+			? readingPosition(sourceReader, sourceLocation, sectionScroll.current)
+			: null;
 		let cancelled = false;
 		const isCurrent = () =>
 			!cancelled && (!requested || requestedOpen.current === requested);
@@ -787,14 +689,7 @@ export default function NotesPage({
 		if (options.focusReader) content.focus({ preventScroll: true });
 		const restore = options.historyMove?.target;
 		if (restore) {
-			restoreOutlinePosition(content, restore.outline);
-			const readerTop = window.scrollY + content.getBoundingClientRect().top;
-			window.scrollTo({
-				top: readerTop + restore.offsetFromReaderTop,
-				behavior: "instant",
-			});
-			rememberSectionScroll();
-			return;
+			return restoreReadingPosition(content, restore, rememberSectionScroll);
 		}
 		if (options.codeIndex !== undefined) {
 			const block = findCodeReferenceBlock(note.file, options.codeIndex);
@@ -814,49 +709,24 @@ export default function NotesPage({
 			return;
 		}
 
-		revealOutlineTarget(target);
-		const openedAnswers: HTMLDetailsElement[] = [];
-		let answer = target.closest<HTMLDetailsElement>(".markdown-answer");
-		while (answer) {
-			if (!answer.open) {
-				answer.setAttribute("data-note-revealing", "");
-				answer.open = true;
-				openedAnswers.push(answer);
-			}
-			answer = answer.parentElement?.closest(".markdown-answer") ?? null;
-		}
-
-		let cancelled = false;
-		let stopSectionMotion: (() => void) | undefined;
-		revealNoteTab(target, () => {
-			if (cancelled) return;
+		return revealReaderTarget(target, () => {
 			const selection = options.fromSectionOutline
 				? rememberSectionScroll()
 				: null;
 			if (selection) {
-				stopSectionMotion = scrollToNoteSection(target, content, selection, () =>
+				return scrollToNoteSection(target, content, selection, () =>
 					sectionScroll.current === selection &&
 					requestedOpen.current?.location === location,
 				);
-				return;
 			}
-			target.scrollIntoView({
+			const destination = target.closest("h1, h2, h3, h4, h5, h6") ?? target;
+			destination.scrollIntoView({
 				behavior: location.anchor ? "instant" : getPreferredScrollBehavior(),
 				block: location.anchor ? "start" : "center",
 			});
 			rememberSectionScroll();
+			return undefined;
 		});
-		const clearReveal = () => {
-			for (const answer of openedAnswers)
-				answer.removeAttribute("data-note-revealing");
-		};
-		const frame = requestAnimationFrame(clearReveal);
-		return () => {
-			cancelled = true;
-			stopSectionMotion?.();
-			cancelAnimationFrame(frame);
-			clearReveal();
-		};
 	}, [reading]);
 
 	const openNote = useCallback(
@@ -950,6 +820,7 @@ export default function NotesPage({
 
 	const openMarkdownNote = useCallback(
 		(target: NoteLinkTarget, trigger: HTMLAnchorElement) => {
+			if (openPeek(target, trigger)) return;
 			if (target.file === selectedNoteFile) {
 				if (target.anchor) openNote(target.file, { anchor: target.anchor });
 				return;
@@ -959,9 +830,7 @@ export default function NotesPage({
 					anchor: target.anchor,
 					focusReader: true,
 				});
-				return;
 			}
-			openPeek(target, trigger);
 		},
 		[openNote, openPeek, selectedNoteFile],
 	);
@@ -996,13 +865,13 @@ export default function NotesPage({
 			),
 			path: backToOutline
 				? "m7 8-4 4 4 4M3 12h8m3-6h7m-7 6h7m-7 6h7"
-				: "m11 6-6 6 6 6M5 12h14",
+				: readingArrow.previous,
 			disabled: noteLoading || !backPosition,
 			onClick: () => moveReadingHistory("back"),
 		},
 		{
 			label: t("notes.readingForward"),
-			path: "m13 6 6 6-6 6M19 12H5",
+			path: readingArrow.next,
 			disabled: noteLoading || readingHistory.forward.length === 0,
 			onClick: () => moveReadingHistory("forward"),
 		},
@@ -1206,6 +1075,64 @@ export default function NotesPage({
 							/>
 						</div>
 					</CodeReferenceProvider>
+					{adjacentNotes && (adjacentNotes.previous || adjacentNotes.next) && (
+						<nav
+							className="notes-adjacent-navigation"
+							aria-label={t("notes.adjacentSections")}
+						>
+							{(["previous", "next"] as const).map((direction) => {
+								const note = adjacentNotes[direction];
+								if (!note) return null;
+								const previous = direction === "previous";
+								return (
+									<a
+										key={direction}
+										rel={previous ? "prev" : "next"}
+										href={noteHref({ file: note.file, anchor: null })}
+										aria-busy={pendingFile === note.file || undefined}
+										onPointerEnter={() => prefetchNote(note.file)}
+										onFocus={() => prefetchNote(note.file)}
+										onClick={(event) => {
+											if (
+												event.defaultPrevented ||
+												event.button !== 0 ||
+												event.altKey ||
+												event.ctrlKey ||
+												event.metaKey ||
+												event.shiftKey
+											) {
+												return;
+											}
+											event.preventDefault();
+											openFromCatalog(note.file);
+										}}
+									>
+										<span className="notes-adjacent-direction">
+											<svg
+												aria-hidden="true"
+												width="16"
+												height="16"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth="1.65"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+											>
+												<path d={readingArrow[direction]} />
+											</svg>
+										{t(
+											previous
+												? "notes.previousSection"
+												: "notes.nextSection",
+										)}
+										</span>
+										<span>{note.title}</span>
+									</a>
+								);
+							})}
+						</nav>
+					)}
 				</div>
 				{!book && (
 					<NotesSectionTools

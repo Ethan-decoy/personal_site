@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { dirname } from "node:path/posix";
 
 function elements(node, tag) {
 	return [
@@ -26,6 +27,60 @@ function indexLinkErrors(note, resolveNoteHref) {
 		}
 	}
 	return errors;
+}
+
+// Only the first directory list is the chapter itinerary. Later lists can be
+// recommendations, and nested lists belong to further reading.
+function listedSections(blocks, source, directory, resolve) {
+	for (const block of blocks) {
+		if (block.tagName !== "ul" && block.tagName !== "ol") continue;
+		const files = [];
+		for (const item of block.children) {
+			if (item.tagName !== "li") continue;
+			const first = item.children.find((node) => node.type !== "text" || node.value.trim());
+			const link = first?.tagName === "p" ? first.children[0] : first;
+			if (link?.tagName !== "a") continue;
+			const target = resolve(link.properties.href, source);
+			if (!target || target.anchor || target.file.endsWith("/_index.md")) continue;
+			if (dirname(target.file) === directory) files.push(target.file);
+		}
+		if (files.length) return files;
+	}
+	return [];
+}
+
+function checkOrder(file, actual, expected) {
+	const difference = expected.findIndex((target, i) => target !== actual[i]);
+	if (difference < 0 && actual.length === expected.length) return;
+	const at = difference < 0 ? expected.length : difference;
+	throw new Error([
+		`src/notes/${file.slice(2)}: reading order differs at section ${at + 1}.`,
+		`Expected ${expected[at] ?? "end of list"}, found ${actual[at] ?? "end of list"}.`,
+		"Check the chapter list, outline and article order (docs/notes-integration.md).",
+	].join(" "));
+}
+
+async function checkChapterLists(book, outline, notes) {
+	if (!outline.sidebarGroups) return;
+	const order = notes.bookReadingOrder(book).map(({ file }) => file);
+	const blocks = outline.documentTree.children;
+	for (const [index, block] of blocks.entries()) {
+		if (block.tagName !== "h3") continue;
+		const href = elements(block, "a")[0]?.properties.href;
+		const file = href && notes.resolveNoteHref(href, outline.file)?.file;
+		if (!file?.endsWith("/_index.md")) continue;
+		const directory = dirname(file);
+		const expected = order.filter((path) => dirname(path) === directory);
+		let end = index + 1;
+		while (end < blocks.length && !["h2", "h3"].includes(blocks[end].tagName)) end++;
+		const repeated = listedSections(
+			blocks.slice(index + 1, end), outline.file, directory, notes.resolveNoteHref,
+		);
+		const chapter = await notes.loadNote(file);
+		const entries = listedSections(chapter.documentTree.children, file, directory, notes.resolveNoteHref);
+		if (entries.length || repeated.length) checkOrder(file, entries, expected);
+		if (repeated.length) checkOrder(outline.file, repeated, expected);
+	}
 }
 
 export async function checkBookOutlines(vite, notes) {
@@ -78,6 +133,7 @@ export async function checkBookOutlines(vite, notes) {
 
 	for (const book of notes.getSidebarTree().filter((book) => book.indexFile)) {
 		const note = await notes.loadNote(book.indexFile);
+		await checkChapterLists(book, note, notes);
 		const outline = buildBookOutline(
 			note.documentTree,
 			book,
@@ -120,6 +176,23 @@ export async function checkBookOutlines(vite, notes) {
 		}
 	}
 
+	const itinerary = prepareNoteDocument([
+		"- [A](a.md)",
+		"  - [Extra](extra.md)",
+		"- Planned",
+		"- [B](b.md)",
+		"",
+		"## Recommended",
+		"- [B](b.md)",
+	].join("\n"));
+	const sections = listedSections(itinerary.children, "./test/_index.md", "./test", (href) => ({
+		file: `./test/${href}`,
+	}));
+	assert.deepEqual(sections, ["./test/a.md", "./test/b.md"]);
+	for (const wrong of [[...sections].reverse(), sections.slice(1), [...sections, sections[1]]])
+		assert.throws(() => checkOrder("./test/_index.md", wrong, sections), /reading order differs/);
+	console.log("PASS published chapter lists agree with the sidebar and adjacent notes");
+
 	const book = {
 		key: "example",
 		title: "书名",
@@ -130,7 +203,7 @@ export async function checkBookOutlines(vite, notes) {
 		],
 	};
 	const resolve = (href) => ({
-		file: "./example/" + href,
+		file: `./example/${href}`,
 		anchor: null,
 	});
 	const anthology = buildBookOutline(
@@ -327,7 +400,7 @@ export async function checkBookOutlines(vite, notes) {
 		(href) => href.startsWith("#")
 			? { file: chapterFile, anchor: decodeURI(href.slice(1)) }
 			: notes.resolveNoteHref(href, chapterFile) ?? {
-				file: href === "../_index.md" ? book.indexFile : "./example/chapter/" + href,
+				file: href === "../_index.md" ? book.indexFile : `./example/chapter/${href}`,
 				anchor: null,
 			},
 	);
@@ -351,7 +424,7 @@ export async function checkBookOutlines(vite, notes) {
 	const linkedPart = buildBookDirectory(
 		prepareNoteDocument("# 基础篇\n\n原书导语。\n\n- [一章](unit/_index.md)"),
 		chapterFile,
-		(href) => ({ file: "./example/chapter/" + href, anchor: null }),
+		(href) => ({ file: `./example/chapter/${href}`, anchor: null }),
 		labels.extension,
 		{ guide: labels.guide, sectionGroup: "book-sections-test" },
 	);

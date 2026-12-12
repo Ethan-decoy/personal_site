@@ -13,6 +13,16 @@ interface PeekState {
 const OPEN_DELAY = 180;
 const CLOSE_DELAY = 240;
 
+function isSectionReference(
+	anchor: string | null,
+	trigger: HTMLAnchorElement,
+): boolean {
+	if (!anchor) return false;
+	const content = trigger.closest("[data-note-content]");
+	const target = content?.querySelector(`#${CSS.escape(anchor)}`);
+	return Boolean(target?.closest("h2, h3, h4, h5, h6"));
+}
+
 export function useNotePeek(
 	sourceFile: string | null,
 	preload: (file: string) => Promise<void>,
@@ -110,20 +120,21 @@ export function useNotePeek(
 			target: NoteLinkTarget,
 			trigger: HTMLAnchorElement,
 			activation: NotePeekActivation = "press",
-		) => {
+		): boolean => {
 			if (
 				!sourceFile ||
 				sourceFile.endsWith("/_index.md") ||
-				target.file === sourceFile
+				(target.file === sourceFile &&
+					!isSectionReference(target.anchor, trigger))
 			)
-				return;
+				return false;
 			cancelOpen();
 			keepOpen();
 			if (
 				(activation === "hover" && dismissedPointer.current === trigger) ||
 				(activation === "focus" && dismissedFocus.current === trigger)
 			)
-				return;
+				return false;
 
 			void preload(target.file).catch(() => undefined);
 			const reveal = () => {
@@ -150,6 +161,7 @@ export function useNotePeek(
 			} else {
 				openTimer.current = setTimeout(reveal, OPEN_DELAY);
 			}
+			return true;
 		},
 		[cancelOpen, keepOpen, preload, sourceFile, updatePeek],
 	);

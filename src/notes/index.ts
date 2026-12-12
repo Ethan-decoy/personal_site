@@ -431,6 +431,21 @@ export function isDirectoryNode(
 	return "key" in node;
 }
 
+/** The sidebar has already applied grouping and sidebarAfter. Index pages are navigation only. */
+export function bookReadingOrder(book: NestedTreeNode): NestedFileNode[] {
+	return book.children.flatMap((child) =>
+		isDirectoryNode(child) ? bookReadingOrder(child) : [child],
+	);
+}
+
+export function getAdjacentNotes(book: NestedTreeNode, file: string) {
+	const order = bookReadingOrder(book);
+	const index = order.findIndex((note) => note.file === file);
+	if (index < 0) return null;
+
+	return { previous: order[index - 1], next: order[index + 1] };
+}
+
 let searchBodyIndexPromise: Promise<Map<string, string>> | null = null;
 
 function loadSearchBodyIndex(): Promise<Map<string, string>> {

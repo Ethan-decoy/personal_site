@@ -312,6 +312,16 @@ export const dict = {
 	"notes.readingBack": { zh: "回撤", en: "Go back" },
 	"notes.readingBackToOutline": { zh: "返回总纲", en: "Back to book outline" },
 	"notes.readingForward": { zh: "前进", en: "Go forward" },
+	"notes.adjacentSections": {
+		zh: "本书相邻篇目",
+		en: "Adjacent sections in this book",
+	},
+	"notes.previousSection": { zh: "上一节", en: "Previous section" },
+	"notes.nextSection": { zh: "下一节", en: "Next section" },
+	"notes.illustrationScroll": {
+		zh: "横向滚动可查看完整图示。",
+		en: "Scroll horizontally to see the full diagram.",
+	},
 	"notes.loading": { zh: "正在加载笔记", en: "Loading notes" },
 	"notes.loadFailed": { zh: "这篇笔记暂时无法打开", en: "Couldn’t open this note" },
 	"notes.searchFailed": {
@@ -331,8 +341,8 @@ export const dict = {
 
 	// Footer
 	"footer.contact": { zh: "联系", en: "Contact" },
-	"footer.notesFont": {
-		zh: "笔记字体 · HarmonyOS Sans SC",
-		en: "Notes font · HarmonyOS Sans SC",
+	"footer.fontNotice": {
+		zh: "本站使用 HarmonyOS Sans SC 字体",
+		en: "This site uses HarmonyOS Sans SC",
 	},
 };

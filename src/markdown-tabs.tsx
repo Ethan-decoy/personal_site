@@ -112,6 +112,16 @@ function tabPanels(children: ReactNode) {
 	return panels;
 }
 
+function BookPartLabel({ label }: { label: string }) {
+	const number = /^\d+\s+/.exec(label)?.[0] ?? "";
+	return (
+		<>
+			{number && <span className="book-part-number">{number}</span>}
+			<span className="book-part-name">{label.slice(number.length)}</span>
+		</>
+	);
+}
+
 export function MarkdownTabs({
 	label,
 	defaultTab,
@@ -146,14 +156,6 @@ export function MarkdownTabs({
 		partPicker && bookLayout === "chapters" && panels.length === 1,
 	);
 	const staticLayout = Boolean(partPicker && (bookLayout === "list" || singlePart));
-	const parts = partPicker
-		? panels.map(({ label }) => {
-				const numbered = /^(\d+)\s+(?:·\s*)?(.+)$/.exec(label);
-				return numbered
-					? { number: numbered[1].padStart(2, "0"), name: numbered[2] }
-					: { name: label };
-			})
-		: [];
 
 	const select = (label: string, trigger: HTMLElement | null) => {
 		if (partPicker && label !== active) setEnteringPart(trigger ? label : null);
@@ -210,31 +212,25 @@ export function MarkdownTabs({
 			aria-labelledby={partPicker ? `${id}-part-label` : undefined}
 			aria-orientation={partPicker ? "vertical" : undefined}
 		>
-			{panels.map(({ label }, index) => {
-				const part = parts[index];
-				return (
-					<button
-						key={label}
-						id={`${id}-tab-${index}`}
-						type="button"
-						role="tab"
-						className="markdown-tab"
-						aria-selected={label === active}
-						aria-label={partPicker ? label : undefined}
-						aria-controls={`${id}-panel-${index}`}
-						tabIndex={label === active ? 0 : -1}
-						onClick={(event) =>
-							select(label, event.isTrusted ? tabList.current : null)
-						}
-						onKeyDown={(event) => handleKeyDown(event, index)}
-					>
-						{part?.number && (
-							<span className="book-part-number">{part.number}</span>
-						)}
-						{part ? <span className="book-part-name">{part.name}</span> : label}
-					</button>
-				);
-			})}
+			{panels.map(({ label }, index) => (
+				<button
+					key={label}
+					id={`${id}-tab-${index}`}
+					type="button"
+					role="tab"
+					className="markdown-tab"
+					aria-selected={label === active}
+					aria-label={partPicker ? label : undefined}
+					aria-controls={`${id}-panel-${index}`}
+					tabIndex={label === active ? 0 : -1}
+					onClick={(event) =>
+						select(label, event.isTrusted ? tabList.current : null)
+					}
+					onKeyDown={(event) => handleKeyDown(event, index)}
+				>
+					{partPicker ? <BookPartLabel label={label} /> : label}
+				</button>
+			))}
 		</div>
 	);
 	const contents = panels.map(({ label, content }, index) => (
@@ -289,14 +285,11 @@ export function MarkdownTabs({
 							select(event.currentTarget.value, event.currentTarget)
 						}
 					>
-						{panels.map(({ label }, index) => {
-							const part = parts[index];
-							return (
-								<option key={label} value={label}>
-									{part?.number ? `${part.number} ${part.name}` : label}
-								</option>
-							);
-						})}
+						{panels.map(({ label }) => (
+							<option key={label} value={label}>
+								{label}
+							</option>
+						))}
 					</select>
 				</label>
 			)}

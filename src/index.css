@@ -274,6 +274,10 @@ body {
 /* ==================== Markdown document ==================== */
 .markdown-prose {
 	max-width: none;
+}
+
+.markdown-prose,
+.notes-adjacent-navigation {
 	font-family: "Inter", "HarmonyOS Sans SC", -apple-system, "PingFang SC",
 		"Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
@@ -612,8 +616,85 @@ body {
 	scroll-margin-block-start: var(--reader-anchor-offset);
 }
 
-/* Start the fade when the rendered article mounts. */
+.notes-adjacent-navigation {
+	display: flex;
+	flex-direction: column;
+	gap: .375rem;
+	margin-block-start: clamp(2.25rem, 4vw, 3.25rem);
+	padding-block-start: .75rem;
+	border-block-start: 1px solid var(--reader-tool-rule);
+}
+
+.notes-adjacent-navigation a {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	gap: .2rem;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	min-block-size: var(--reader-control-size);
+	padding: .625rem .75rem;
+	border-radius: .5rem;
+	color: var(--reader-ink);
+	font-size: .9375rem;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+	scroll-margin-block-start: var(--reader-anchor-offset);
+	text-decoration: none;
+}
+
+.notes-adjacent-direction {
+	display: inline-flex;
+	align-items: center;
+	gap: .375rem;
+	color: var(--reader-tool-ink);
+	font-size: .8125rem;
+}
+
+.notes-adjacent-direction svg {
+	flex: none;
+	color: var(--reader-tool-accent);
+}
+
+.notes-adjacent-navigation a[rel="next"] svg {
+	order: 1;
+}
+
+.notes-adjacent-navigation a:is(:focus-visible, :active) {
+	background-color: var(--reader-tool-wash);
+	color: var(--reader-tool-accent);
+}
+
+.notes-adjacent-navigation a:focus-visible {
+	outline: 2px solid var(--reader-tool-accent);
+	outline-offset: -2px;
+}
+
+@media (hover: hover) {
+	.notes-adjacent-navigation a:hover {
+		background-color: var(--reader-tool-wash);
+		color: var(--reader-tool-accent);
+	}
+}
+
+@media (width > 40rem) {
+	.notes-adjacent-navigation {
+		flex-direction: row;
+		justify-content: center;
+		column-gap: clamp(4.5rem, 21%, 14rem);
+	}
+	.notes-adjacent-navigation a {
+		justify-content: flex-start;
+		max-inline-size: 20rem;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
+	.notes-adjacent-navigation a {
+		transition: background-color 160ms ease-out, color 160ms ease-out;
+	}
+	/* Start the fade when the rendered article mounts. */
 	.notes-reading-content > article {
 		animation: fade-in 250ms ease-out;
 	}
@@ -633,11 +714,12 @@ body {
 @media (min-width: 76rem) {
 	.notes-reader {
 		--reader-tools-top: clamp(6.25rem, 11dvh, 7.25rem);
+		--reader-article-max: 66rem;
 	}
 	.notes-reader-frame {
 		grid-template-columns: 13.75rem minmax(0, 1fr);
 		column-gap: var(--reader-gap);
-		max-inline-size: calc(13.75rem + 66rem + var(--reader-gap) + 2 * var(--reader-edge));
+		max-inline-size: calc(13.75rem + var(--reader-article-max) + var(--reader-gap) + 2 * var(--reader-edge));
 		padding-block-start: var(--reader-tools-top);
 	}
 	.notes-reader-start {
@@ -672,12 +754,16 @@ body {
 	}
 }
 
-@media (min-width: 90rem) {
+/* Reserve the full 66rem article before adding the second rail.
+   At 100rem the rails use 25rem, the gaps 5rem and the edges 4rem. */
+@media (min-width: 100rem) {
 	.notes-reader {
 		--reader-tools-height: 0rem;
 		--reader-anchor-gap: var(--reader-body-lead);
 		--reader-side-room: max(0px, calc((100vw - 100rem) / 2));
-		--reader-rail-outset: min(5rem, calc(var(--reader-side-room) * .35));
+		/* Grow the article into the extra space between it and the rails. */
+		--reader-article-growth: min(6rem, var(--reader-side-room) / 2);
+		--reader-rail-outset: calc(min(5rem, var(--reader-side-room) * .35) - var(--reader-article-growth) / 2);
 		--reader-outline-top: clamp(7.5rem, 21.25dvh, 14rem);
 		--reader-progress-bottom: min(82.5dvh, 61rem);
 		--reader-outline-space: max(calc(2 * var(--reader-control-size) + 1rem), calc(var(--reader-progress-bottom) - var(--reader-outline-top)));
@@ -696,7 +782,9 @@ body {
 	}
 	.notes-reader-frame {
 		grid-template-columns: 13.75rem minmax(0, 1fr) 11.25rem;
-		max-inline-size: calc(13.75rem + 66rem + 11.25rem + 2 * (var(--reader-gap) + var(--reader-edge)));
+		max-inline-size: calc(
+			13.75rem + var(--reader-article-max) + var(--reader-article-growth) + 11.25rem + 2 * (var(--reader-gap) + var(--reader-edge))
+		);
 	}
 	.notes-reader-start {
 		justify-self: end;
@@ -801,13 +889,10 @@ body {
 }
 
 .markdown-illustration-hint {
-	display: none;
-}
-
-@media (max-width: 640px) {
-	.markdown-illustration-hint {
-		display: block;
-	}
+	margin-block: .5rem 0;
+	color: var(--tw-prose-captions);
+	font-size: .8125rem;
+	line-height: 1.6;
 }
 
 .markdown-prose :where(h1, h2, h3, h4, h5, h6) {
@@ -817,14 +902,6 @@ body {
 .notes-reader[data-book-outline="false"] .markdown-prose {
 	font-size: 1rem;
 	line-height: 1.625rem;
-
-	& > :where(
-		h1, h2, h3, h4, h5, h6,
-		p:not(:has(> :where(img, .katex-display):only-child)),
-		ul, ol, blockquote
-	) {
-		--markdown-text-width: 60rem;
-	}
 
 	& > :where(h1, h2, h3, h4, h5, h6) {
 		letter-spacing: normal;

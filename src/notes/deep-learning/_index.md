@@ -10,7 +10,7 @@ sidebarGroups: outline
 
 ### [<span id="1">1</span> 预备知识](01-preliminaries/_index.md)
 
-- [<span id="1.0">1.0</span> 导读](01-preliminaries/00-introduction.md)
+- [导读](01-preliminaries/00-introduction.md)
 - [<span id="1.1">1.1</span> 数据操作](01-preliminaries/01-data-manipulation.md)
 - [<span id="1.2">1.2</span> 数据预处理](01-preliminaries/02-data-preprocessing.md)
 - [<span id="1.3">1.3</span> 线性代数](01-preliminaries/03-linear-algebra.md)

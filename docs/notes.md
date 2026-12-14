@@ -9,6 +9,7 @@
 | 创建全书总纲、章索引、正文或试稿文件 | [书稿模板](note-templates.md#按任务选择) |
 | 组织正文、讲解示例或设计练习 | [通用写作规范](notes-authoring.md) · [书稿专题规范](#书稿专题规范) |
 | 拟定书名、章节标题与正文小标题 | [标题与编号](notes-authoring.md#标题与编号) · [正文小标题](notes-authoring.md#正文小标题) · [完整书稿示例](note-templates.md#完整书稿示例) |
+| 引入术语、标出段内重点或选择行内写法 | [行内强调规范](note-emphasis.md) · [行内强调示例](note-templates.md#行内强调) |
 | 选择提示块类型并拟定标题 | [提示块规范](note-callouts.md) |
 | 插入图组、公式、代码、标签页或练习 | [可复制的正文片段](note-templates.md#常用正文片段) |
 | 添加篇内或跨篇引用，设置锚点 | [引用与锚点示例](note-templates.md#引用与锚点) · [锚点定位规则](notes-integration.md#标题与锚点) |

@@ -230,12 +230,12 @@ export const dict = {
 	"projects.tools.title": { zh: "工具", en: "Tools" },
 	"projects.contributor.label": { zh: "贡献者", en: "Contributor" },
 	"projects.contributor.sourceLabel": {
-		zh: "以贡献者身份参与，查看原项目",
-		en: "Contributor · View the upstream project",
+		zh: "贡献者 · 查看 Ethan-decoy 的已合并 PR",
+		en: "Contributor · View merged pull requests by Ethan-decoy",
 	},
 	"projects.questBranch.description": {
-		zh: "AI 原生分支式研究工作台",
-		en: "An AI-native branching research workspace",
+		zh: "用研究图谱组织问题，沿不同分支与 AI 深入探索。",
+		en: "Map out research questions and explore each branch with AI.",
 	},
 	"projects.questBranch.sourceLabel": {
 		zh: "在 GitHub 查看 QuestBranch",
@@ -253,33 +253,17 @@ export const dict = {
 		zh: "在 GitHub 查看 QuestBranch 的 DeepSeek Harness 扩展",
 		en: "View QuestBranch for DeepSeek Harness on GitHub",
 	},
-	"projects.specSkills.description": {
-		zh: "规范构建与审阅技能集",
-		en: "Skills for authoring guidelines and reviewing work against them",
-	},
-	"projects.specSkills.sourceLabel": {
-		zh: "在 GitHub 查看 Spec Skills",
-		en: "View Spec Skills on GitHub",
-	},
-	"projects.designSkills.description": {
-		zh: "视觉设计、交互设计与数据可视化技能集",
-		en: "Skills for visual design, interaction design, and data visualization",
-	},
-	"projects.designSkills.sourceLabel": {
-		zh: "在 GitHub 查看 Design Skills",
-		en: "View Design Skills on GitHub",
-	},
 	"projects.sessionWeave.description": {
-		zh: "模型会话持久化与上下文压缩",
-		en: "Persistent sessions and context compaction for model APIs",
+		zh: "为大模型应用保存和恢复会话、压缩上下文，支持回查原始消息。",
+		en: "Save and resume LLM sessions, compress context, and retrieve original messages.",
 	},
 	"projects.sessionWeave.sourceLabel": {
 		zh: "在 GitHub 查看 SessionWeave",
 		en: "View SessionWeave on GitHub",
 	},
 	"projects.telegramMediaRecovery.description": {
-		zh: "Telegram Desktop 与 64Gram 缓存媒体恢复",
-		en: "Recover cached media from Telegram Desktop and 64Gram",
+		zh: "从 Telegram Desktop 与 64Gram 的本地缓存中恢复媒体文件。",
+		en: "Recover media files from the local cache of Telegram Desktop or 64Gram.",
 	},
 	"projects.telegramMediaRecovery.sourceLabel": {
 		zh: "在 GitHub 查看 TelegramMediaRecovery 原项目",
@@ -287,16 +271,16 @@ export const dict = {
 	},
 	"projects.toys.title": { zh: "玩具", en: "Toys" },
 	"projects.try.description": {
-		zh: "轻量桌面练习工具，让感兴趣的知识形成肌肉记忆。",
-		en: "A lightweight desktop practice tool to turn what interests you into muscle memory.",
+		zh: "桌面闪卡定时出题，根据答题情况安排间隔复习。",
+		en: "Practice with desktop flashcards that schedule reviews based on your answers.",
 	},
 	"projects.try.sourceLabel": {
 		zh: "在 GitHub 查看 Try 源码",
 		en: "View the Try source on GitHub",
 	},
 	"projects.mathInput.description": {
-		zh: "原生公式输入组件",
-		en: "A native math input component",
+		zh: "原生公式编辑组件，可直接修改排版后的公式，也可导入和导出常用 LaTeX 表达式。",
+		en: "A native editor for typeset math with LaTeX import and export for common expressions.",
 	},
 	"projects.mathInput.sourceLabel": {
 		zh: "在 GitHub 查看 slint-math-input 源码",

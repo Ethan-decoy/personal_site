@@ -67,7 +67,7 @@
 }
 
 @media (min-width: 64rem) {
-	.project-card-grid {
+	.project-card-grid:has(> :nth-child(3)) {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }

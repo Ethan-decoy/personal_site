@@ -20,7 +20,7 @@ type ProjectListing = {
 	stack: string;
 	logo?: ReactNode;
 	editionLabelKey?: DictKey;
-	contribution?: { upstreamHref: string };
+	contributionHref?: string;
 	companion?: ProjectCompanion;
 };
 
@@ -65,22 +65,6 @@ const PROJECT_TOOLS = [
 		sourceLabelKey: "projects.sessionWeave.sourceLabel",
 		stack: "TypeScript / Node.js",
 	},
-	{
-		id: "spec-skills",
-		name: "Spec Skills",
-		href: "https://github.com/Ethan-decoy/spec-skills",
-		descriptionKey: "projects.specSkills.description",
-		sourceLabelKey: "projects.specSkills.sourceLabel",
-		stack: "Agent Skills / Markdown",
-	},
-	{
-		id: "design-skills",
-		name: "Design Skills",
-		href: "https://github.com/Ethan-decoy/design-skills",
-		descriptionKey: "projects.designSkills.description",
-		sourceLabelKey: "projects.designSkills.sourceLabel",
-		stack: "Agent Skills / Markdown",
-	},
 ] as const satisfies readonly ProjectListing[];
 
 const PROJECT_TOYS = [
@@ -117,9 +101,8 @@ const PROJECT_TOYS = [
 		descriptionKey: "projects.telegramMediaRecovery.description",
 		sourceLabelKey: "projects.telegramMediaRecovery.sourceLabel",
 		stack: "C# / .NET / WPF",
-		contribution: {
-			upstreamHref: "https://github.com/Alirezatz/TelegramMediaRecovery",
-		},
+		contributionHref:
+			"https://github.com/Alirezatz/TelegramMediaRecovery/pulls?q=is%3Apr+is%3Amerged+author%3AEthan-decoy",
 	},
 ] as const satisfies readonly ProjectListing[];
 
@@ -165,16 +148,16 @@ function CompanionLink({ companion }: { companion: ProjectCompanion }) {
 
 function ProjectCard({ project }: { project: ProjectListing }) {
 	const { t } = useI18n();
-	const { companion, contribution, editionLabelKey } = project;
+	const { companion, contributionHref, editionLabelKey } = project;
 	const titleId = `project-${project.id}-title`;
-	const creditId = contribution
+	const creditId = contributionHref
 		? `project-${project.id}-contributor`
 		: undefined;
 
 	return (
 		<article
 			aria-labelledby={titleId}
-			className={`project-card-entry${contribution ? " project-card-entry--contribution" : ""}`}
+			className={`project-card-entry${contributionHref ? " project-card-entry--contribution" : ""}`}
 		>
 			<div
 				className={`project-card${companion ? " project-card--paired" : ""}`}
@@ -199,7 +182,9 @@ function ProjectCard({ project }: { project: ProjectListing }) {
 							</a>
 						</h3>
 					</div>
-					<p className="text-[13px] leading-6">{t(project.descriptionKey)}</p>
+					<p className="text-balance text-[13px] leading-6">
+						{t(project.descriptionKey)}
+					</p>
 					<p
 						lang="en"
 						className="project-card-stack mt-auto font-mono text-[11px]"
@@ -209,10 +194,10 @@ function ProjectCard({ project }: { project: ProjectListing }) {
 				</div>
 				{companion && <CompanionLink companion={companion} />}
 			</div>
-			{contribution && (
+			{contributionHref && (
 				<a
 					id={creditId}
-					href={contribution.upstreamHref}
+					href={contributionHref}
 					target="_blank"
 					rel="noreferrer"
 					className="project-card-contributor"

@@ -261,6 +261,22 @@ export const dict = {
 		zh: "在 GitHub 查看 SessionWeave",
 		en: "View SessionWeave on GitHub",
 	},
+	"projects.engineeringSkills.description": {
+		zh: "帮助智能体初始化仓库、编写工程规范、排查故障并改进代码结构。",
+		en: "Help AI agents set up repositories, write guidelines, debug software, and improve code structure.",
+	},
+	"projects.engineeringSkills.sourceLabel": {
+		zh: "在 GitHub 查看 Engineering Skills",
+		en: "View Engineering Skills on GitHub",
+	},
+	"projects.designSkills.description": {
+		zh: "帮助智能体设计界面与图表、改进交互，并评估视觉效果和易用性。",
+		en: "Help AI agents design interfaces and charts, refine interactions, and assess usability.",
+	},
+	"projects.designSkills.sourceLabel": {
+		zh: "在 GitHub 查看 Design Skills",
+		en: "View Design Skills on GitHub",
+	},
 	"projects.telegramMediaRecovery.description": {
 		zh: "从 Telegram Desktop 与 64Gram 的本地缓存中恢复媒体文件。",
 		en: "Recover media files from the local cache of Telegram Desktop or 64Gram.",

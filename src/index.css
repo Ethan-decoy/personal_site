@@ -224,8 +224,8 @@ body {
 	--tw-prose-code: #2f5d7c;
 	--tw-prose-pre-code: #1f2328;
 	--tw-prose-pre-bg: transparent;
-	--tw-prose-th-borders: rgba(23, 36, 54, 0.12);
-	--tw-prose-td-borders: rgba(23, 36, 54, 0.12);
+	--tw-prose-th-borders: color-mix(in srgb, var(--tw-prose-links) 64%, transparent);
+	--tw-prose-td-borders: color-mix(in srgb, var(--tw-prose-links) 40%, transparent);
 }
 .prose-ocean.dark {
 	--tw-prose-body: #d8dee5;
@@ -242,8 +242,6 @@ body {
 	--tw-prose-code: #8cbbd2;
 	--tw-prose-pre-code: #f0f6fc;
 	--tw-prose-pre-bg: transparent;
-	--tw-prose-th-borders: rgba(216, 222, 229, 0.12);
-	--tw-prose-td-borders: rgba(216, 222, 229, 0.12);
 }
 
 .book-plate[data-book-plate="essays"]::before,
@@ -1071,28 +1069,31 @@ body {
 }
 
 .markdown-table-scroll {
+	width: fit-content;
+	min-width: min(100%, 24rem);
 	max-width: 100%;
-	margin-block: 1.75em;
+	margin: 1.75em auto;
 	overflow-x: auto;
+	border: 1px solid var(--tw-prose-th-borders);
+	border-radius: 8px;
 }
 
 .markdown-table-scroll > table {
-	width: auto;
-	min-width: min(100%, 22rem);
+	width: 100%;
 	margin: 0;
 	font-variant-numeric: tabular-nums;
 }
 
-.markdown-table-scroll > table :where(th, td) {
-	padding-inline: 1rem;
+.markdown-table-scroll > table > thead {
+	background: color-mix(in srgb, var(--tw-prose-links) 11%, transparent);
 }
 
-.markdown-table-scroll > table :where(th, td):first-child {
-	padding-inline-start: 0;
-}
+.markdown-table-scroll > table > :where(thead, tbody, tfoot) > tr > :where(th, td) {
+	padding: 0.5rem clamp(0.75rem, 2vw, 1.25rem);
 
-.markdown-table-scroll > table :where(th, td):last-child {
-	padding-inline-end: 0;
+	&:not(:first-child) {
+		border-inline-start: 1px solid var(--tw-prose-td-borders);
+	}
 }
 
 .markdown-prose code::before,

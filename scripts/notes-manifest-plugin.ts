@@ -444,7 +444,12 @@ export function notesManifestPlugin(): Plugin {
 						.map((line) => links.get(line) ?? line).join("\n");
 				}
 				const body = await prepareNoteBody(raw);
-				return `export default ${JSON.stringify(body)};`;
+				const code = `export default ${JSON.stringify(body)};`;
+				// This module is generated data. A fallback source map would inline the
+				// serialized tree again without mapping it back to the Markdown.
+				return isDevServer && !options?.ssr
+					? { code, map: { mappings: "" as const } }
+					: code;
 			}
 			if (
 				id !== RESOLVED_NOTES_MANIFEST_ID &&

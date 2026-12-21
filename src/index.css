@@ -611,6 +611,31 @@ body {
 	--markdown-text-width: 100%;
 }
 
+/* Leave headings in the layout for the section outline. The browser remembers
+   the measured height of each text, equation or code block after its first visit. */
+@media screen {
+	.notes-reader-article .notes-reading-content > article > .markdown-prose {
+		/* Lay out exercises individually to preserve collapsed list margins. */
+		& > :where(p, div[id^="eq-"]),
+		& > :where(ol, ul) li > p,
+		& > :where(ol, ul) li li:not(:has(> p, > ol, > ul)) {
+			content-visibility: auto;
+			contain-intrinsic-block-size: auto 3.25rem;
+			/* Allow space for list markers and focus outlines. */
+			overflow-clip-margin: 2.25rem;
+
+			@media (max-width: 40rem) {
+				contain-intrinsic-block-size: auto 6.5rem;
+			}
+		}
+
+		& > .markdown-code-block {
+			content-visibility: auto;
+			contain-intrinsic-block-size: auto 8rem;
+		}
+	}
+}
+
 .notes-reading-content,
 .notes-reading-content .markdown-prose :is([id], a[href], button, summary, [tabindex]) {
 	scroll-margin-block-start: var(--reader-anchor-offset);

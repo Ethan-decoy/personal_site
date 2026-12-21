@@ -13,6 +13,7 @@ import type { SectionScroll } from "./notes-section-tools";
 export type ReadingPosition = {
 	location: NoteLocation;
 	offsetFromReaderTop: number;
+	block?: { index: number; top: number };
 	outline?: BookOutlinePosition;
 	sectionAnchor?: string;
 	openAnswers: boolean[];
@@ -22,6 +23,32 @@ export type ReadingPosition = {
 const answerSelector = "details.markdown-answer";
 const tabSelector = ".markdown-tablist:not(.book-part-list) > [role=tab]";
 
+function readingBlocks(reader: HTMLElement) {
+	return reader
+		.querySelector(".markdown-prose")
+		?.querySelectorAll(":scope > *, :scope > :is(ol, ul) :is(li, p)");
+}
+
+// Offscreen paragraphs have estimated heights on a fresh mount. Anchor history
+// to the block at the reading line, independent of the estimates above it.
+function visibleBlock(reader: HTMLElement) {
+	if (!reader.closest(".notes-reader-article")) return;
+	const blocks = readingBlocks(reader);
+	if (!blocks?.length) return;
+
+	const middle = window.innerHeight / 2;
+	let first = 0;
+	let last = blocks.length - 1;
+	while (first < last) {
+		const index = Math.ceil((first + last) / 2);
+		if (blocks[index].getBoundingClientRect().top <= middle) first = index;
+		else last = index - 1;
+	}
+	const { top, bottom } = blocks[first].getBoundingClientRect();
+	if (bottom < 0 || top > window.innerHeight) return;
+	return { index: first, top };
+}
+
 export function readingPosition(
 	reader: HTMLElement,
 	location: NoteLocation,
@@ -30,6 +57,7 @@ export function readingPosition(
 	return {
 		location,
 		offsetFromReaderTop: -reader.getBoundingClientRect().top,
+		block: visibleBlock(reader),
 		outline: outlinePosition(reader),
 		sectionAnchor: section?.location === location ? section.anchor : undefined,
 		openAnswers: Array.from(
@@ -72,25 +100,57 @@ export function restoreReadingPosition(
 		tab.click();
 	});
 
+	const saved = position.block;
+	const block = saved && readingBlocks(reader)?.[saved.index];
+	const controller = new AbortController();
+	let frame = 0;
+	const stop = () => {
+		cancelAnimationFrame(frame);
+		controller.abort();
+	};
 	// A tab switch changes the height above the saved reading position.
 	const restore = () => {
-		const top = window.scrollY + reader.getBoundingClientRect().top;
-		window.scrollTo({
-			top: top + position.offsetFromReaderTop,
-			behavior: "instant",
-		});
-		onRestored();
+		if (!saved || !block) {
+			window.scrollBy({
+				top: reader.getBoundingClientRect().top + position.offsetFromReaderTop,
+				behavior: "instant",
+			});
+			onRestored();
+			return;
+		}
+
+		// Jumping to a distant block reveals its neighbours. Allow their measured
+		// heights to settle, but never counteract a new scroll from the reader.
+		for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+			window.addEventListener(event, stop, {
+				signal: controller.signal,
+				passive: true,
+			});
+		}
+		let remaining = 4;
+		const align = () => {
+			const delta = block.getBoundingClientRect().top - saved.top;
+			if (Math.abs(delta) > 1)
+				window.scrollBy({ top: delta, behavior: "instant" });
+			if (remaining-- > 0) frame = requestAnimationFrame(align);
+			else {
+				stop();
+				onRestored();
+			}
+		};
+		align();
 	};
 	if (!switching) restore();
 	const clear = () => {
 		for (const answer of changed) answer.removeAttribute("data-note-revealing");
 	};
-	const frame = requestAnimationFrame(() => {
+	const clearFrame = requestAnimationFrame(() => {
 		if (switching) restore();
 		clear();
 	});
 	return () => {
-		cancelAnimationFrame(frame);
+		stop();
+		cancelAnimationFrame(clearFrame);
 		clear();
 	};
 }

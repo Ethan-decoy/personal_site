@@ -5,6 +5,7 @@ import {
 	Suspense,
 	lazy,
 	memo,
+	startTransition,
 	useCallback,
 	useEffect,
 	useId,
@@ -23,6 +24,7 @@ import {
 } from "../code-reference";
 import { LoadingIndicator } from "../components";
 import { useI18n } from "../i18n";
+import { scheduleIdlePreload } from "../idle-preload";
 import {
 	type NestedTreeNode,
 	type NoteContent,
@@ -419,6 +421,40 @@ type OpenNoteOptions = {
 	focusReader?: boolean;
 };
 
+type Reading = {
+	note: NoteContent;
+	Renderer: NoteRenderer;
+	location: NoteLocation;
+	options: OpenNoteOptions;
+	source: ReadingPosition | null;
+};
+
+function updateReadingHistory(
+	previous: typeof emptyReadingHistory,
+	{ source, location, options }: Reading,
+) {
+	if (!source) return previous;
+	if (options.historyMove) {
+		const { direction } = options.historyMove;
+		const opposite = direction === "back" ? "forward" : "back";
+		return {
+			...previous,
+			[direction]: previous[direction].slice(0, -1),
+			[opposite]: [...previous[opposite], source],
+		};
+	}
+	if (
+		source.location.file !== location.file ||
+		source.location.anchor !== location.anchor ||
+		options.recordPosition ||
+		options.codeIndex !== undefined ||
+		options.query
+	) {
+		return { back: [...previous.back, source], forward: [] };
+	}
+	return previous;
+}
+
 function requestedSection(location: NoteLocation, options: OpenNoteOptions) {
 	if (options.historyMove) return options.historyMove.target.sectionAnchor ?? null;
 	return options.codeIndex === undefined ? location.anchor : null;
@@ -449,12 +485,11 @@ export default function NotesPage({
 	const [openReaderPanel, setOpenReaderPanel] = useState<ReaderPanel | null>(
 		null,
 	);
-	const [reading, setReading] = useState<{
-		note: NoteContent;
-		Renderer: NoteRenderer;
-		location: NoteLocation;
-		options: OpenNoteOptions;
-	} | null>(null);
+	const [loaded, setLoaded] = useState<Reading | null>(null);
+	const [committed, setCommitted] = useState<Reading | null>(null);
+	// A second click can interrupt a large render. Keep the last visible page
+	// until a result for the current request actually reaches the screen.
+	const reading = loaded?.location === location ? loaded : committed;
 	const selectedNote = reading?.note ?? null;
 	const selectedNoteFile = selectedNote?.file ?? null;
 	useLayoutEffect(() => {
@@ -475,7 +510,6 @@ export default function NotesPage({
 	);
 	const readerRef = useRef<HTMLDivElement>(null);
 	const sectionScroll = useRef<SectionScroll | null>(null);
-	const currentReadingLocation = useRef<NoteLocation | null>(null);
 	const returningToNotesHome = useRef(false);
 	const requestedOpen = useRef<{
 		location: NoteLocation;
@@ -505,6 +539,23 @@ export default function NotesPage({
 	useEffect(() => {
 		void loadMarkdownRenderer().catch(() => undefined);
 	}, []);
+
+	const nextFile = adjacentNotes?.next?.file;
+	useEffect(() => {
+		// In dev, Vite prepares the formulas and code on the first request.
+		if (!import.meta.env.DEV || !nextFile || noteLoading || noteLoadFailed)
+			return;
+		let cancel: (() => void) | undefined;
+		const timer = window.setTimeout(() => {
+			cancel = scheduleIdlePreload(() => {
+				void loadNote(nextFile).catch(() => undefined);
+			});
+		}, 1_000);
+		return () => {
+			window.clearTimeout(timer);
+			cancel?.();
+		};
+	}, [nextFile, noteLoading, noteLoadFailed]);
 
 	const [searchQuery, setSearchQuery] = useState("");
 	const [searchFocused, setSearchFocused] = useState(false);
@@ -592,15 +643,16 @@ export default function NotesPage({
 	};
 
 	useEffect(() => {
+		if (location && location === committed?.location) return;
 		setFailedLocation(null);
 		closePeek();
 		setSearchFocused(false);
 
 		if (!location) {
-			if (currentReadingLocation.current) setSearchQuery("");
-			currentReadingLocation.current = null;
+			if (committed) setSearchQuery("");
 			sectionScroll.current = null;
-			setReading(null);
+			setLoaded(null);
+			setCommitted(null);
 			setReadingHistory(emptyReadingHistory);
 			setOpenReaderPanel(null);
 			return;
@@ -611,7 +663,7 @@ export default function NotesPage({
 				? requestedOpen.current
 				: null;
 		const options = requested?.options ?? {};
-		const sourceLocation = currentReadingLocation.current;
+		const sourceLocation = committed?.location;
 		const sourceReader = readerRef.current;
 		const source = sourceLocation && sourceReader
 			? readingPosition(sourceReader, sourceLocation, sectionScroll.current)
@@ -628,37 +680,10 @@ export default function NotesPage({
 					return;
 				}
 
-				if (source) {
-					const { historyMove } = options;
-					if (historyMove) {
-						const { direction } = historyMove;
-						const opposite = direction === "back" ? "forward" : "back";
-						setReadingHistory((previous) => ({
-							...previous,
-							[direction]: previous[direction].slice(0, -1),
-							[opposite]: [...previous[opposite], source],
-						}));
-					} else if (
-						source.location.file !== location.file ||
-						source.location.anchor !== location.anchor ||
-						options.recordPosition ||
-						options.codeIndex !== undefined ||
-						options.query
-					) {
-						setReadingHistory((previous) => ({
-							back: [...previous.back, source],
-							forward: [],
-						}));
-					}
-				}
-
-				currentReadingLocation.current = location;
-				setReading({ note, Renderer, location, options });
-				setOpenReaderPanel(null);
-				setSearchQuery("");
-				setExpandedKeys((previous) =>
-					revealFileInExpandedKeys(previous, note.file),
-				);
+				const show = () =>
+					setLoaded({ note, Renderer, location, options, source });
+				if (sourceLocation?.file === note.file) show();
+				else startTransition(show);
 			})
 			.catch(() => {
 				if (isCurrent()) setFailedLocation(location);
@@ -667,7 +692,18 @@ export default function NotesPage({
 		return () => {
 			cancelled = true;
 		};
-	}, [location, closePeek, onLocationChange]);
+	}, [location, committed, closePeek, onLocationChange]);
+
+	useLayoutEffect(() => {
+		if (!reading || reading === committed) return;
+		setCommitted(reading);
+		setReadingHistory((previous) => updateReadingHistory(previous, reading));
+		setOpenReaderPanel(null);
+		setSearchQuery("");
+		setExpandedKeys((previous) =>
+			revealFileInExpandedKeys(previous, reading.note.file),
+		);
+	}, [reading, committed]);
 
 	useLayoutEffect(() => {
 		const content = readerRef.current;

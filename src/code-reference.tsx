@@ -73,19 +73,22 @@ export function CodeReferencePin({
 	sourceRef: RefObject<HTMLElement | null>;
 }) {
 	const reference = useContext(CodeReferenceContext);
-	const [blockIndex, setBlockIndex] = useState(-1);
-	useEffect(() => {
-		const element = sourceRef.current;
-		const blocks = element
-			?.closest("[data-note-content]")
-			?.querySelectorAll(".markdown-code-block");
-		setBlockIndex(element && blocks ? Array.from(blocks).indexOf(element) : -1);
-	}, [sourceRef]);
 	const note = reference?.note;
+	const source = reference?.source;
+	const [pinned, setPinned] = useState(false);
+	useEffect(() => {
+		// Only a matching snippet needs a DOM lookup when revisiting a pinned note.
+		setPinned(
+			Boolean(
+				source &&
+				source.file === note?.file &&
+				source.value === value &&
+				findCodeReferenceBlock(source.file, source.blockIndex) ===
+					sourceRef.current,
+			),
+		);
+	}, [source, note?.file, value, sourceRef]);
 	if (!reference || !note) return null;
-	const pinned =
-		reference.source?.file === note.file &&
-		reference.source.blockIndex === blockIndex;
 	return (
 		<button
 			type="button"
@@ -95,7 +98,12 @@ export function CodeReferencePin({
 			title="固定代码"
 			onClick={() => {
 				const element = sourceRef.current;
-				if (!element || blockIndex < 0) return;
+				const blocks = element
+					?.closest("[data-note-content]")
+					?.querySelectorAll(".markdown-code-block");
+				if (!element || !blocks) return;
+				const blockIndex = Array.from(blocks).indexOf(element);
+				if (blockIndex < 0) return;
 				reference.pin({
 					value,
 					language: language ?? "",

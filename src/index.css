@@ -1338,6 +1338,8 @@ code {
 		max-width: 100%;
 		margin: 0;
 		overflow-x: auto;
+		/* Keep vertical scrolling on the page when KaTeX delimiters overflow. */
+		overflow-y: hidden;
 
 		&:not(:first-child) {
 			margin-block-start: 1rem;

@@ -3,6 +3,7 @@ declare module "virtual:notes-manifest" {
 		title: string;
 		directories: string[];
 		groups?: SidebarGroup[];
+		article?: string;
 	}
 	const manifest: Array<{
 		file: string;

@@ -308,6 +308,8 @@ try {
 	const chapter = "./grouped/02-second";
 	const appendixIndex = `${chapter}/deep-dives/_index.md`;
 	const appendixArticle = `${chapter}/deep-dives/example.md`;
+	const introduction = "./prefaced/intro.md";
+	const openingSection = "./prefaced/basic/first.md";
 	const [groupedIndexPath] = await Promise.all([
 		{
 			file: groupedIndex,
@@ -326,6 +328,15 @@ try {
 			body: "Appendix overview.",
 		},
 		{ file: appendixArticle, title: "附章：示例", body: "Grouped appendix example." },
+		{
+			file: "./prefaced/_index.md",
+			title: "带引言的书稿",
+			fields: ["sidebarGroups: outline"],
+			body: "## [引言](intro.md)\n\n## 第一篇\n\n### [第一章](basic/_index.md)",
+		},
+		{ file: introduction, title: "引言", body: "An introductory article." },
+		{ file: "./prefaced/basic/_index.md", title: "第一章", body: "First chapter." },
+		{ file: openingSection, title: "第一节", body: "Opening section." },
 	].map(writeNote));
 	reloadedNotes = undefined;
 	server.watcher.emit("add", groupedIndexPath);
@@ -356,6 +367,16 @@ try {
 	assert.equal(appendixMatch?.file, appendixArticle);
 	assert.equal(appendixMatch?.category, "分组书稿 › 示例篇 › 第二章 › 附章");
 	console.log("PASS grouped outlines keep chapter order, appendix position, lazy loading and search paths");
+
+	const prefaced = groupedNotes.getSidebarTree().find((book) => book.key === "prefaced");
+	assert.equal(prefaced.children[0].file, introduction);
+	assert.equal(prefaced.children[1].isGroup, true);
+	assert.equal(prefaced.noteCount, 2);
+	assert.deepEqual([...groupedNotes.expandedKeysForFile(introduction)], [prefaced.key]);
+	assert.equal(groupedNotes.getAdjacentNotes(prefaced, introduction).next.file, openingSection);
+	assert.equal(groupedNotes.getAdjacentNotes(prefaced, openingSection).previous.file, introduction);
+	assert.equal((await groupedNotes.searchNotes("An introductory article."))[0].category, prefaced.title);
+	console.log("PASS an introductory article precedes the first part in the sidebar, reading order and search path");
 
 	const samples = await writeManuscriptTemplates();
 	reloadedNotes = undefined;

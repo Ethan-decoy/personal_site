@@ -93,23 +93,29 @@ export function MarkdownTabsProvider({ children }: { children: ReactNode }) {
 	);
 }
 
-function tabPanels(children: ReactNode) {
+function tabPanels(children: ReactNode, book: boolean) {
 	const panels: { label: string; content: ReactNode }[] = [];
+	let links: ReactNode = null;
 	for (const child of Children.toArray(children)) {
 		if (typeof child === "string" && !child.trim()) continue;
 		if (
 			!isValidElement<{
 				"data-note-tab"?: unknown;
+				className?: string;
 				children?: ReactNode;
 			}>(child)
 		)
-			return [];
+			return { panels: [], links: null };
+		if (book && !links && !panels.length && child.props.className === "book-part-links") {
+			links = child;
+			continue;
+		}
 		const value = child.props["data-note-tab"];
 		const label = typeof value === "string" ? value.trim() : "";
-		if (!label || panels.some((panel) => panel.label === label)) return [];
+		if (!label || panels.some((panel) => panel.label === label)) return { panels: [], links: null };
 		panels.push({ label, content: child.props.children });
 	}
-	return panels;
+	return { panels, links };
 }
 
 function BookPartLabel({ label }: { label: string }) {
@@ -138,7 +144,10 @@ export function MarkdownTabs({
 	children: ReactNode;
 }) {
 	const selection = useContext(TabContext);
-	const panels = useMemo(() => tabPanels(children), [children]);
+	const { panels, links } = useMemo(
+		() => tabPanels(children, Boolean(partPicker)),
+		[children, partPicker],
+	);
 	const tabList = useRef<HTMLDivElement>(null);
 	const [enteringPart, setEnteringPart] = useState<string | null>(null);
 	const id = useId();
@@ -153,7 +162,7 @@ export function MarkdownTabs({
 	if (!selection || !panels.length || (!partPicker && panels.length < 2))
 		return <div>{children}</div>;
 	const singlePart = Boolean(
-		partPicker && bookLayout === "chapters" && panels.length === 1,
+		partPicker && !links && bookLayout === "chapters" && panels.length === 1,
 	);
 	const staticLayout = Boolean(partPicker && (bookLayout === "list" || singlePart));
 
@@ -270,6 +279,7 @@ export function MarkdownTabs({
 					<div className="book-part-label" id={`${id}-part-label`}>
 						{label}
 					</div>
+					{links}
 					{list}
 				</div>
 			) : (

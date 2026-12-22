@@ -37,7 +37,23 @@ type SidebarGroup = {
 	title: string;
 	directories: string[];
 	groups?: SidebarGroup[];
+	article?: string;
 };
+
+function outlineIntroduction(href: string, title: string, file: string) {
+	const name = decodeURIComponent(href.replace(/^\.\//, ""));
+	if (
+		!/^\.\/[^/]+\/_index\.md$/.test(file) ||
+		(title !== "导读" && title !== "引言") ||
+		!name.endsWith(".md") ||
+		/^[._]|[:/\\?#]/.test(name)
+	) {
+		throw new Error(
+			`Invalid introduction in ${file}: link 导读 or 引言 to a direct article of the book`,
+		);
+	}
+	return `${path.posix.dirname(file)}/${name}`;
+}
 
 function sidebarChapterDirectory(
 	href: string,
@@ -72,7 +88,19 @@ export function parseOutlineGroups(body: string, file: string): SidebarGroup[] {
 	for (const node of prepareNoteDocument(body).children) {
 		if (node.type !== "element") continue;
 		if (node.tagName === "h2") {
-			groups.push({ title: noteTextContent(node), directories: [] });
+			const title = noteTextContent(node);
+			const [link] = node.children;
+			if (node.children.length === 1 && link?.type === "element" && link.tagName === "a") {
+				const article = outlineIntroduction(String(link.properties.href), title, file);
+				if (groups.some((part) => !part.article || part.title === title)) {
+					throw new Error(`Place each introduction once before the first part in ${file}`);
+				}
+				groups.push({ title, article, directories: [] });
+			} else {
+				groups.push({ title, directories: [] });
+			}
+		} else if (groups.at(-1)?.article) {
+			throw new Error(`Keep the introduction body in its own article in ${file}`);
 		} else if (node.tagName === "h3") {
 			const link = node.children.find(
 				(child) => child.type === "element" && child.tagName === "a",
@@ -85,7 +113,7 @@ export function parseOutlineGroups(body: string, file: string): SidebarGroup[] {
 			);
 		}
 	}
-	return groups.filter((part) => part.directories.length > 0);
+	return groups.filter((part) => part.article || part.directories.length > 0);
 }
 
 export function parseSidebarGroups(body: string, file: string): SidebarGroup[] {

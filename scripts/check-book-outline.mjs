@@ -261,6 +261,38 @@ export async function checkBookOutlines(vite, notes) {
 		["第一篇", "兴趣分支"],
 	);
 	const [main, branch] = tabs.children;
+	const { parseOutlineGroups } = await vite.ssrLoadModule("/scripts/notes-manifest-plugin.ts");
+	for (const title of ["导读", "引言"]) {
+		const file = "./example/intro.md";
+		const heading = `## [${title}](intro.md)`;
+		const manuscript = source.replace("## 第一篇", `${heading}\n\n## 第一篇`);
+		const [entry] = parseOutlineGroups(manuscript, book.indexFile);
+		assert.equal(entry.article, file);
+		const prefaced = buildBookOutline(
+			prepareNoteDocument(manuscript),
+			{ ...fixture, children: [{ title, file }, ...fixture.children] },
+			resolve, true, labels,
+		);
+		const catalog = elements(prefaced, "div").find((node) => node.properties.dataBookPartPicker);
+		assert.equal(catalog.properties.dataNoteTabsDefault, "第一篇");
+		const [intro, part] = catalog.children;
+		assert(intro.properties.className.includes("book-part-links"));
+		assert.equal(intro.properties.dataNoteTab, undefined);
+		assert.equal(part.properties.dataNoteTab, "第一篇");
+		assert.equal(elements(intro, "details").length, 0);
+		assert.deepEqual(elements(intro, "a").map((a) => a.properties.href), ["intro.md"]);
+		assert(elements(part, "details").some((node) => node.properties.dataBookDirectory === chapterFile));
+	}
+	for (const invalid of [
+		"## [普通正文](intro.md)",
+		"## [引言](chapter/_index.md)",
+		"## [导读](../intro.md)",
+		"## [导读](_drafts%2Fintro.md)",
+		"## 第一篇\n\n## [引言](intro.md)",
+		"## [引言](intro.md)\n\n### 不应再分章",
+	]) assert.throws(() => parseOutlineGroups(invalid, book.indexFile), /introduction/);
+	console.log("PASS only introductory articles link to the reader before the part tabs");
+
 	const linkedOutline = buildBookOutline(
 		prepareNoteDocument("# 书名\n\n- [基础篇](chapter/_index.md)"),
 		fixture,

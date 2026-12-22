@@ -1,4 +1,5 @@
 const rowSelector = [
+	".book-part-links > a",
 	".book-part-list .markdown-tab",
 	".book-part-panel .book-directory > summary",
 	".book-part-panel .book-supplement > summary",

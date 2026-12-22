@@ -649,6 +649,21 @@ export function buildBookOutline(
 	}
 
 	const { lead, sections } = splitAtHeadings(blocks, "h2");
+	// Introductory articles are reader links. Only parts with chapters get tabs.
+	const introductions: Element[] = [];
+	while (grouped && sections.length) {
+		const { heading, body } = sections[0];
+		const [link] = heading.children;
+		if (body.length || !isTag(link, "a") || typeof link.properties.href !== "string") break;
+		const file = noteDestination(link.properties.href);
+		if (!book.children.some((child) => "file" in child && child.file === file)) break;
+		introductions.push({
+			...link,
+			properties: { ...link.properties, id: heading.properties.id },
+		});
+		sections.shift();
+	}
+	const links = introductions.length ? element("div", introductions, "book-part-links") : undefined;
 	const parts = sections.filter(
 		(s) =>
 			s.body.some(isOutlineList) ||
@@ -662,17 +677,19 @@ export function buildBookOutline(
 	);
 	const partSet = new Set(parts);
 	const sectionGroup = `book-sections-${book.key}`;
-	const singlePartBody = parts.length === 1
+	const singlePartBody = !links && parts.length === 1
 		? chapterSectionBrowser(chapterBody(parts[0]), `${sectionGroup}-0`)
 		: undefined;
 	const browsing =
-		(parts.length > 1 || singlePartBody?.some((node) => hasClass(node, "book-section-browser"))) &&
+		(parts.length > 1 || (links && parts.length === 1) ||
+			singlePartBody?.some((node) => hasClass(node, "book-section-browser"))) &&
 		new Set(labelsByPart.values()).size === parts.length &&
 		Array.from(labelsByPart.values()).every(Boolean);
 	const content = lead
 		.filter((node) => !repeatsParts(node, parts))
 		.map((node) => directoryList(node));
-	if (!parts.length && !lead.some(isOutlineList) && book.children.length)
+	if (links && !browsing) content.push(links);
+	if (!parts.length && !links && !lead.some(isOutlineList) && book.children.length)
 		content.unshift(directoryRows(childDirectory(book), resolveDirectory, labels.extension));
 
 	let panels: Element[] | undefined;
@@ -705,6 +722,7 @@ export function buildBookOutline(
 			const body = singlePartBody ?? chapterSectionBrowser(chapterBody(part), `${sectionGroup}-${index}`);
 			return partPanel(labelsByPart.get(part) ?? "", [heading, ...body]);
 		});
+		if (links) panels.unshift(links);
 		const firstPart =
 			parts.find((part) =>
 				part.body.some((node) => firstLink(node, published)),

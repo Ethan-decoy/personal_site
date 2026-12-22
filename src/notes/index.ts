@@ -213,11 +213,12 @@ function mergeSidebarChildren(
 	return children;
 }
 
-function groupSidebarDirectories(
+function groupSidebarChildren(
 	directoryKey: string,
 	groups: NonNullable<NoteMetadata["sidebarGroups"]>,
 	directories: NestedTreeNode[],
-): NestedTreeNode[] {
+	files: NestedFileNode[],
+): (NestedTreeNode | NestedFileNode)[] {
 	const remaining = new Map(
 		directories.map((directory) => [directory.key, directory]),
 	);
@@ -243,7 +244,23 @@ function groupSidebarDirectories(
 			isGroup: true,
 		};
 	}
-	const grouped = groups.map(toGroup);
+	const articles = new Map(files.map((file) => [file.file, file]));
+	const grouped = groups.map((group) => {
+		if (!group.article) return toGroup(group);
+		const article = articles.get(group.article);
+		if (!article || article.title !== group.title) {
+			throw new Error(
+				`Expected a direct article titled "${group.title}" at ${group.article}`,
+			);
+		}
+		articles.delete(group.article);
+		return article;
+	});
+	if (articles.size) {
+		throw new Error(
+			`Ungrouped sidebar articles in ${directoryKey}: ${[...articles.keys()].join(", ")}`,
+		);
+	}
 	if (remaining.size) {
 		throw new Error(
 			`Ungrouped sidebar directories in ${directoryKey}: ${[...remaining.keys()].join(", ")}`,
@@ -315,16 +332,12 @@ function buildNotesIndex(): NotesIndex {
 			indexFile && indexMetadata?.sidebarAfter
 				? resolveSidebarAfter(indexFile, indexMetadata.sidebarAfter)
 				: undefined;
-		if (indexMetadata?.sidebarGroups && fileChildren.length) {
-			throw new Error(
-				`Grouped sidebar index ${indexFile} must contain only child directories`,
-			);
-		}
 		const children = indexMetadata?.sidebarGroups
-			? groupSidebarDirectories(
+			? groupSidebarChildren(
 					builder.key,
 					indexMetadata.sidebarGroups,
 					dirChildren,
+					fileChildren,
 				)
 			: mergeSidebarChildren(builder.key, dirChildren, fileChildren);
 

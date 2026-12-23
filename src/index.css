@@ -1305,8 +1305,64 @@ code {
 	background: transparent !important;
 }
 .markdown-prose .katex-display {
-	display: block;
+	display: flow-root;
 	margin: 1em 0;
+
+	/* KaTeX can underestimate glyph bounds, especially for CJK annotations.
+	   Expand the scroll area without moving the surrounding paragraphs. */
+	> .katex {
+		--formula-clearance: 0.25em;
+		padding-block: var(--formula-clearance);
+		margin-block: calc(-1 * var(--formula-clearance));
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+
+	/* Center short expressions and keep both ends of wide ones reachable. */
+	> .katex > .katex-html {
+		width: max-content;
+		min-width: 100%;
+	}
+
+	/* Include the number in the scrollable width so it cannot overlap the formula. */
+	> .katex > .katex-html:has(> .tag) {
+		display: flex;
+		align-items: baseline;
+		width: min-content;
+
+		&::before,
+		> .tag {
+			flex: 1 0 0;
+		}
+
+		&::before {
+			content: "";
+		}
+
+		> .tag {
+			position: static;
+			min-width: max-content;
+			text-align: right;
+		}
+
+		> .tag::before {
+			content: "";
+			display: inline-block;
+			width: 0.75rem;
+		}
+
+		/* Keep explicit line breaks in a single formula cell. */
+		&:has(> .newline) {
+			display: table;
+			width: 100%;
+
+			&::before,
+			> .tag {
+				display: table-cell;
+				width: 50%;
+			}
+		}
+	}
 }
 
 .notes-reading-content .markdown-prose {
@@ -1337,9 +1393,6 @@ code {
 		min-width: min(var(--markdown-text-width), 100%);
 		max-width: 100%;
 		margin: 0;
-		overflow-x: auto;
-		/* Keep vertical scrolling on the page when KaTeX delimiters overflow. */
-		overflow-y: hidden;
 
 		&:not(:first-child) {
 			margin-block-start: 1rem;
@@ -1358,52 +1411,8 @@ code {
 		margin-block-end: 1rem;
 	}
 
-	.katex-display > .katex {
-		width: max-content;
-		min-width: 100%;
-	}
-
-	/* KaTeX normally absolutely positions a native tag, which can cover the end of a long formula. */
-	.katex-display > .katex:has(> .katex-html > .tag) {
-		width: min-content;
-
-		> .katex-html {
-			display: flex;
-			align-items: baseline;
-
-			&::before,
-			> .tag {
-				flex: 1 0 0;
-			}
-
-			&::before {
-				content: "";
-			}
-
-			> .tag {
-				position: static;
-				min-width: max-content;
-				text-align: right;
-			}
-
-			> .tag::before {
-				content: "";
-				display: inline-block;
-				width: 0.75rem;
-			}
-
-			/* Keep explicit line breaks in a single formula cell. */
-			&:has(> .newline) {
-				display: table;
-				width: 100%;
-
-				&::before,
-				> .tag {
-					display: table-cell;
-					width: 50%;
-				}
-			}
-		}
+	[role="region"][id^="equation-"] {
+		overflow: auto hidden;
 	}
 
 	[role="region"][id^="equation-"] > .katex-display {

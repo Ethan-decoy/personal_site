@@ -4,13 +4,16 @@ import {
 	useEffect,
 	useId,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { getFigureExcerpt } from "./note-excerpt";
 import {
 	type NoteContent,
 	type NoteLinkTarget,
+	getLoadedNote,
 	loadNote,
 	resolveNoteHref,
 } from "./notes";
@@ -22,15 +25,18 @@ interface PeekVisit {
 	scrollTop: number;
 }
 
-function positionNearLink(trigger: HTMLElement): CSSProperties {
+function positionNearLink(
+	trigger: HTMLElement,
+	isFigure: boolean,
+): CSSProperties {
 	const width = window.innerWidth;
 	const height = window.visualViewport?.height ?? window.innerHeight;
 	if (width < 640) {
 		return { left: 0, bottom: 0, width: "100%", maxHeight: height * 0.78 };
 	}
 	const rect = trigger.getBoundingClientRect();
-	const panelWidth = Math.min(560, width - 32);
-	const panelHeight = 444;
+	const panelWidth = Math.min(isFigure ? 760 : 560, width - 32);
+	const panelHeight = isFigure ? 620 : 444;
 	const below = height - rect.bottom - 24;
 	const above = rect.top - 24;
 	// Keep the excerpt aligned with the article near the start of a line.
@@ -42,7 +48,10 @@ function positionNearLink(trigger: HTMLElement): CSSProperties {
 		width - panelWidth - 16,
 		Math.max(16, (column?.left ?? 0) - 20, center - panelWidth / 2),
 	);
-	if (below >= Math.min(300, height * 0.45)) {
+	if (
+		below >= Math.min(300, height * 0.45) &&
+		(!isFigure || below >= Math.min(above, panelHeight))
+	) {
 		return {
 			left,
 			top: rect.bottom + 8,
@@ -101,8 +110,16 @@ export default function NotePeek({
 	const [mobile, setMobile] = useState(() => window.innerWidth < 640);
 	const modal = mobile && activation === "press";
 	const id = useId();
-	const note = loaded?.file === visit.target.file ? loaded.note : null;
-	const loading = loaded?.file !== visit.target.file;
+	const note =
+		loaded?.file === visit.target.file
+			? loaded.note
+			: getLoadedNote(visit.target.file);
+	const loading = !note && loaded?.file !== visit.target.file;
+	const figure = useMemo(
+		() => note && getFigureExcerpt(note.documentTree, visit.target.anchor),
+		[note, visit.target.anchor],
+	);
+	const isFigure = Boolean(figure);
 	const closeRef = useRef(onClose);
 	const leaveRef = useRef(onPointerLeave);
 	closeRef.current = onClose;
@@ -126,7 +143,7 @@ export default function NotePeek({
 	useLayoutEffect(() => {
 		const positionDialog = () => {
 			setMobile(window.innerWidth < 640);
-			setPosition(positionNearLink(trigger));
+			setPosition(positionNearLink(trigger, isFigure));
 		};
 		trigger.setAttribute("data-peek-open", "");
 		positionDialog();
@@ -137,7 +154,7 @@ export default function NotePeek({
 			window.removeEventListener("resize", positionDialog);
 			window.visualViewport?.removeEventListener("resize", positionDialog);
 		};
-	}, [trigger]);
+	}, [trigger, isFigure]);
 
 	useLayoutEffect(() => {
 		const dialog = dialogRef.current;
@@ -256,7 +273,13 @@ export default function NotePeek({
 	}, [visit.target.file, retry]);
 
 	useLayoutEffect(() => {
-		if (bodyRef.current && note) bodyRef.current.scrollTop = visit.scrollTop;
+		const body = bodyRef.current;
+		if (!body || !note) return;
+		// Restore after the panel has switched between text and figure widths.
+		const frame = requestAnimationFrame(() => {
+			body.scrollTop = visit.scrollTop;
+		});
+		return () => cancelAnimationFrame(frame);
 	}, [note, visit]);
 
 	const resolvePreviewHref = useCallback(
@@ -277,6 +300,7 @@ export default function NotePeek({
 		<dialog
 			ref={dialogRef}
 			className="note-peek"
+			data-figure={isFigure || undefined}
 			aria-label={note?.title ?? "引用"}
 			aria-modal={modal}
 			onPointerEnter={onPointerEnter}
@@ -302,6 +326,10 @@ export default function NotePeek({
 			style={
 				{
 					...position,
+					"--peek-height":
+						isFigure && position.maxHeight
+							? `${position.maxHeight}px`
+							: undefined,
 					"--peek-bg":
 						mode === "dark"
 							? theme.bgDeep
@@ -361,7 +389,7 @@ export default function NotePeek({
 					disabled={!note}
 					onClick={() => onOpenFull(visit.target)}
 				>
-					阅读全文
+					{isFigure ? "定位原图" : "阅读全文"}
 				</button>
 				<button
 					type="button"
@@ -395,7 +423,7 @@ export default function NotePeek({
 			>
 				{note ? (
 					<MarkdownPreview
-						documentTree={note.documentTree}
+						documentTree={figure ?? note.documentTree}
 						codeHighlights={note.codeHighlights}
 						theme={theme}
 						isDark={mode === "dark"}

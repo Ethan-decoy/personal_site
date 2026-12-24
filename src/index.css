@@ -1642,6 +1642,21 @@ code {
 .note-peek-body .markdown-prose > :last-child {
 	margin-bottom: 0;
 }
+.note-peek[data-figure] .note-peek-body {
+	padding: 12px 16px 4px;
+	scrollbar-gutter: auto;
+}
+/* Fit the full diagram above its caption without changing the original figure. */
+.note-peek[data-figure] .markdown-illustration-scroll > img {
+	width: auto;
+	min-width: 0;
+	max-width: 100%;
+	max-height: clamp(14rem, calc(var(--peek-height) - 10.5rem), 28rem);
+	margin-inline: auto;
+}
+.note-peek[data-figure] figcaption > p:only-child {
+	margin-block: 0;
+}
 .note-peek-body .note-excerpt-notice {
 	color: var(--peek-muted);
 	font-size: 12px;

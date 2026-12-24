@@ -13,14 +13,17 @@ interface PeekState {
 const OPEN_DELAY = 180;
 const CLOSE_DELAY = 240;
 
-function isSectionReference(
+function isPreviewableAnchor(
 	anchor: string | null,
 	trigger: HTMLAnchorElement,
 ): boolean {
 	if (!anchor) return false;
 	const content = trigger.closest("[data-note-content]");
 	const target = content?.querySelector(`#${CSS.escape(anchor)}`);
-	return Boolean(target?.closest("h2, h3, h4, h5, h6"));
+	return Boolean(
+		target?.matches("figure.markdown-illustration") ||
+			target?.closest("h2, h3, h4, h5, h6"),
+	);
 }
 
 export function useNotePeek(
@@ -125,7 +128,7 @@ export function useNotePeek(
 				!sourceFile ||
 				sourceFile.endsWith("/_index.md") ||
 				(target.file === sourceFile &&
-					!isSectionReference(target.anchor, trigger))
+					!isPreviewableAnchor(target.anchor, trigger))
 			)
 				return false;
 			cancelOpen();

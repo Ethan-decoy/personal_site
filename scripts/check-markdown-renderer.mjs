@@ -17,6 +17,7 @@ try {
 		"/scripts/notes-highlighting.ts",
 	);
 	const { readNoteLocation } = await vite.ssrLoadModule("/src/notes/location.ts");
+	const { getFigureExcerpt } = await vite.ssrLoadModule("/src/note-excerpt.ts");
 	const title = "Markdown renderer fixture";
 	const cjkStrongMarkdown =
 		"**在这里的 `int` 对象初始化中，新对象取得源对象当时的值，随后彼此独立；赋值只改变已经存在的对象。**这种数值初始化不会在两个对象之间建立自动同步关系。";
@@ -247,6 +248,24 @@ try {
 	].join("\n");
 	const renderExcerpt = (body, anchor, idPrefix = ":preview:") =>
 		renderMarkdown(body, { excerpt: { anchor, idPrefix } });
+	const figureSource = prepareNoteDocument(
+		[
+			'## Section<span id="fig-heading"></span>',
+			"",
+			'<p id="fig-text">BEFORE_FIGURE</p>',
+			"",
+			'<figure class="markdown-illustration" id="示意图">',
+			'<div class="markdown-illustration-scroll" data-compact="square" role="region" tabindex="0" aria-label="Broadcasting">',
+			'<img src="/assets/notes/diagram.svg" alt="Two vectors" width="800" height="300">',
+			"</div>",
+			"<figcaption>FIGURE_CAPTION</figcaption>",
+			"</figure>",
+			"",
+			"AFTER_FIGURE",
+		].join("\n"),
+	);
+	const figureTree = getFigureExcerpt(figureSource, encodeURIComponent("示意图"));
+	const figurePreview = renderExcerpt({ documentTree: figureTree }, "示意图");
 	const preparedExcerpt = await prepareNoteBody(excerptSource);
 	const anchoredExcerpt = renderExcerpt(preparedExcerpt, "repeated-value-1");
 	const detailExcerpt = renderExcerpt(preparedExcerpt, "nested-detail");
@@ -478,6 +497,22 @@ try {
 				attachmentHtml.includes(
 					'href="https://example.com/assets/notes/handout.pdf"',
 				),
+		},
+		{
+			name: "figure references isolate the diagram and caption and leave the original anchor intact",
+			pass:
+				figureTree.children.length === 1 &&
+				figurePreview.includes('id=":preview:示意图"') &&
+				figurePreview.includes('data-compact="square"') &&
+				figurePreview.includes('alt="Two vectors"') &&
+				figurePreview.includes(`src="${vite.config.base}assets/notes/diagram.svg"`) &&
+				figurePreview.includes("<figcaption>FIGURE_CAPTION</figcaption>") &&
+				!figurePreview.includes("BEFORE_FIGURE") &&
+				!figurePreview.includes("AFTER_FIGURE") &&
+				renderMarkdown({ documentTree: figureSource }).includes('id="示意图"') &&
+				!getFigureExcerpt(figureSource, "fig-text") &&
+				!getFigureExcerpt(figureSource, "fig-heading") &&
+				!getFigureExcerpt(figureSource, null),
 		},
 		{
 			name: "anchored excerpts preserve full-document duplicate slugs for inline and setext headings",

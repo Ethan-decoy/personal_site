@@ -30,6 +30,22 @@ function decodeAnchor(anchor: string): string {
 	}
 }
 
+/** Narrow the input before MarkdownPreview clones a long note for rendering. */
+export function getFigureExcerpt(
+	tree: NoteDocument,
+	anchor: string | null,
+): NoteDocument | null {
+	if (!anchor) return null;
+	const id = decodeAnchor(anchor);
+	const figure = tree.children.find(
+		(child) =>
+			child.type === "element" &&
+			child.tagName === "figure" &&
+			child.properties.id === id,
+	);
+	return figure ? { type: "root", children: [figure] } : null;
+}
+
 /** A soft size budget: keep complete blocks even when one code block is long. */
 function introductoryBlocks(children: DocumentChild[]): DocumentChild[] {
 	let blockCount = 0;

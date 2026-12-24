@@ -877,6 +877,15 @@ function makeComponents(
 								article?.querySelectorAll("[id]") ?? [],
 							).find((element) => element.id === href.slice(1));
 							if (!target) return;
+							if (
+								targetInNote &&
+								target.matches("figure.markdown-illustration") &&
+								article?.closest("[data-note-preview-scroll]") &&
+								noteLinks.onNoteOpen
+							) {
+								noteLinks.onNoteOpen(targetInNote, event.currentTarget);
+								return;
+							}
 							revealOutlineTarget(target);
 							revealNoteTab(target, () => {
 								const scrollRoot = article?.closest(

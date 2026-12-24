@@ -64,7 +64,7 @@ try {
 		{ default: NotesHome, NotesSearch },
 		{ I18nProvider },
 		{ NavBar },
-		{ getActiveSectionAnchor },
+		{ getActiveSectionAnchor, getPageScrollProgress },
 	] = await Promise.all([
 		vite.ssrLoadModule("/src/pages/notes.tsx"),
 		vite.ssrLoadModule("/src/themes.ts"),
@@ -695,6 +695,22 @@ try {
 				tree.every((root) =>
 					root === scopedCatalogBook || !scopedCatalogHtml.includes(`>${renderToStaticMarkup(root.title)}<`),
 				),
+		},
+		{
+			name: "the reading ring follows fractional page scroll within a section",
+			pass:
+				getPageScrollProgress(0, 8000) === 0 &&
+				getPageScrollProgress(1000, 8000) === 12.5 &&
+				getPageScrollProgress(1001, 8000) === 12.5125 &&
+				getPageScrollProgress(4000, 8000) === 50 &&
+				getPageScrollProgress(8000, 8000) === 100,
+		},
+		{
+			name: "the reading ring stays in range on short pages and during overscroll",
+			pass:
+				getPageScrollProgress(0, 0) === 0 &&
+				getPageScrollProgress(-12, 8000) === 0 &&
+				getPageScrollProgress(8012, 8000) === 100,
 		},
 		{
 			name: "the section outline follows a visible subsection in the upper third",

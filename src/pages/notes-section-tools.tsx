@@ -18,6 +18,11 @@ export type SectionScroll = {
 	scrollY: number;
 };
 
+export function getPageScrollProgress(scrollTop: number, maxScroll: number): number {
+	if (maxScroll <= 0) return 0;
+	return Math.max(0, Math.min(100, (100 * scrollTop) / maxScroll));
+}
+
 export function getActiveSectionAnchor(
 	titles: readonly Pick<HTMLHeadingElement, "id" | "getBoundingClientRect">[],
 	{ viewportHeight, readingLine }: { viewportHeight: number; readingLine: number },
@@ -50,10 +55,11 @@ export default function NotesSectionTools({
 }) {
 	const { t } = useI18n();
 	const progressId = useId();
+	const progressArcRef = useRef<SVGCircleElement>(null);
 	const outlineRef = useRef<HTMLElement>(null);
 	const outlineListRef = useRef<HTMLUListElement>(null);
 	const [headings, setHeadings] = useState<SectionHeading[]>([]);
-	const [position, setPosition] = useState({ anchor: "", progress: 0 });
+	const [position, setPosition] = useState({ anchor: "", percent: 0 });
 	const [choice, setChoice] = useState<{
 		location: NoteLocation;
 		anchor: string | null;
@@ -83,25 +89,20 @@ export default function NotesSectionTools({
 			})),
 		);
 
+		const scroller = document.scrollingElement ?? document.documentElement;
 		let frame = 0;
 		const measure = () => {
 			frame = 0;
-			const bounds = prose.getBoundingClientRect();
-			const scroll = window.scrollY;
-			const viewport = window.innerHeight;
+			const scroll = scroller.scrollTop;
+			const viewport = scroller.clientHeight;
+			const maxScroll = scroller.scrollHeight - viewport;
+			const progress = getPageScrollProgress(scroll, maxScroll);
+
 			const readingLine = Number.parseFloat(
 				getComputedStyle(content).scrollMarginTop,
 			) || 0;
-			const start = Math.max(0, scroll + bounds.top - readingLine);
-			const end = scroll + bounds.bottom - viewport;
-			const progress =
-				end <= start
-					? 100
-					: Math.round(
-							100 * Math.max(0, Math.min((scroll - start) / (end - start), 1)),
-						);
+			const start = Math.max(0, scroll + prose.getBoundingClientRect().top - readingLine);
 			const readableHeight = Math.max(0, viewport - readingLine);
-			const maxScroll = (document.scrollingElement?.scrollHeight ?? viewport) - viewport;
 			const tailStart = Math.max(start, maxScroll - readableHeight);
 			const tailProgress = maxScroll > tailStart
 				? Math.max(0, Math.min((scroll - tailStart) / (maxScroll - tailStart), 1))
@@ -110,10 +111,13 @@ export default function NotesSectionTools({
 				viewportHeight: viewport,
 				readingLine: readingLine + readableHeight * tailProgress,
 			});
+			// Keep fractional movement on the arc without re-rendering the outline every frame.
+			progressArcRef.current?.setAttribute("stroke-dashoffset", String(100 - progress));
+			const percent = Math.round(progress);
 			setPosition((previous) =>
-				previous.anchor === anchor && previous.progress === progress
+				previous.anchor === anchor && previous.percent === percent
 					? previous
-					: { anchor, progress },
+					: { anchor, percent },
 			);
 		};
 		const scheduleMeasure = () => {
@@ -127,6 +131,7 @@ export default function NotesSectionTools({
 		};
 		const observer = new ResizeObserver(scheduleMeasure);
 		observer.observe(prose);
+		observer.observe(document.body);
 		window.addEventListener("scroll", onScroll, { passive: true });
 		window.addEventListener("resize", scheduleMeasure);
 		scheduleMeasure();
@@ -267,7 +272,7 @@ export default function NotesSectionTools({
 				type="button"
 				aria-label={topLabel}
 				aria-describedby={progressId}
-				data-reading-progress={position.progress}
+				data-reading-progress={position.percent}
 				onClick={() => {
 					followScroll(location);
 					window.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() });
@@ -283,13 +288,14 @@ export default function NotesSectionTools({
 				>
 					<circle className="notes-progress-track" cx="22" cy="22" r="17" />
 					<circle
+						ref={progressArcRef}
 						className="notes-progress-arc"
 						cx="22"
 						cy="22"
 						r="17"
 						pathLength="100"
 						strokeDasharray="100"
-						strokeDashoffset={100 - position.progress}
+						strokeDashoffset="100"
 						transform="rotate(-90 22 22)"
 					/>
 					<path
@@ -302,7 +308,7 @@ export default function NotesSectionTools({
 				</svg>
 				<span id={progressId} className="notes-progress-label">
 					<span aria-hidden="true">{topLabel} · </span>
-					{position.progress}%
+					{position.percent}%
 				</span>
 			</button>
 		</aside>

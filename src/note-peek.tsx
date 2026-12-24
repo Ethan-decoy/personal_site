@@ -29,16 +29,25 @@ function positionNearLink(trigger: HTMLElement): CSSProperties {
 		return { left: 0, bottom: 0, width: "100%", maxHeight: height * 0.78 };
 	}
 	const rect = trigger.getBoundingClientRect();
-	const panelWidth = Math.min(540, width - 32);
+	const panelWidth = Math.min(560, width - 32);
+	const panelHeight = 444;
 	const below = height - rect.bottom - 24;
 	const above = rect.top - 24;
-	const left = Math.max(16, Math.min(rect.left, width - panelWidth - 16));
+	// Keep the excerpt aligned with the article near the start of a line.
+	const column = trigger
+		.closest("[data-note-content]")
+		?.getBoundingClientRect();
+	const center = rect.left + rect.width / 2;
+	const left = Math.min(
+		width - panelWidth - 16,
+		Math.max(16, (column?.left ?? 0) - 20, center - panelWidth / 2),
+	);
 	if (below >= Math.min(300, height * 0.45)) {
 		return {
 			left,
 			top: rect.bottom + 8,
 			width: panelWidth,
-			maxHeight: Math.min(480, below),
+			maxHeight: Math.min(panelHeight, below),
 		};
 	}
 	if (above >= Math.min(300, height * 0.45)) {
@@ -46,14 +55,14 @@ function positionNearLink(trigger: HTMLElement): CSSProperties {
 			left,
 			bottom: height - rect.top + 8,
 			width: panelWidth,
-			maxHeight: Math.min(480, above),
+			maxHeight: Math.min(panelHeight, above),
 		};
 	}
 	return {
 		left,
-		top: Math.max(16, (height - 480) / 2),
+		top: Math.max(16, (height - panelHeight) / 2),
 		width: panelWidth,
-		maxHeight: Math.min(480, height - 32),
+		maxHeight: Math.min(panelHeight, height - 32),
 	};
 }
 
@@ -119,10 +128,12 @@ export default function NotePeek({
 			setMobile(window.innerWidth < 640);
 			setPosition(positionNearLink(trigger));
 		};
+		trigger.setAttribute("data-peek-open", "");
 		positionDialog();
 		window.addEventListener("resize", positionDialog);
 		window.visualViewport?.addEventListener("resize", positionDialog);
 		return () => {
+			trigger.removeAttribute("data-peek-open");
 			window.removeEventListener("resize", positionDialog);
 			window.visualViewport?.removeEventListener("resize", positionDialog);
 		};
@@ -291,8 +302,10 @@ export default function NotePeek({
 			style={
 				{
 					...position,
-					"--peek-bg": theme.bg,
-					"--peek-border": theme.borderLight,
+					"--peek-bg":
+						mode === "dark"
+							? theme.bgDeep
+							: `color-mix(in srgb, ${theme.bg} 24%, white)`,
 					"--peek-text": theme.text,
 					"--peek-muted": theme.textSec,
 					"--peek-accent": theme.accent,
@@ -325,26 +338,30 @@ export default function NotePeek({
 						</svg>
 					</button>
 				)}
-				<button
-					type="button"
-					className="note-peek-source"
-					aria-label="阅读全文"
-					title={note?.title}
-					disabled={!note}
-					onClick={() => onOpenFull(visit.target)}
-				>
-					<span className="note-peek-title">{note?.title ?? "…"}</span>
+				<div className="note-peek-source">
 					<svg
 						aria-hidden="true"
-						width="12"
-						height="12"
+						width="17"
+						height="17"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
-						strokeWidth="1.5"
+						strokeWidth="1.65"
+						strokeLinejoin="round"
 					>
-						<path d="M6 18 18 6M6 6h12v12" />
+						<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14" />
 					</svg>
+					<span className="note-peek-title" title={note?.title}>
+						{note?.title ?? "…"}
+					</span>
+				</div>
+				<button
+					type="button"
+					className="note-peek-open"
+					disabled={!note}
+					onClick={() => onOpenFull(visit.target)}
+				>
+					阅读全文
 				</button>
 				<button
 					type="button"
@@ -355,12 +372,13 @@ export default function NotePeek({
 				>
 					<svg
 						aria-hidden="true"
-						width="15"
-						height="15"
+						width="18"
+						height="18"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
-						strokeWidth="1.5"
+						strokeWidth="1.75"
+						strokeLinecap="round"
 					>
 						<path d="m6 6 12 12M18 6 6 18" />
 					</svg>

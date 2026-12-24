@@ -1467,20 +1467,28 @@ code {
 .prose-ocean.dark a:is(:hover, :active) {
 	color: #a4cadb;
 }
+.prose-ocean a[data-peek-open] {
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--tw-prose-links) 16%, transparent);
+}
 
-/* A quiet reference sheet, anchored to the text rather than the application. */
 .note-peek {
+	--peek-wash: color-mix(in srgb, var(--peek-accent) 11%, transparent);
 	position: fixed;
 	inset: auto;
 	z-index: 80;
 	margin: 0;
-	padding: 0;
+	padding: 0 0 12px;
 	max-width: none;
-	border: 1px solid var(--peek-border);
-	border-radius: 6px;
+	border: 1px solid color-mix(in srgb, var(--peek-accent) 42%, var(--peek-bg));
+	border-radius: 12px;
 	background: var(--peek-bg);
 	color: var(--peek-text);
-	box-shadow: 0 4px 18px rgb(0 0 0 / 0.07);
+	font-family: "Inter", "HarmonyOS Sans SC", var(--font-sans);
+	box-shadow:
+		0 0 0 4px color-mix(in srgb, var(--peek-bg) 72%, transparent),
+		0 3px 8px rgb(6 15 24 / 0.12),
+		0 16px 42px light-dark(rgb(12 36 56 / 0.18), rgb(0 0 0 / 0.48));
 	overflow: hidden;
 	outline: none;
 }
@@ -1490,15 +1498,17 @@ code {
 	flex-direction: column;
 }
 .note-peek::backdrop {
-	background: rgb(0 0 0 / 0.12);
+	background: rgb(5 15 24 / 0.36);
 }
 
 .note-peek-header {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: 8px;
 	flex-shrink: 0;
-	padding: 8px 10px 0 20px;
+	padding: 8px 10px 8px 20px;
+	background: color-mix(in srgb, var(--peek-accent) 5%, transparent);
+	border-bottom: 1px solid color-mix(in srgb, var(--peek-accent) 22%, transparent);
 }
 
 .note-peek-source {
@@ -1507,16 +1517,14 @@ code {
 	gap: 8px;
 	flex: 1;
 	min-width: 0;
-	min-height: 32px;
-	text-align: left;
-	color: var(--peek-muted);
-	cursor: pointer;
+	color: var(--peek-accent);
 }
 
 .note-peek-title {
 	overflow: hidden;
-	font-size: 12px;
-	font-weight: 400;
+	color: var(--peek-text);
+	font-size: 14px;
+	font-weight: 600;
 	line-height: 1.6;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -1525,11 +1533,22 @@ code {
 .note-peek-source svg {
 	flex-shrink: 0;
 }
-.note-peek-source:hover {
+.note-peek-open {
+	flex-shrink: 0;
+	padding: 5px 8px;
+	border-radius: 6px;
 	color: var(--peek-accent);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.5;
+	cursor: pointer;
 }
-.note-peek-source:disabled {
-	cursor: default;
+.note-peek-open:is(:hover, :focus-visible, :active),
+.note-peek-icon:is(:hover, :active) {
+	background: var(--peek-wash);
+}
+.note-peek-open:disabled {
+	visibility: hidden;
 }
 
 .note-peek-icon {
@@ -1539,6 +1558,7 @@ code {
 	flex-shrink: 0;
 	width: 32px;
 	height: 32px;
+	border-radius: 6px;
 	color: var(--peek-muted);
 	cursor: pointer;
 }
@@ -1552,11 +1572,31 @@ code {
 }
 
 .note-peek-body {
+	--peek-thumb: color-mix(in srgb, var(--peek-muted) 36%, transparent);
 	min-height: 0;
-	padding: 12px 20px 20px;
+	padding: 16px 20px 8px;
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-gutter: stable;
+}
+.note-peek-body::-webkit-scrollbar {
+	display: block;
+	width: 12px;
+	height: 12px;
+}
+.note-peek-body::-webkit-scrollbar-track {
+	margin-block: 6px;
+}
+.note-peek-body::-webkit-scrollbar-thumb {
+	border: 4px solid transparent;
+	border-radius: 8px;
+	background: var(--peek-thumb) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+	.note-peek-body {
+		scrollbar-width: thin;
+		scrollbar-color: var(--peek-thumb) transparent;
+	}
 }
 
 .note-peek-body:focus-visible {
@@ -1564,8 +1604,25 @@ code {
 	outline-offset: -3px;
 }
 .note-peek-body .markdown-prose {
+	--tw-prose-body: color-mix(in srgb, var(--peek-text) 76%, var(--peek-muted));
+	--tw-prose-counters: var(--peek-accent);
 	font-size: 15px;
-	line-height: 1.8;
+	line-height: 1.7;
+}
+.note-peek-body .markdown-prose > :where(p, ul, ol) {
+	margin-block: 0.8em;
+	text-wrap: pretty;
+}
+.note-peek-body .markdown-prose > p:has(> strong:only-child) {
+	text-wrap: balance;
+}
+.note-peek-body .markdown-prose > :where(ul, ol) > li {
+	margin-block: 0.3em;
+}
+.note-peek-body .markdown-prose > :where(h1, h2, h3, h4, h5, h6) {
+	margin-block: 1.25em 0.5em;
+	letter-spacing: normal;
+	text-wrap: balance;
 }
 .note-peek-body .markdown-prose > :first-child,
 .note-peek-body .markdown-prose > h1:first-child + * {
@@ -1576,8 +1633,8 @@ code {
 	display: none;
 }
 .note-peek-body .markdown-prose :where(h1, h2) {
-	font-size: 18px;
-	line-height: 1.5;
+	font-size: 19px;
+	line-height: 1.45;
 }
 .note-peek-body .markdown-prose h3 {
 	font-size: 16px;
@@ -1603,13 +1660,15 @@ code {
 
 @media (max-width: 639px) {
 	.note-peek {
-		border-radius: 8px 8px 0 0;
+		border-radius: 16px 16px 0 0;
 		border-bottom: 0;
+		padding-bottom: calc(12px + env(safe-area-inset-bottom));
 	}
 	.note-peek-header {
-		padding: 6px 8px 0 20px;
+		padding: 6px 8px 6px 16px;
+		gap: 4px;
 	}
-	.note-peek-source {
+	.note-peek-open {
 		min-height: 40px;
 	}
 	.note-peek-icon {
@@ -1617,6 +1676,6 @@ code {
 		height: 40px;
 	}
 	.note-peek-body {
-		padding-bottom: calc(20px + env(safe-area-inset-bottom));
+		padding-inline: 16px;
 	}
 }

@@ -100,6 +100,7 @@ function AppInner() {
 	const [route, setRoute] = useState(readRoute);
 	const [readingFile, setReadingFile] = useState<string | null>(null);
 	const active = route.section;
+	const inNote = route.section === "notes" && route.note !== null;
 	const [notesSearchMount, setNotesSearchMount] = useState<HTMLDivElement | null>(
 		null,
 	);
@@ -228,13 +229,15 @@ function AppInner() {
 			<NavBar
 				theme={theme}
 				active={active}
+				inNote={inNote}
 				onNavigate={(section, fromMenu) => {
-					if (active === "notes" && section === "notes") {
+					const reselectNotes = active === "notes" && section === "notes";
+					if (reselectNotes && !inNote) {
 						navigationRequestRef.current++;
 						if (fromMenu) contentRef.current?.focus({ preventScroll: true });
 						return;
 					}
-					navigate(section, undefined, fromMenu);
+					navigate(section, undefined, fromMenu || reselectNotes);
 				}}
 				onPrefetch={prefetch}
 				notesSearchRef={setNotesSearchMount}

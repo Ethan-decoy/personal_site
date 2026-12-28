@@ -8,6 +8,7 @@ export const dict = {
 	"nav.about": { zh: "关于", en: "About" },
 	"nav.projects": { zh: "项目", en: "Projects" },
 	"nav.notes": { zh: "笔记", en: "Notes" },
+	"nav.notesHome": { zh: "笔记首页", en: "Notes home" },
 	"nav.contact": { zh: "联系", en: "Contact" },
 	"nav.menu": { zh: "主导航", en: "Main navigation" },
 	"nav.toDark": { zh: "切换到深色模式", en: "Switch to dark mode" },

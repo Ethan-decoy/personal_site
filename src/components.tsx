@@ -73,12 +73,14 @@ const sections: readonly Section[] = [
 export function NavBar({
 	theme,
 	active,
+	inNote = false,
 	onNavigate,
 	onPrefetch,
 	notesSearchRef,
 }: {
 	theme: Theme;
 	active: Section;
+	inNote?: boolean;
 	onNavigate: (s: Section, fromMenu: boolean) => void;
 	onPrefetch?: (s: Section) => void;
 	notesSearchRef?: Ref<HTMLDivElement>;
@@ -171,19 +173,25 @@ export function NavBar({
 						</svg>
 					</button>
 					<div id={linksId} className="site-nav-links">
-						{sections.map((section) => (
-							<button
-								key={section}
-								type="button"
-								aria-current={active === section ? "page" : undefined}
-								onPointerEnter={() => onPrefetch?.(section)}
-								onFocus={() => onPrefetch?.(section)}
-								onTouchStart={() => onPrefetch?.(section)}
-								onClick={() => navigate(section)}
-							>
-								{t(`nav.${section}`)}
-							</button>
-						))}
+						{sections.map((section) => {
+							const toShelf = section === "notes" && inNote;
+							const current = toShelf ? "true" : "page";
+							return (
+								<button
+									key={section}
+									type="button"
+									aria-current={active === section ? current : undefined}
+									onPointerEnter={() => onPrefetch?.(section)}
+									onFocus={() => onPrefetch?.(section)}
+									onTouchStart={() => onPrefetch?.(section)}
+									onClick={() => navigate(section)}
+								>
+									{toShelf && expanded
+										? t("nav.notesHome")
+										: t(`nav.${section}`)}
+								</button>
+							);
+						})}
 					</div>
 				</div>
 			</div>

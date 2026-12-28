@@ -244,11 +244,6 @@ body {
 	--tw-prose-pre-bg: transparent;
 }
 
-.book-plate[data-book-plate="essays"]::before,
-.book-outline-plate[data-book-plate="essays"] {
-	scale: .82;
-}
-
 /* ==================== Shared typeface ==================== */
 @font-face {
 	font-family: "HarmonyOS Sans SC";

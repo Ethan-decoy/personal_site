@@ -50,7 +50,7 @@ Inter 与 JetBrains Mono 由 [Fontsource 依赖](../package.json)提供，使用
 
 [《深度学习》](../public/assets/notes/bookplates/deep-learning.webp)的题图取意于《动手学深度学习》旧版《引言》对表示学习的说明，用两层卷积表现局部线索的逐层组合。两层都使用 `3 × 3` 卷积核，步幅为 1，无填充。左侧加深的九格对应中间特征图的中心一格，中间九格再共同产生右侧的一个输出。这个输出在原输入上的感受野是 `5 × 5`。
 
-[《随笔》](../public/assets/notes/bookplates/essays.webp)的题图是一页略微倾斜的手稿。题字「留心各样的事情，多看看」在逗号后换行，沿用页面底色与主题墨色。[鲁迅《答北斗杂志社问》原文](https://zh.wikisource.org/zh-hans/答北斗雜誌社問)
+[《随笔》](../public/assets/notes/bookplates/essays.webp)的题图由 OpenAI ImageGen 生成。两处涟漪一近一远，在水面交汇。加深细线后导出为透明 WebP 蒙版，书架和总纲共用，随主题墨色显示。
 
 [《哲学》](../public/assets/notes/bookplates/philosophy.webp)的题图以雅典科学院前的苏格拉底坐像为参考，用单色钢笔线重绘。人物托腮而坐，长袍覆膝，双足和石椅完整入画。从头顶到石座底边约占题图区高度的四分之三，小像等比居中。[参考照片《The Academy of Athens》，Sébastien Bertrand](https://commons.wikimedia.org/wiki/File:The_Academy_of_Athens.jpg) · [照片许可 CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
 

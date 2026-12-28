@@ -64,7 +64,7 @@
 
 ### 书架信息
 
-在[书架配置](../src/pages/notes-home.tsx)的 `bookDetails` 中按书目录名登记主主题、相关主题、英文书名和题图。未登记主题的书归入「其他笔记」。[笔记题图](asset-sources.md#笔记题图)命名为 `〈书目录〉.webp`，在 `plate` 填写文件名并记录素材来源。总纲按书目录名自动匹配同一资源。
+在[书架配置](../src/pages/notes-home.tsx)的 `bookDetails` 中按书目录名登记所属主题、英文书名和题图。每本书用 `primaryTopic` 指定一个主题，未登记主题的书归入「其他笔记」。[笔记题图](asset-sources.md#笔记题图)命名为 `〈书目录〉.webp`，在 `plate` 填写文件名并记录素材来源。总纲按书目录名自动匹配同一资源。
 
 ## 全书总纲
 

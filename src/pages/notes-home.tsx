@@ -35,7 +35,6 @@ type BookTopic = (typeof bookTopics)[number]["key"];
 type BookDetails = {
 	englishTitle?: string;
 	primaryTopic: BookTopic;
-	relatedTopics?: readonly BookTopic[];
 	plate?: string;
 	plateBackground?: "page";
 	plateCredit?: string;
@@ -68,7 +67,6 @@ const bookDetails: Partial<Record<string, BookDetails>> = {
 	"deep-learning": {
 		englishTitle: "Deep Learning",
 		primaryTopic: "training",
-		relatedTopics: ["math", "vision"],
 		plate: "deep-learning.webp",
 		plateBackground: "page",
 	},
@@ -92,7 +90,6 @@ const bookDetails: Partial<Record<string, BookDetails>> = {
 	},
 	python: {
 		primaryTopic: "languages",
-		relatedTopics: ["training", "vision"],
 		plate: "python.webp",
 		plateBackground: "page",
 	},
@@ -205,17 +202,9 @@ export default function NotesHome({
 		return () => observer.disconnect();
 	}, [showTopics]);
 
-	function bookList(
-		entries: typeof catalog,
-		topicKey: BookTopic,
-		headingId?: string,
-	) {
+	function bookList(entries: typeof catalog, topicKey: BookTopic) {
 		return (
-			<ul
-				className="books-catalog"
-				aria-label={headingId ? undefined : zh ? "主要书目" : "Primary books"}
-				aria-labelledby={headingId}
-			>
+			<ul className="books-catalog" aria-label={zh ? "书目" : "Books"}>
 				{entries.map(({ book, file }) => {
 					const details = bookDetails[book.key];
 					const title = localizedBookTitle(book, locale);
@@ -285,15 +274,11 @@ export default function NotesHome({
 		}
 
 		const groups = bookTopics.flatMap(({ key, ...titles }) => {
-			const primary: typeof catalog = [];
-			const related: typeof catalog = [];
-			for (const entry of catalog) {
-				const details = bookDetails[entry.book.key];
-				if ((details?.primaryTopic ?? "other") === key) primary.push(entry);
-				else if (details?.relatedTopics?.includes(key)) related.push(entry);
-			}
-			return primary.length || related.length
-				? [{ key, label: titles[locale], englishLabel: zh ? titles.en : undefined, primary, related }]
+			const entries = catalog.filter(
+				({ book }) => (bookDetails[book.key]?.primaryTopic ?? "other") === key,
+			);
+			return entries.length
+				? [{ key, label: titles[locale], englishLabel: zh ? titles.en : undefined, entries }]
 				: [];
 		});
 		const columnCount = Math.min(topicColumnCount, groups.length);
@@ -313,11 +298,10 @@ export default function NotesHome({
 			>
 				{columns.map((column) => (
 					<div className="books-topic-column" key={column[0].key}>
-						{column.map(({ key, label, englishLabel, primary, related }) => {
+						{column.map(({ key, label, englishLabel, entries }) => {
 							const expanded = expandedTopics.has(key);
 							const labelId = `books-topic-${key}-label`;
 							const panelId = `books-topic-${key}-panel`;
-							const relatedId = `books-topic-${key}-related`;
 							return (
 								<div className="books-topic" data-expanded={expanded} key={key}>
 									<h2>
@@ -356,15 +340,7 @@ export default function NotesHome({
 									>
 										<div className="books-topic-clip">
 											<div className="books-topic-content">
-												{primary.length > 0 && bookList(primary, key)}
-												{related.length > 0 && (
-													<div className="books-topic-related">
-														<h3 id={relatedId}>
-															{zh ? "相关" : "Related books"}
-														</h3>
-														{bookList(related, key, relatedId)}
-													</div>
-												)}
+												{bookList(entries, key)}
 											</div>
 										</div>
 									</section>

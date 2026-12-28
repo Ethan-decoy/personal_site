@@ -148,28 +148,7 @@ html:has(.notes-workspace) {
 	min-inline-size: min(100%, 9.5rem);
 	max-inline-size: 100%;
 }
-.books-topic-related {
-	color: var(--muted);
-	--book-plate-ink: color-mix(in srgb, var(--accent) 68%, var(--surface));
-}
-.books-catalog + .books-topic-related {
-	margin-block-start: .4375rem;
-	padding-block-start: .4375rem;
-	border-block-start: 1px solid var(--topic-rule);
-}
-.books-topic-related h3 {
-	margin-block-end: .125rem;
-	padding-inline: .25rem;
-	font-size: .75rem;
-	font-weight: 500;
-}
-.books-topic-related .book-surface strong {
-	font-size: .875rem;
-	font-weight: 500;
-}
-.books-topic-related .book-plate {
-	scale: .88;
-}
+
 .notes-nav-search {
 	position: relative;
 	width: min(100%, 24rem);
@@ -374,7 +353,7 @@ html:has(.notes-workspace) {
 	content: "";
 	position: absolute;
 	inset: .125rem .0625rem;
-	background: var(--book-plate-ink, var(--accent));
+	background: var(--accent);
 	-webkit-mask: var(--book-drawing) center / contain no-repeat;
 	mask: var(--book-drawing) center / contain no-repeat;
 }

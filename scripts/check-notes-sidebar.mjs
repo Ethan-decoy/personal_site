@@ -672,11 +672,11 @@ try {
 				!initialHtml.includes('id="notes-book-catalog"'),
 		},
 		{
-			name: "all public books are reachable in the concurrently expanded topics",
+			name: "each public book appears exactly once across all expanded topics",
 			pass:
 				(allTopicsOpenHtml.match(expandedTopic) ?? []).length ===
 					homeTopicKeys.length &&
-				(allTopicsOpenHtml.match(/class="book-entry"/g) ?? []).length >=
+				(allTopicsOpenHtml.match(/class="book-entry"/g) ?? []).length ===
 					tree.length &&
 				tree.every((book) =>
 					allTopicsOpenHtml.includes(

@@ -38,7 +38,7 @@ Inter 与 JetBrains Mono 由 [Fontsource 依赖](../package.json)提供，使用
 
 [题图目录](../public/assets/notes/bookplates/)按书目录名存放透明 WebP。登记方式见[书架信息](notes-integration.md#书架信息)。
 
-[《Agents》](../public/assets/notes/bookplates/agents.webp)的题图由 OpenAI ImageGen 生成，以引言里的 Shakey 推箱子为题。单色钢笔线勾出架高的摄像头、轮式底盘和接触箱子的触杆。透明 WebP 随书架和总纲的主题墨色显示。[Shakey 馆藏资料](https://www.computerhistory.org/revolution/artifact/289/1229)
+[《Agents》](../public/assets/notes/bookplates/agents.webp)的题图「掌中城」由 OpenAI ImageGen 生成。单色线描勾出掌心托起的拱桥与穹顶，左侧尚未合拢的线条表现城市正在成形。原图等比缩小至 384 × 256 像素，导出为书架和总纲共用的透明 WebP 蒙版。
 
 [《算法》](../public/assets/notes/bookplates/algorithms.webp)的题图取辗转相除法的矩形分割。将长为 15、宽为 9 的矩形按每轮余下部分的短边切出方块，依次得到一个边长为 9 的方块、一个边长为 6 的方块和两个边长为 3 的方块。最后一轮恰好填满余下的区域，方块边长 3 就是最大公因数。四块方片按算法结果绘制，用透明切缝和三档墨色区分各轮，导出为书架和总纲共用的 WebP 蒙版。[《LeetCode 101》· 公倍数与公因数](https://noworneverev.github.io/leetcode_101/mathematical-solutions/8-2-lcm-gcd/)
 

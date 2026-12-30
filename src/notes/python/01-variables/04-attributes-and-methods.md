@@ -84,8 +84,6 @@ print(to_lower())
 
 反过来，给 `path.suffix` 加上圆括号，写成 `path.suffix()`，Python 就会尝试调用刚取得的字符串 `".JPG"`。字符串不能调用，因此会引发 `TypeError`。
 
-同样的区别也出现在[《深度学习》的数据操作](../../deep-learning/01-preliminaries/01-data-manipulation.md#形状)中。对于 PyTorch 张量 `x`，`x.shape` 直接读出形状，`x.numel` 取得方法，`x.numel()` 才返回元素总数。
-
 ## 连续使用句点
 
 **连续使用句点时，每一步都从上一步得到的对象上取值。** 在 `path.suffix.lower()` 中，第二个句点左边的表达式是整个 `path.suffix`。把它拆开来写，便能看清每一步处理的对象。

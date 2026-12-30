@@ -6,7 +6,7 @@ sidebarGroups: outline
 
 # Python 基础
 
-从零开始读懂[《深度学习》](../deep-learning/_index.md)中的 Python 代码，弄清每一步用到了哪些数据，结果又用在何处。
+Python 是一门注重代码可读性的通用编程语言。
 
 ## [引言](00-introduction.md)
 

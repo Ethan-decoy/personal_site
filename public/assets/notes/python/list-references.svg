@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="810" height="210" viewBox="0 0 810 210" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">重新赋值与原地修改</title>
+  <desc id="desc">起初 row 和 saved 指向同一个列表。给 row 重新赋值后，两个名字分别指向新旧列表。若从初始状态改写第一个元素，两个名字仍然指向同一个列表。</desc>
+  <style>
+    :root{--ink:#243b49;--cell:#fff;--line:#83969f;--arrow:#3f5360;--divider:#dbe4e5;--edge:#137e77;--tint:#edf7f5;--mark:#096c66}
+    @media(prefers-color-scheme:dark){
+      :root{--ink:#d3dfe5;--cell:#192a34;--line:#738d9b;--arrow:#a2b6c1;--divider:#324650;--edge:#7cc6b8;--tint:#203e39;--mark:#92dece}
+    }
+    text{fill:var(--ink);text-anchor:middle;font:19px ui-monospace,Consolas,monospace}
+    .label{font:600 20px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    .arrow{fill:none;stroke:var(--arrow);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .cell{fill:var(--cell);stroke:var(--line);stroke-width:1.5}
+    .new{fill:var(--tint);stroke:var(--edge);stroke-width:2}
+    .change{font-weight:bold;fill:var(--mark)}
+    .compact{display:none}
+    @media(max-aspect-ratio:2/1){
+      .wide{display:none}
+      .compact{display:inline}
+      text{font-size:20px}
+    }
+  </style>
+  <defs>
+    <g id="names">
+      <text x="46" y="34">row</text>
+      <text x="46" y="98">saved</text>
+    </g>
+    <g id="original">
+      <rect class="cell" x="134" y="-23" width="118" height="46" rx="5"/>
+      <text x="193" y="6">[10, 20]</text>
+    </g>
+    <g id="changed">
+      <rect class="new" x="134" y="-23" width="118" height="46" rx="5"/>
+      <text x="193" y="6">[<tspan class="change">99</tspan>, 20]</text>
+    </g>
+    <g id="shared">
+      <use href="#names"/>
+      <path class="arrow" d="M84 28l43 22m-10 1 10-1-5-9M84 92l43-22m-10-1 10 1-5 9"/>
+    </g>
+    <g id="before">
+      <use href="#shared"/>
+      <use href="#original" y="60"/>
+    </g>
+    <g id="reassign">
+      <use href="#names"/>
+      <path class="arrow" d="M84 28h43m-8-7 8 7-8 7M84 92h43m-8-7 8 7-8 7"/>
+      <use href="#changed" y="28"/>
+      <use href="#original" y="92"/>
+    </g>
+    <g id="modify">
+      <use href="#shared"/>
+      <use href="#changed" y="60"/>
+    </g>
+    <g id="initial"><text class="label">初始状态</text><text y="32">saved = row</text></g>
+    <g id="assign"><text class="label">重新赋值</text><text y="32">row = [99, 20]</text></g>
+    <g id="write"><text class="label">原地修改</text><text y="32">row[0] = 99</text></g>
+  </defs>
+  <g class="wide">
+    <path stroke="var(--divider)" d="M270 8v194M540 8v194"/>
+    <use href="#initial" x="135" y="28"/>
+    <use href="#assign" x="405" y="28"/>
+    <use href="#write" x="675" y="28"/>
+    <use href="#before" y="78"/>
+    <use href="#reassign" x="270" y="78"/>
+    <use href="#modify" x="540" y="78"/>
+  </g>
+  <svg class="compact" y="-300" width="810" height="810" viewBox="0 0 444 444">
+    <path stroke="var(--divider)" d="M6 148h432M6 296h432"/>
+    <use href="#initial" x="91" y="64"/>
+    <use href="#assign" x="91" y="212"/>
+    <use href="#write" x="91" y="360"/>
+    <use href="#before" x="183" y="14"/>
+    <use href="#reassign" x="183" y="162"/>
+    <use href="#modify" x="183" y="310"/>
+  </svg>
+</svg>

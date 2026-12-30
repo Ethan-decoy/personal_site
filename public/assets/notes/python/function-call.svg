@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="810" height="210" viewBox="0 0 810 210" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">调用 pixel_count 时的参数与返回值</title>
+  <desc id="desc">size 的两个元素 640 和 480 分别传给 width 和 height。函数返回乘积 307200，调用处将它赋给 pixels。</desc>
+  <style>
+    :root{--ink:#243b49;--cell:#fff;--line:#83969f;--arrow:#3f5360;--divider:#dbe4e5;--edge:#137e77;--tint:#edf7f5;--mark:#096c66}
+    @media(prefers-color-scheme:dark){
+      :root{--ink:#d3dfe5;--cell:#192a34;--line:#738d9b;--arrow:#a2b6c1;--divider:#324650;--edge:#7cc6b8;--tint:#203e39;--mark:#92dece}
+    }
+    text{fill:var(--ink);text-anchor:middle;font:20px ui-monospace,Consolas,monospace}
+    .label{font:600 20px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    .arrow,.back{fill:none;stroke:var(--arrow);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .back{stroke:var(--edge)}
+    .cell{fill:var(--cell);stroke:var(--line);stroke-width:1.5}
+    .result{fill:var(--tint);stroke:var(--edge);stroke-width:2}
+    .number{font-weight:bold;fill:var(--mark)}
+    .compact{display:none}
+    @media(max-aspect-ratio:2/1){
+      .wide{display:none}
+      .compact{display:inline}
+    }
+  </style>
+  <defs>
+    <rect id="box" class="cell" x="-60" y="-20" width="120" height="40" rx="5"/>
+    <g id="caller"><text class="label">调用处</text></g>
+    <g id="body"><text class="label">函数内</text></g>
+    <g id="first"><use href="#box"/><text y="7">size[0]</text></g>
+    <g id="second"><use href="#box"/><text y="7">size[1]</text></g>
+    <g id="width"><use href="#box"/><text y="7">width</text></g>
+    <g id="height"><use href="#box"/><text y="7">height</text></g>
+    <g id="product">
+      <rect class="result" x="-131" y="-22" width="262" height="44" rx="5"/>
+      <text y="7">return width * height</text>
+    </g>
+    <g id="pixels">
+      <rect class="result" x="-46" y="-22" width="92" height="44" rx="5"/>
+      <text y="7">pixels</text>
+    </g>
+    <path id="in" class="arrow" d="M-144 0h106m76 0h106l-9-7m9 7-9 7"/>
+    <path id="short" class="arrow" d="M-50 0H50l-9-7m9 7-9 7"/>
+  </defs>
+  <g class="wide">
+    <use href="#caller" x="165" y="24"/>
+    <use href="#body" x="605" y="24"/>
+    <use href="#first" x="165" y="61"/>
+    <use href="#second" x="165" y="113"/>
+    <use href="#width" x="605" y="61"/>
+    <use href="#height" x="605" y="113"/>
+    <use href="#in" x="385" y="61"/><text x="385" y="68">640</text>
+    <use href="#in" x="385" y="113"/><text x="385" y="120">480</text>
+    <path stroke="var(--divider)" d="M64 146H746"/>
+    <use href="#product" x="605" y="179"/>
+    <use href="#pixels" x="165" y="179"/>
+    <path class="back" d="M459 179h-65m-103 0h-65l9-7m-9 7 9 7"/>
+    <text class="number" x="343" y="186">307200</text>
+  </g>
+  <svg class="compact" y="-300" width="810" height="810" viewBox="0 0 444 444">
+    <use href="#caller" x="68" y="45"/>
+    <use href="#body" x="305" y="45"/>
+    <use href="#first" x="68" y="114"/>
+    <use href="#second" x="68" y="212"/>
+    <use href="#width" x="305" y="114"/>
+    <use href="#height" x="305" y="212"/>
+    <use href="#short" x="186" y="114"/><text x="186" y="100">640</text>
+    <use href="#short" x="186" y="212"/><text x="186" y="198">480</text>
+    <path stroke="var(--divider)" d="M8 270H436"/>
+    <use href="#product" x="305" y="354"/>
+    <use href="#pixels" x="56" y="354"/>
+    <path class="back" d="M166 354h-56l9-7m-9 7 9 7"/>
+    <text class="number" x="138" y="315">307200</text>
+  </svg>
+</svg>

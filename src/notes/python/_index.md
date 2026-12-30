@@ -1,22 +1,26 @@
 ---
 title: Python
 date: 2026-09-23
-sidebarGroups: headings
+sidebarGroups: outline
 ---
 
-# Python
+# Python 基础
 
-以 Python 3.14 为语言参考基线，从语言的来历和一个简单程序开始，逐步建立 Python 基础，为阅读、编写与调试视觉课程代码准备所需能力。
+从零开始读懂[《深度学习》](../deep-learning/_index.md)中的 Python 代码，弄清每一步用到了哪些数据，结果又用在何处。
 
-## 01 · 语言与数据基础
+## [引言](00-introduction.md)
 
-1. [Python 导论](00-introduction/_index.md)
-2. [源码与程序执行](01-source-code-and-execution/_index.md)
-3. [名称、对象与赋值](02-names-objects-and-assignment/_index.md)
-4. [基本值与表达式](03-basic-values-and-expressions/_index.md)
-5. [序列、映射与集合](04-sequences-mappings-and-sets/_index.md)
-6. [条件与循环](05-conditionals-and-loops/_index.md)
+## 基础篇
 
-## 02 · 函数与小型程序
+### [<span id="1">1</span> 基本语法与数据操作](01-variables/_index.md)
 
-1. [函数、参数与作用域](06-functions-parameters-and-scope/_index.md)
+- [<span id="1.1">1.1</span> 变量、表达式与输出](01-variables/01-variables-expressions-and-output.md)
+- [<span id="1.2">1.2</span> 列表和元组的索引与切片](01-variables/02-indexing-and-slicing-lists-and-tuples.md)
+- [<span id="1.3">1.3</span> 模块导入与函数调用](01-variables/03-module-imports-and-function-calls.md)
+- [<span id="1.4">1.4</span> 属性与方法](01-variables/04-attributes-and-methods.md)
+
+### [<span id="2">2</span> 流程控制与函数](02-control-flow-and-functions/_index.md)
+
+- [<span id="2.1">2.1</span> 条件判断与循环](02-control-flow-and-functions/01-conditionals-and-loops.md)
+- [<span id="2.2">2.2</span> 重新赋值与原地修改](02-control-flow-and-functions/02-reassignment-and-in-place-modification.md)
+- [<span id="2.3">2.3</span> 函数定义、参数与返回值](02-control-flow-and-functions/03-function-definitions-parameters-and-return-values.md)

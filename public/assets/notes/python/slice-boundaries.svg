@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">元素下标与切片边界</title>
+  <desc id="desc">五个格子里依次是 10、20、30、40、50。上方的下标从 0 到 4，下方的边界从 0 到 5。下标 1 对准 20，边界 1 和 2 围住这个格子。</desc>
+  <style>
+    :root{--ink:#243b49;--cell:#fff;--line:#83969f;--divider:#dbe4e5;--edge:#137e77;--highlight:#edf7f5;--mark:#096c66}
+    @media(prefers-color-scheme:dark){
+      :root{--ink:#d3dfe5;--cell:#192a34;--line:#738d9b;--divider:#324650;--edge:#7cc6b8;--highlight:#203e39;--mark:#92dece}
+    }
+    text{font:20px ui-monospace,Consolas,monospace;fill:var(--ink);text-anchor:middle}
+    .label{font:600 18px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    .value{font-size:23px}
+    .mark{fill:var(--mark);font-weight:700}
+    .guide{fill:none;stroke:var(--edge);stroke-width:2.5}
+    .expression{text-anchor:start}
+    .compact{display:none}
+    @media(max-aspect-ratio:2/1){
+      .wide{display:none}
+      .compact{display:inline}
+      text{font-size:25px}
+      .label{font-size:22px}
+      .value{font-size:28px}
+    }
+  </style>
+  <defs>
+    <g id="sequence">
+      <text class="label" x="32" y="36">下标</text>
+      <text class="label" x="32" y="104">元素</text>
+      <text class="label" x="32" y="171">边界</text>
+      <text y="36" x="118 190 262 334 406">0<tspan class="mark">1</tspan>234</text>
+      <path class="guide" d="M190 44v14m-6-6 6 6 6-6"/>
+      <rect x="82" y="64" width="360" height="64" fill="var(--cell)" stroke="var(--line)" stroke-width="1.5"/>
+      <path d="M298 64v64m72-64v64M82 128v15m216-15v15m72-15v15m72-15v15" stroke="var(--line)" stroke-width="1.5"/>
+      <rect class="guide" x="154" y="64" width="72" height="64" style="fill:var(--highlight)"/>
+      <path class="guide" d="M154 128v15m72-15v15"/>
+      <text class="value" x="118" y="104">10</text>
+      <text class="value mark" x="190" y="104">20</text>
+      <text class="value" x="262" y="104">30</text>
+      <text class="value" x="334" y="104">40</text>
+      <text class="value" x="406" y="104">50</text>
+      <text y="171" x="82 154 226 298 370 442">0<tspan class="mark">12</tspan>345</text>
+    </g>
+    <path id="arrow" class="guide" d="M-14 0h28m-7-7 7 7-7 7"/>
+    <g id="index">
+      <text class="label expression">整数索引</text>
+      <text class="expression" y="35" style="font-size:20px">values[<tspan class="mark">1</tspan>]</text>
+      <use href="#arrow" x="161" y="29"/>
+      <text class="mark" x="222" y="35">20</text>
+    </g>
+    <g id="slice">
+      <text class="label expression">连续切片</text>
+      <text class="expression" y="35" style="font-size:20px">values[<tspan class="mark">1:2</tspan>]</text>
+      <use href="#arrow" x="161" y="29"/>
+      <text class="mark" x="222" y="35">[20]</text>
+    </g>
+  </defs>
+  <g class="wide">
+    <use href="#sequence" x="10" y="4"/>
+    <path d="M490 18v164" stroke="var(--divider)"/>
+    <use href="#index" x="530" y="42"/>
+    <use href="#slice" x="530" y="132"/>
+  </g>
+  <svg class="compact" y="-300" width="800" height="800" viewBox="0 0 460 460">
+    <use href="#sequence" y="10"/>
+    <path d="M12 212h436" stroke="var(--divider)"/>
+    <g transform="translate(71 260) scale(1.22)">
+      <use href="#index"/>
+      <use href="#slice" y="91"/>
+    </g>
+  </svg>
+</svg>

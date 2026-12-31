@@ -430,6 +430,15 @@ html:has(.notes-workspace) {
 	background: var(--wash);
 }
 
+@media (max-width: 60rem) {
+	/* Use the spare space around the palm and layer the mask to keep fine strokes visible. */
+	.book-plate[data-book-plate="agents"]::before {
+		--plate-layers: var(--book-drawing), var(--book-drawing), var(--book-drawing);
+		inset-inline: calc((100% - 2.875rem) / 2);
+		-webkit-mask-image: var(--plate-layers);
+		mask-image: var(--plate-layers);
+	}
+}
 @media (max-width: 42rem) {
 	.books-topics {
 		--topic-spacing: .6875rem;

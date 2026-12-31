@@ -1,12 +1,12 @@
 ---
-title: 2.2 重新赋值与原地修改
-date: 2026-12-30
-order: 2
+title: 2.5 对象共享与复制
+date: 2026-12-31
+order: 5
 ---
 
-# 2.2 重新赋值与原地修改
+# 2.5 对象共享与复制
 
-[第 1.2 节](../01-variables/02-indexing-and-slicing-lists-and-tuples.md#可变与不可变)讲过，元组一旦创建，其中的元素就不能替换。如果元组的第一个元素是列表，还能往这个列表里追加一个数吗？
+[第 2.1 节](01-lists-and-tuples.md#可变与不可变)讲过，元组一旦创建，其中的元素就不能替换。如果元组的第一个元素是列表，还能往这个列表里追加一个数吗？
 
 ## 元组中的列表
 
@@ -26,9 +26,9 @@ print(a)
 ([10, 20, 40], 30)
 ```
 
-程序只调用了一次 [`append`](../01-variables/04-attributes-and-methods.md#在末尾追加元素)，为什么两行里都出现了 40？
+程序只调用了一次 [`append`](01-lists-and-tuples.md#在末尾追加元素)，为什么两行里都出现了 40？
 
-执行 `row = a[0]` 时，Python 先取出元组中的第一个元素，再让变量名 `row` 指向这个[列表对象](../01-variables/04-attributes-and-methods.md#对象与属性)。我们把这种指向对象的关系称为「引用」（reference）。
+执行 `row = a[0]` 时，Python 先取出元组中的第一个元素，再让变量名 `row` 指向这个[列表对象](../01-variables/04-imports-attributes-and-methods.md#对象与属性)。我们把这种指向对象的关系称为「引用」（reference）。
 
 **给变量赋值时，Python 不会自动复制右侧的对象。** 现在可以通过 `row` 和 `a[0]` 两种写法访问同一个列表。
 
@@ -84,13 +84,13 @@ print(saved)
 
 这次等号左侧的 `row[0]` 指定了原列表中的一个位置。Python 把这个位置的元素换成 99，列表本身还是原来那个。直接改变已有对象的内容，称为「原地修改」（in-place modification）。
 
-两段程序打印 `row` 的结果相同，差别在第二行输出。如[图 2.2.1](#fig-list-references)所示，`saved` 始终指向原列表。给 `row` 重新赋值后，原列表的首项仍是 10。原地修改后，原列表的首项已经变成 99。
+两段程序打印 `row` 的结果相同，差别在第二行输出。如[图 2.5.1](#fig-list-references)所示，`saved` 始终指向原列表。给 `row` 重新赋值后，原列表的首项仍是 10。原地修改后，原列表的首项已经变成 99。
 
 <figure class="markdown-illustration" id="fig-list-references">
-<div class="markdown-illustration-scroll" data-compact="square" role="region" aria-label="图 2.2.1　重新赋值与原地修改" tabindex="0">
+<div class="markdown-illustration-scroll" data-compact="square" role="region" aria-label="图 2.5.1　重新赋值与原地修改" tabindex="0">
 <img src="/assets/notes/python/list-references.svg" width="810" height="210" alt="起初 row 和 saved 指向同一个列表。给 row 重新赋值后，saved 仍指向旧列表。原地修改后，两个名字都指向修改后的列表。">
 </div>
-<figcaption>图 2.2.1　每个方框表示一个列表，箭头从变量名指向列表。两种操作分别从同一个初始状态开始。</figcaption>
+<figcaption>图 2.5.1　每个方框表示一个列表，箭头从变量名指向列表。两种操作分别从同一个初始状态开始。</figcaption>
 </figure>
 
 > [!IMPORTANT] 判断赋值改了哪里
@@ -127,56 +127,6 @@ True
 > [!TIP] 检查操作前后是否为同一对象
 > 在要检查的语句前写下 `before = row`，执行后用 `print(row is before)` 判断 `row` 是否仍指向原列表。结果为 `True` 时，列表里的元素仍有可能发生了变化。
 
-## 循环中修改列表元素
-
-要给列表中的每个数加 1，可以先在循环中打印每次相加的结果。
-
-```python
-row = [10, 20]
-
-for value in row:
-    value = value + 1
-    print(value)
-
-print(row)
-```
-
-输出为
-
-```text
-11
-21
-[10, 20]
-```
-
-两次加法都算对了，为什么列表没有变化？
-
-第一轮中，`for` 把 `row[0]` 取出来赋给 `value`。执行 `value = value + 1` 后，`value` 指向整数 11，`row[0]` 仍然是 10。第二轮开始时，`for` 又把 `row[1]` 赋给 `value`。
-
-要把结果写回原来的位置，可以用[上一节的 `enumerate`](01-conditionals-and-loops.md#同时取得序号和元素)同时取得下标和元素。
-
-```python
-row = [10, 20]
-
-for i, value in enumerate(row):
-    row[i] = value + 1
-
-print(row)
-```
-
-输出为
-
-```text
-[11, 21]
-```
-
-| 轮次 | 本轮的赋值 | 赋值后的 `row` |
-| :--- | :--- | :--- |
-| 第一轮 | `row[0] = 10 + 1` | `[11, 20]` |
-| 第二轮 | `row[1] = 20 + 1` | `[11, 21]` |
-
-两段程序的加法相同。要判断结果留在哪里，关键是看等号左侧写的是 `value` 还是 `row[i]`。
-
 ## 切片赋值与增强赋值
 
 两个列表之间的 `+` 表示拼接。例如，`[10, 20] + [30]` 会创建一个新列表 `[10, 20, 30]`。下面比较三种把 30 加到末尾的写法。
@@ -199,7 +149,7 @@ print(saved)
 [10, 20, 30]
 ```
 
-按[第 1.2 节的切片规则](../01-variables/02-indexing-and-slicing-lists-and-tuples.md#省略起点或终点)，`part = row[:]` 读取整个列表，得到一个新列表。这里的 `row[:]` 出现在等号左侧，指定要替换的范围。这种写法称为「切片赋值」（slice assignment）。
+按[第 2.2 节的切片规则](02-indexing-and-slicing.md#省略起点或终点)，`part = row[:]` 读取整个列表，得到一个新列表。这里的 `row[:]` 出现在等号左侧，指定要替换的范围。这种写法称为「切片赋值」（slice assignment）。
 
 第三行分两步执行。
 
@@ -210,7 +160,7 @@ print(saved)
 
 ### 对整数和列表使用增强赋值
 
-[上一节](01-conditionals-and-loops.md#在循环中计数)用 `count += 1` 更新计数。像 `+=` 这样把运算和赋值写在一起的语句，称为「增强赋值」（augmented assignment）。
+像 `+=` 这样把运算和赋值写在一起的语句，称为「增强赋值」（augmented assignment）。
 
 ```python
 count = 1
@@ -261,51 +211,27 @@ print(saved)
 
 ## 保留修改前的数据
 
-### 保存每一轮的结果
-
-每轮把 `row` 的第一个元素加 1，再把这一行放进列表 `history`。我们希望第一条记录保留 11，第二条记录保留 12。这里用 `for _ in range(2):` 重复两次，循环体用不到轮次。
+给列表多取一个名字，无法保留修改前的内容。要让两份数据的元素可以分别替换，可以用列表的 `copy` 方法。
 
 ```python
 row = [10, 20]
-history = []
+saved = row.copy()
+row[0] = 99
 
-for _ in range(2):
-    row[0] += 1
-    history.append(row)
-
-print(history)
+print(row)
+print(saved)
+print(row is saved)
 ```
 
 输出为
 
 ```text
-[[12, 20], [12, 20]]
+[99, 20]
+[10, 20]
+False
 ```
 
-`row[0] += 1` 算出新的整数，再把它写回下标 0 的位置。第一次调用 `append` 时，`row` 的内容确实是 `[11, 20]`。此后 `history[0]` 和 `row` 指向同一个列表。
-
-**第二轮刚执行完 `row[0] += 1`，第一条记录里的 11 就已经变成了 12。** 接下来的 `append` 又把同一个列表放到了 `history[1]`。
-
-要保留当时的内容，可以在每次追加前调用列表的 `copy()` 方法。
-
-```python
-row = [10, 20]
-history = []
-
-for _ in range(2):
-    row[0] += 1
-    history.append(row.copy())
-
-print(history)
-```
-
-输出为
-
-```text
-[[11, 20], [12, 20]]
-```
-
-每次调用 `row.copy()` 都会创建一个新列表。在这里写成 `history.append(row[:])` 也能得到同样的结果。
+`row.copy()` 创建了一个新列表。替换 `row` 的第一项时，`saved` 的第一项仍为 `10`。这里写成 `saved = list(row)` 或 `saved = row[:]` 也有相同的效果。
 
 ### 嵌套列表的浅拷贝
 
@@ -359,15 +285,13 @@ print(saved)
 
 ### 写回原列表
 
-[循环中修改元素](#循环中修改列表元素) · [切片赋值](#把结果写回原列表) · [增强赋值](#对整数和列表使用增强赋值)
-
-**循环变量**　对整数列表执行 `for i, value in enumerate(row):` 时，`value = value + 1` 只改变变量 `value` 的值。用 `row[i] = value + 1` 可以把结果写回下标 `i` 对应的位置。
+[切片赋值](#把结果写回原列表) · [增强赋值](#对整数和列表使用增强赋值)
 
 **列表拼接**　`row = row + [30]` 让 `row` 指向新列表。`row[:] = row + [30]` 把拼接结果写回原列表。`row += [30]` 直接扩展原列表。
 
 ### 保存副本
 
-[保存每轮结果](#保存每一轮的结果) · [嵌套列表](#嵌套列表的浅拷贝)
+[复制列表](#保留修改前的数据) · [嵌套列表](#嵌套列表的浅拷贝)
 
 设 `rows = [[10, 20], [30, 40]]`，下表各行独立运行。
 
@@ -376,7 +300,6 @@ print(saved)
 | 直接赋值 | `saved = rows` | 外层列表和两行 |
 | 浅拷贝 | `saved = rows.copy()` | 两行 |
 | 完整切片 | `saved = rows[:]` | 两行 |
-
-**逐轮记录**　反复修改同一个整数列表时，用 `history.append(row.copy())` 保存每轮的内容。`history.append(row)` 会让多条记录指向同一个列表。
+| 按元素创建列表 | `saved = list(rows)` | 两行 |
 
 </div>

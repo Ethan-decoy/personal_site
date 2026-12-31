@@ -1104,7 +1104,7 @@ body {
 	}
 }
 
-/* Align a summary's lookup tables and keep each operation together on narrow screens. */
+/* Size lookup columns by content and keep each operation together on narrow screens. */
 .markdown-prose .markdown-quick-reference {
 	container-type: inline-size;
 	display: grid;
@@ -1139,22 +1139,32 @@ body {
 	}
 
 	& table {
-		table-layout: fixed;
 		font-size: 0.9375em;
 		line-height: 1.6;
 	}
 
 	& table > :is(thead, tbody) > tr > :is(th, td) {
 		padding: 0.55rem 1rem;
-		vertical-align: baseline;
+		vertical-align: top;
 	}
 
-	& th:first-child {
-		width: 9em;
-	}
+	@container (width >= 47rem) {
+		& th:first-child {
+			min-width: 9em;
+		}
 
-	& th:nth-child(2) {
-		width: max(35%, 19rem);
+		/* Align label | code | result tables only. Code in the first column needs room to grow. */
+		& table:has(td:nth-child(2):nth-last-child(2) code):not(:has(td:first-child code)) {
+			table-layout: fixed;
+
+			& th:first-child {
+				width: 9em;
+			}
+
+			& th:nth-child(2) {
+				width: max(35%, 19rem);
+			}
+		}
 	}
 
 	& .markdown-inline-code {

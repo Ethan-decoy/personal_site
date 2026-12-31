@@ -1,18 +1,43 @@
 import {
 	type CSSProperties,
+	type KeyboardEvent,
 	useId,
 	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
 } from "react";
-import { githubContributionCalendar as calendar } from "../github-contributions";
+import {
+	type ContributionDay,
+	githubContributionCalendar as calendar,
+} from "../github-contributions";
 import { type Locale, useI18n } from "../i18n";
 import type { Theme } from "../themes";
 import "./contribution-calendar.css";
 
-function calendarLabels(locale: Locale) {
+const days = calendar.weeks.flatMap((week) =>
+	week.days.filter((day) => day !== null),
+);
+
+function defaultDay() {
+	const now = new Date();
+	const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+		.toISOString()
+		.slice(0, 10);
+	return days.find((day) => day.date === localDate) ?? days[days.length - 1];
+}
+
+function calendarLabels(locale: Locale, t: ReturnType<typeof useI18n>["t"]) {
 	const language = locale === "zh" ? "zh-CN" : "en-US";
+	const countLabel = (count: number) => {
+		if (!count) return t("projects.activity.none");
+		const unit = t(
+			count === 1
+				? "projects.activity.contribution"
+				: "projects.activity.contributions",
+		);
+		return `${count} ${unit}`;
+	};
 	const date = new Intl.DateTimeFormat(language, {
 		year: "numeric",
 		month: "short",
@@ -27,6 +52,23 @@ function calendarLabels(locale: Locale) {
 		weekday: "narrow",
 		timeZone: "UTC",
 	});
+	const shortDate = new Intl.DateTimeFormat(language, {
+		month: "short",
+		day: "numeric",
+		timeZone: "UTC",
+	});
+	const dayName = new Intl.DateTimeFormat(language, {
+		weekday: locale === "zh" ? "long" : "short",
+		timeZone: "UTC",
+	});
+	const detailDate = (value: string) => {
+		const timestamp = Date.parse(value);
+		const formatter =
+			value.slice(0, 4) === calendar.to.slice(0, 4) ? shortDate : date;
+		const name = dayName.format(timestamp);
+		const label = formatter.format(timestamp);
+		return locale === "zh" ? `${label} ${name}` : `${name}, ${label}`;
+	};
 
 	const months = calendar.weeks.flatMap((week, index) => {
 		const first = week.days.find((day) => day?.date.endsWith("-01"));
@@ -50,18 +92,44 @@ function calendarLabels(locale: Locale) {
 	const formatDate = (value: string) => date.format(Date.parse(value));
 	const weeks = calendar.weeks.map(({ firstDay, days }) => ({
 		firstDay,
-		days: days.map((day) => day && { ...day, label: formatDate(day.date) }),
+		days: days.map(
+			(day) =>
+				day && {
+					...day,
+					label: `${formatDate(day.date)} · ${countLabel(day.count)}`,
+				},
+		),
 	}));
 	return {
 		total: calendar.totalContributions.toLocaleString(language),
 		range: `${formatDate(calendar.from)} — ${formatDate(calendar.to)}`,
+		countLabel,
+		detailDate,
 		months,
 		weekdays,
 		weeks,
-		newestFirst: weeks
-			.flatMap((week) => week.days.filter((day) => day !== null))
-			.reverse(),
 	};
+}
+
+function moveDayFocus(event: KeyboardEvent<HTMLButtonElement>) {
+	if (event.altKey || event.ctrlKey || event.metaKey) return;
+	const button = event.currentTarget;
+	const group = button.closest("fieldset");
+	if (!group) return;
+	// Each column is one week, in chronological order.
+	const buttons = Array.from(group.querySelectorAll("button"));
+	const index = buttons.indexOf(button);
+	const next: Record<string, number> = {
+		ArrowUp: index - 1,
+		ArrowDown: index + 1,
+		ArrowLeft: index - 7,
+		ArrowRight: index + 7,
+		Home: 0,
+		End: buttons.length - 1,
+	};
+	if (next[event.key] === undefined) return;
+	event.preventDefault();
+	buttons[Math.max(0, Math.min(next[event.key], buttons.length - 1))].focus();
 }
 
 function useCalendarScroll() {
@@ -96,16 +164,16 @@ export default function ContributionCalendar({ theme }: { theme: Theme }) {
 	const { locale, t } = useI18n();
 	const { scrollRef, scrollable } = useCalendarScroll();
 	const hintId = useId();
-	const labels = useMemo(() => calendarLabels(locale), [locale]);
-	const contributionWord = (count: number) =>
-		t(
-			count === 1
-				? "projects.activity.contribution"
-				: "projects.activity.contributions",
-		);
-	const unit = contributionWord(calendar.totalContributions);
-	const dayLabel = ({ label, count }: { label: string; count: number }) =>
-		`${label} · ${count === 0 ? t("projects.activity.none") : `${count} ${contributionWord(count)}`}`;
+	const labels = useMemo(() => calendarLabels(locale, t), [locale, t]);
+	const unit = t(
+		calendar.totalContributions === 1
+			? "projects.activity.contribution"
+			: "projects.activity.contributions",
+	);
+	const [initial] = useState(defaultDay);
+	const [cursor, setCursor] = useState(initial.date);
+	const [preview, setPreview] = useState<ContributionDay | null>(null);
+	const detail = preview ?? initial;
 	const calendarStyle = {
 		borderColor: theme.borderLight,
 		color: theme.textSec,
@@ -166,16 +234,16 @@ export default function ContributionCalendar({ theme }: { theme: Theme }) {
 				</a>
 			</header>
 
-			<div
-				ref={scrollRef}
-				role="img"
-				aria-label={`${labels.total} ${unit}, ${labels.range}`}
-				aria-describedby={scrollable ? hintId : undefined}
-				tabIndex={scrollable ? 0 : undefined}
-				className="github-contribution-scroll mt-6"
-			>
-				<div aria-hidden="true" className="github-contribution-canvas">
-					<div className="github-contribution-calendar-row mb-1.5">
+			<div ref={scrollRef} className="github-contribution-scroll mt-6">
+				<fieldset
+					className="github-contribution-canvas"
+					aria-label={`${labels.total} ${unit}, ${labels.range}`}
+					aria-describedby={scrollable ? hintId : undefined}
+				>
+					<div
+						aria-hidden="true"
+						className="github-contribution-calendar-row mb-1.5"
+					>
 						<div className="github-contribution-months">
 							{labels.months.map(({ index, label }) => (
 								<span
@@ -192,14 +260,19 @@ export default function ContributionCalendar({ theme }: { theme: Theme }) {
 						</div>
 					</div>
 					<div className="github-contribution-calendar-row">
-						<div className="github-contribution-weekdays">
+						<div aria-hidden="true" className="github-contribution-weekdays">
 							{labels.weekdays.map(({ row, label }) => (
 								<span key={row} style={{ gridRow: row }}>
 									{label}
 								</span>
 							))}
 						</div>
-						<div className="github-contribution-weeks">
+						<div
+							className="github-contribution-weeks"
+							onPointerLeave={(event) => {
+								if (event.pointerType !== "touch") setPreview(null);
+							}}
+						>
 							{labels.weeks.map((week, weekIndex) => (
 								<div
 									key={week.firstDay}
@@ -208,12 +281,27 @@ export default function ContributionCalendar({ theme }: { theme: Theme }) {
 								>
 									{week.days.map((day, weekday) =>
 										day ? (
-											<span
+											<button
+												type="button"
 												key={day.date}
 												data-contribution-day={day.date}
 												data-level={day.level}
 												className="github-contribution-day"
-												title={dayLabel(day)}
+												aria-label={day.label}
+												tabIndex={day.date === cursor ? 0 : -1}
+												onPointerEnter={(event) => {
+													if (event.pointerType !== "touch") setPreview(day);
+												}}
+												onClick={(event) => {
+													event.currentTarget.focus({ preventScroll: true });
+													setPreview(day);
+												}}
+												onFocus={() => {
+													setCursor(day.date);
+													setPreview(day);
+												}}
+												onBlur={() => setPreview(null)}
+												onKeyDown={moveDayFocus}
 											/>
 										) : (
 											<span
@@ -226,26 +314,17 @@ export default function ContributionCalendar({ theme }: { theme: Theme }) {
 							))}
 						</div>
 					</div>
-				</div>
+				</fieldset>
 			</div>
 
-			<div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-				<select
-					aria-label={t("projects.activity.daily")}
-					className="min-h-9 min-w-0 max-w-full cursor-pointer rounded-lg border px-2 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-[3px]"
-					style={{
-						color: theme.text,
-						backgroundColor: theme.bg,
-						borderColor: theme.border,
-						outlineColor: theme.accent,
-					}}
-				>
-					{labels.newestFirst.map((day) => (
-						<option key={day.date} value={day.date}>
-							{dayLabel(day)}
-						</option>
-					))}
-				</select>
+			<div className="mt-4 flex flex-col gap-2 text-xs min-[30rem]:flex-row min-[30rem]:justify-between">
+				<p className="tabular-nums">
+					<time dateTime={detail.date}>{labels.detailDate(detail.date)}</time>
+					{" · "}
+					<span className="font-medium" style={{ color: theme.text }}>
+						{labels.countLabel(detail.count)}
+					</span>
+				</p>
 				{scrollable && <p id={hintId}>{t("projects.activity.scrollHint")}</p>}
 			</div>
 		</section>

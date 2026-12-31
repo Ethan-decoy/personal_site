@@ -222,7 +222,6 @@ export const dict = {
 	"projects.activity.contribution": { zh: "次贡献", en: "contribution" },
 	"projects.activity.contributions": { zh: "次贡献", en: "contributions" },
 	"projects.activity.none": { zh: "无贡献", en: "No contributions" },
-	"projects.activity.daily": { zh: "每日贡献", en: "Daily contributions" },
 	"projects.activity.open": { zh: "查看 GitHub", en: "View GitHub" },
 	"projects.activity.scrollHint": {
 		zh: "左右滑动查看全年",

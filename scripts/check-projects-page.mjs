@@ -49,26 +49,48 @@ try {
 			}),
 		),
 	);
+	const calendarHtml =
+		renderedHtml.match(
+			/<section\b[^>]*data-github-contribution-calendar="true"[^>]*>[\s\S]*?<\/section>/,
+		)?.[0] ?? "";
 	const renderedDayCount =
-		renderedHtml.split("data-contribution-day=").length - 1;
-	const pickers = Array.from(
-		renderedHtml.matchAll(
-			/<select\b[^>]*aria-label="(每日贡献|Daily contributions)"[^>]*>([\s\S]*?)<\/select>/g,
+		calendarHtml.split("data-contribution-day=").length - 1;
+	const dailyCells = Array.from(
+		calendarHtml.matchAll(
+			/<button\b[^>]*data-contribution-day="([^"]+)"[^>]*aria-label="([^"]+)"[^>]*>/g,
 		),
 	);
-	const [picker] = pickers;
-	const dailyOptions = Array.from(
-		picker?.[2].matchAll(
-			/<option\b[^>]*value="([^"]+)"[^>]*>([^<]+)<\/option>/g,
-		) ?? [],
-	);
-	const chinese = picker?.[1] === "每日贡献";
+	const chinese = calendarHtml.includes("次贡献");
 	const dateFormat = new Intl.DateTimeFormat(chinese ? "zh-CN" : "en-US", {
 		year: "numeric",
 		month: "short",
 		day: "numeric",
 		timeZone: "UTC",
 	});
+	const today = new Date();
+	const localDate = [
+		today.getFullYear(),
+		String(today.getMonth() + 1).padStart(2, "0"),
+		String(today.getDate()).padStart(2, "0"),
+	].join("-");
+	const initial =
+		days.find((day) => day.date === localDate) ?? days[days.length - 1];
+	const detail = calendarHtml.match(
+		/<time datetime="([^"]+)">([^<]+)<\/time> · <span[^>]*>([^<]+)<\/span>/i,
+	);
+	const weekday = new Intl.DateTimeFormat(chinese ? "zh-CN" : "en-US", {
+		weekday: chinese ? "long" : "short",
+		timeZone: "UTC",
+	}).format(Date.parse(initial.date));
+	const countLabel = (count) => {
+		if (!count) return chinese ? "无贡献" : "No contributions";
+		const unit = chinese
+			? "次贡献"
+			: count === 1
+				? "contribution"
+				: "contributions";
+		return `${count} ${unit}`;
+	};
 	const refreshStep = workflow.indexOf("pnpm fetch:contributions");
 	const buildStep = workflow.indexOf("pnpm build");
 	const checks = [
@@ -91,28 +113,27 @@ try {
 			pass: renderedDayCount === days.length,
 		},
 		{
-			name: "one labeled selector lists every date and count, newest first",
+			name: "one inline detail shows today or the last snapshot day, with no picker or popup",
 			pass:
-				pickers.length === 1 &&
-				!/^<select\b[^>]*\s(?:disabled|tabindex="-1")/i.test(picker[0]) &&
-				!/<(?=[^>]*data-contribution-day=)[^>]*tabindex="\d+"/i.test(
-					renderedHtml,
-				) &&
-				dailyOptions.length === days.length &&
-				dailyOptions.every(([, value, label], index) => {
-					const day = days[days.length - 1 - index];
+				!/<select\b|\stitle=|role="tooltip"/i.test(calendarHtml) &&
+				detail?.[1] === initial.date &&
+				detail[2].includes(weekday) &&
+				detail[3] === countLabel(initial.count),
+		},
+		{
+			name: "each date has an accessible label and the days share one tab stop",
+			pass:
+				dailyCells.length === days.length &&
+				dailyCells.every(([tag, value, label], index) => {
+					const day = days[index];
 					const date = dateFormat.format(Date.parse(day.date));
-					const unit = chinese
-						? "次贡献"
-						: day.count === 1
-							? "contribution"
-							: "contributions";
-					const count = day.count
-						? `${day.count} ${unit}`
-						: chinese
-							? "无贡献"
-							: "No contributions";
-					return value === day.date && label === `${date} · ${count}`;
+					return (
+						value === day.date &&
+						label === `${date} · ${countLabel(day.count)}` &&
+						tag
+							.toLowerCase()
+							.includes(`tabindex="${value === initial.date ? 0 : -1}"`)
+					);
 				}),
 		},
 		{
@@ -124,7 +145,7 @@ try {
 		{
 			name: "the calendar exposes a concise accessible chart summary",
 			pass:
-				renderedHtml.includes('role="img"') &&
+				/<fieldset\b[^>]*aria-label=/.test(calendarHtml) &&
 				renderedHtml.includes(
 					calendar.totalContributions.toLocaleString("zh-CN"),
 				),

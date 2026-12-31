@@ -19,7 +19,6 @@ export const dict = {
 	"page.reload": { zh: "重新加载页面", en: "Reload page" },
 
 	// Home
-	"home.status": { zh: "", en: "" },
 	"home.name": { zh: "Ethan C.", en: "Ethan C." },
 	"home.role": { zh: "R&D", en: "R&D" },
 	"home.focusLabel": { zh: "方向", en: "FOCUS" },
@@ -27,7 +26,6 @@ export const dict = {
 		zh: "工业视觉 · 三维测量",
 		en: "Industrial Vision · 3D Measurement",
 	},
-	"home.nowLabel": { zh: "近况", en: "NOW" },
 
 	// About - view switcher
 	"about.view.work": { zh: "工作", en: "Work" },

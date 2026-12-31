@@ -1,5 +1,6 @@
 import { useI18n } from "../i18n";
 import type { Theme, ThemeMode } from "../themes";
+import HomeRefraction from "./home-refraction";
 import SmileyAvatar from "./smiley-avatar";
 import "./home.css";
 
@@ -31,7 +32,6 @@ export default function HomePage({
 	mode?: ThemeMode;
 }) {
 	const { t } = useI18n();
-	const status = t("home.status");
 	const homeColors = HOME_COLOR_ROLES[mode];
 	return (
 		<div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden py-24 md:min-h-[calc(100svh-5rem)] md:py-20">
@@ -66,36 +66,7 @@ export default function HomePage({
 									{t("home.focus")}
 								</p>
 							</div>
-							<div>
-								<p
-									className="text-[11px] font-semibold tracking-[0.16em]"
-									style={{ color: homeColors.inkMuted }}
-								>
-									{t("home.nowLabel")}
-								</p>
-								<div
-									className="mt-2 flex min-h-6 items-center gap-2.5 text-[15px] leading-6"
-									style={{ color: theme.text }}
-								>
-									<span
-										aria-hidden="true"
-										className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center"
-									>
-										<span
-											className="absolute inline-flex h-full w-full rounded-full motion-safe:animate-ping"
-											style={{
-												backgroundColor: theme.accent,
-												opacity: mode === "dark" ? 0.5 : 0.65,
-											}}
-										/>
-										<span
-											className="relative inline-flex h-2 w-2 rounded-full"
-											style={{ backgroundColor: theme.accent }}
-										/>
-									</span>
-									{status && <p>{status}</p>}
-								</div>
-							</div>
+							<HomeRefraction mode={mode} />
 						</div>
 					</div>
 

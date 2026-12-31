@@ -46,9 +46,11 @@ Inter 与 JetBrains Mono 由 [Fontsource 依赖](../package.json)提供，使用
 
 [《计算机视觉》](../public/assets/notes/bookplates/computer-vision.webp)的题图取自 Stanford University Computer Graphics Laboratory 发布的兔子原始距离扫描 `bunny/data/bun000.ply`。以第一个测点为起点，按三维欧氏距离做最远点采样，从 40,256 个实测坐标中选取 850 个，沿扫描坐标系的 Z 轴正交投影。墨点的深浅反映深度和由相邻测点估计的表面朝向。[斯坦福原始数据与署名说明](https://graphics.stanford.edu/data/3Dscanrep/)
 
+[《计算结构》](../public/assets/notes/bookplates/computer-systems.webp)的题图以 [TI SN74LS283 四位二进制全加器](https://www.ti.com/product/SN74LS283)的 16 脚双列直插封装为原型。图中放大了硅片和键合线，用四组纹样示意内部电路。矢量原稿导出为书架和总纲共用的透明 WebP 蒙版。
+
 [《高等数学》](../public/assets/notes/bookplates/higher-mathematics.webp)的题图是一段居中的正弦曲线，画出一个完整周期。两层阴影共用左端点，标出宽度分别为 $h$ 和 $h/2$ 的积分区间。短箭头表示右端点向左端点靠近。
 
-[《深度学习》](../public/assets/notes/bookplates/deep-learning.webp)的题图取意于《动手学深度学习》旧版《引言》对表示学习的说明，用两层卷积表现局部线索的逐层组合。两层都使用 `3 × 3` 卷积核，步幅为 1，无填充。左侧加深的九格对应中间特征图的中心一格，中间九格再共同产生右侧的一个输出。这个输出在原输入上的感受野是 `5 × 5`。
+[《深度学习》](../public/assets/notes/bookplates/deep-learning.webp)的题图「潜空间」取意于神经网络从数据中学到的表示。用参数方程绘制的 26 条闭合曲线交织成向左收束的曲面，中央的点按黄金角螺旋排布，以细线相连。矢量原稿导出为书架和总纲共用的透明 WebP 蒙版。
 
 [《随笔》](../public/assets/notes/bookplates/essays.webp)的题图「行笔」用 18 道贝塞尔曲线叠出回转的笔势，收笔处散成墨点。矢量原稿导出为透明 WebP 蒙版，书架和总纲共用，随主题墨色显示。
 

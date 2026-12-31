@@ -254,8 +254,8 @@ export const dict = {
 		en: "View QuestBranch for DeepSeek Harness on GitHub",
 	},
 	"projects.sessionWeave.description": {
-		zh: "为大模型应用保存和恢复会话、压缩上下文，支持回查原始消息。",
-		en: "Save and resume LLM sessions, compress context, and retrieve original messages.",
+		zh: "大模型上下文管理库，根据当前任务筛选和组织历史消息。",
+		en: "An LLM context management library that selects and organizes past messages for each task.",
 	},
 	"projects.sessionWeave.sourceLabel": {
 		zh: "在 GitHub 查看 SessionWeave",

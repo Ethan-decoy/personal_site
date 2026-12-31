@@ -254,7 +254,7 @@ function ProjectSection({
 	projects: readonly ProjectListing[];
 }) {
 	return (
-		<section className="mt-14 sm:mt-16" aria-labelledby={`${id}-title`}>
+		<section className="mt-7 sm:mt-8" aria-labelledby={`${id}-title`}>
 			<h2 id={`${id}-title`} className="text-base font-semibold tracking-tight">
 				{title}
 			</h2>
